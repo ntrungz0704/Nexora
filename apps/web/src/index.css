@@ -1,0 +1,565 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark-mode, .dark *, .dark-mode *));
+
+html {
+  scrollbar-gutter: stable;
+}
+
+/* =======================================================
+   NEXORA MASCOT FLOATING AI CHATBOT LAUNCHER
+   ======================================================= */
+@keyframes nxPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes nxMascotFloat {
+  0% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-8px) scale(1.05);
+  }
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+}
+
+@keyframes tpPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes tpMascotFloat {
+  0% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-8px) scale(1.05);
+  }
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+}
+
+.tp-chatbot-launcher {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0a5bff 0%, #0040c1 100%);
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  z-index: 100005 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  box-shadow: 0 8px 24px rgba(10, 91, 255, 0.35);
+  transition:
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s;
+  overflow: hidden;
+  padding: 0;
+  animation: tpMascotFloat 3s ease-in-out infinite;
+}
+
+.tp-chatbot-launcher:hover {
+  transform: scale(1.1);
+  box-shadow: 0 12px 30px rgba(10, 91, 255, 0.5);
+}
+
+.tp-chatbot-launcher-pulse {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid #0a5bff;
+  animation: tpPulse 2s infinite;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 575px) {
+  .tp-chatbot-launcher {
+    bottom: 80px;
+    right: 20px;
+    width: 52px;
+    height: 52px;
+  }
+}
+
+/* =======================================================
+   UNIVERSAL CLICKABLE CURSOR POINTER RULE (NEXORA STANDARD)
+   ======================================================= */
+button,
+a,
+select,
+input[type='checkbox'],
+input[type='radio'],
+input[type='submit'],
+input[type='button'],
+[role='button'],
+.cursor-pointer,
+.news-card,
+.news-card-hover,
+.news-horizontal-card,
+.news-horizontal-card__img,
+.product-card,
+.cat-tab-btn,
+.category-sidebar__item,
+.main-nav__links a,
+.header-actions__item,
+.theme-toggle,
+.dropdown__menu a,
+.dropdown__menu button {
+  cursor: pointer !important;
+}
+
+button:disabled,
+input:disabled,
+.cursor-not-allowed,
+.product-card--out-of-stock .product-card__add--disabled {
+  cursor: not-allowed !important;
+}
+
+/* =======================================================
+   ADMIN PANEL DESIGN TOKENS & DARK MODE (NEXORA DESIGN SYSTEM)
+   ======================================================= */
+html.dark-mode,
+html.dark,
+html.dark-mode body,
+html.dark body,
+html.dark-mode #root,
+html.dark #root {
+  background-color: #0b0f19 !important;
+  color: #f9fafb !important;
+}
+
+.admin-card-surface {
+  width: 100% !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+
+.admin-header-bar {
+  width: 100% !important;
+}
+
+.admin-table-head th {
+  white-space: nowrap !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  padding: 12px 16px !important;
+}
+
+.admin-table-row td {
+  padding: 14px 16px !important;
+}
+
+html.dark-mode .admin-page-wrapper,
+html.dark .admin-page-wrapper {
+  background-color: #0b0f19 !important;
+  color: #f9fafb !important;
+  width: 100% !important;
+  min-height: 100vh !important;
+}
+
+html.dark-mode .admin-page-wrapper main,
+html.dark .admin-page-wrapper main {
+  background-color: #0b0f19 !important;
+}
+
+html.dark-mode .admin-sidebar,
+html.dark .admin-sidebar {
+  background-color: #091830 !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+html.dark-mode .admin-header-bar,
+html.dark .admin-header-bar {
+  background-color: #111827 !important;
+  border-color: #1e293b !important;
+  color: #f9fafb !important;
+}
+
+html.dark-mode .admin-card-surface,
+html.dark .admin-card-surface {
+  background-color: #111827 !important;
+  border-color: #1e293b !important;
+  color: #f9fafb !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+}
+
+html.dark-mode .admin-filter-surface,
+html.dark .admin-filter-surface {
+  background-color: #0f172a !important;
+  border-color: #1e293b !important;
+  color: #f9fafb !important;
+}
+
+html.dark-mode .admin-input-control,
+html.dark .admin-input-control {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+html.dark-mode .admin-input-control:focus,
+html.dark .admin-input-control:focus {
+  border-color: #0a5bff !important;
+}
+
+html.dark-mode .admin-input-control::placeholder,
+html.dark .admin-input-control::placeholder {
+  color: #94a3b8 !important;
+}
+
+html.dark-mode .admin-table-head,
+html.dark .admin-table-head {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #94a3b8 !important;
+}
+
+html.dark-mode .admin-table-row,
+html.dark .admin-table-row {
+  border-color: #1e293b !important;
+  color: #e2e8f0 !important;
+}
+
+html.dark-mode .admin-table-row:hover,
+html.dark .admin-table-row:hover {
+  background-color: rgba(30, 41, 59, 0.65) !important;
+}
+
+html.dark-mode .admin-text-title,
+html.dark .admin-text-title {
+  color: #f9fafb !important;
+}
+
+html.dark-mode .admin-text-muted,
+html.dark .admin-text-muted {
+  color: #94a3b8 !important;
+}
+
+html.dark-mode .admin-stat-card,
+html.dark .admin-stat-card {
+  background-color: #111827 !important;
+  border-color: #1e293b !important;
+  color: #f9fafb !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Universal Dark Mode safety net inside Admin Portal so NO inner card, modal, table, or input ever leaks bright white */
+html.dark-mode .admin-page-wrapper .admin-modal-surface,
+html.dark .admin-page-wrapper .admin-modal-surface {
+  background-color: #111827 !important;
+  border: 1px solid #1e293b !important;
+  color: #f9fafb !important;
+}
+
+html.dark-mode .admin-page-wrapper .admin-btn-outline,
+html.dark .admin-page-wrapper .admin-btn-outline {
+  background-color: transparent !important;
+  border-color: #334155 !important;
+  color: #cbd5e1 !important;
+}
+
+html.dark-mode .admin-page-wrapper .admin-btn-outline:hover,
+html.dark .admin-page-wrapper .admin-btn-outline:hover {
+  background-color: #1e293b !important;
+  color: #ffffff !important;
+}
+
+html.dark-mode .admin-page-wrapper table thead tr,
+html.dark .admin-page-wrapper table thead tr {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #94a3b8 !important;
+}
+
+html.dark-mode .admin-page-wrapper table tbody,
+html.dark .admin-page-wrapper table tbody {
+  border-color: #1e293b !important;
+  color: #e2e8f0 !important;
+}
+
+html.dark-mode .admin-page-wrapper table tbody tr,
+html.dark .admin-page-wrapper table tbody tr {
+  border-color: #1e293b !important;
+}
+
+html.dark-mode .admin-page-wrapper table tbody tr:hover,
+html.dark .admin-page-wrapper table tbody tr:hover {
+  background-color: rgba(30, 41, 59, 0.6) !important;
+}
+
+html.dark-mode .admin-page-wrapper input:not([type='checkbox']):not([type='radio']),
+html.dark .admin-page-wrapper input:not([type='checkbox']):not([type='radio']),
+html.dark-mode .admin-page-wrapper select,
+html.dark .admin-page-wrapper select,
+html.dark-mode .admin-page-wrapper textarea,
+html.dark .admin-page-wrapper textarea {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+/* =======================================================
+   NEXORA QUANTITY INPUT & STOREFRONT RESPONSIVE GRIDS
+   ======================================================= */
+.nexora-qty-input {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.nexora-qty-input::-webkit-outer-spin-button,
+.nexora-qty-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.nexora-qty-input:focus {
+  outline: none;
+  background-color: rgba(10, 91, 255, 0.06);
+}
+
+.nexora-product-showcase {
+  display: grid;
+  grid-template-columns: clamp(320px, 40vw, 460px) minmax(0, 1fr);
+  gap: 36px;
+  align-items: flex-start;
+  padding: 32px;
+}
+
+.nexora-product-gallery {
+  width: 100%;
+  max-width: 460px;
+}
+
+.nexora-product-gallery-stage {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 460px;
+  border-radius: 16px;
+  background-color: #f9fafb;
+  border: 1px solid var(--border, #e5e7eb);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: hidden;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.nexora-product-gallery-main-img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.nexora-product-gallery-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.nexora-product-gallery-thumb {
+  width: 70px;
+  height: 70px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #e5e7eb);
+  padding: 6px;
+  background-color: #f9fafb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease;
+}
+
+.nexora-product-gallery-thumb.is-active {
+  border: 2px solid #0a5bff;
+}
+
+.nexora-product-gallery-thumb-img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+}
+
+.nexora-product-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.nexora-cart-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.nexora-cart-item-row {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr) 140px 120px 40px;
+  gap: 16px;
+  align-items: center;
+  padding: 20px 0;
+}
+
+@media (max-width: 960px) {
+  .nexora-product-showcase {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 16px;
+  }
+
+  .nexora-product-showcase > * {
+    min-width: 0;
+  }
+
+  .nexora-product-gallery {
+    margin: 0 auto;
+  }
+
+  .nexora-cart-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .nexora-product-actions {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .nexora-product-actions > button {
+    min-width: 140px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .nexora-cart-item-row {
+    grid-template-columns: 64px minmax(0, 1fr) auto auto;
+    gap: 12px;
+    padding: 16px 0;
+  }
+
+  .nexora-cart-thumb {
+    width: 64px !important;
+    height: 64px !important;
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .nexora-cart-info {
+    grid-column: 2 / -1;
+    grid-row: 1;
+  }
+
+  .nexora-cart-qty {
+    grid-column: 1 / 3;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .nexora-cart-subtotal {
+    grid-column: 3;
+    grid-row: 2;
+    text-align: right !important;
+  }
+
+  .nexora-cart-delete {
+    grid-column: 4;
+    grid-row: 2;
+    justify-self: end;
+  }
+}
+
+/* Wave 2: Responsive .review-strip & .header-actions overflow remediation */
+.review-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .review-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .review-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.site-header__inner,
+.header-actions {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 1080px) {
+  .header-actions {
+    gap: 6px;
+    flex-shrink: 1;
+  }
+}
+
+@media (max-width: 360px) {
+  .header-left-group {
+    min-width: 0;
+    flex-shrink: 1;
+    gap: 6px;
+  }
+
+  .header-actions {
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .header-actions__item,
+  .theme-toggle {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+}
