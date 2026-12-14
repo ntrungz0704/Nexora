@@ -2,7 +2,7 @@
 
 > **Trạng thái:** `Hoàn thành Nền tảng (Foundation Hardened)` | **Kiến trúc:** `Modular Monolith (npm Monorepo)` | **Mô hình nghiệp vụ:** `Cửa hàng đơn lẻ (Single-Vendor Store)` _(KHÔNG phải sàn thương mại điện tử đa gian hàng / Marketplace)_ | **Slogan:** `Smart Tech. Better Life.`
 
-Nexora là dự án tái cấu trúc và hiện đại hóa toàn diện từ mã nguồn tham chiếu `TechPilot`, chuyên kinh doanh máy tính để bàn (PC), laptop, linh kiện phần cứng, phụ kiện và thiết bị ngoại vi công nghệ. Hệ thống tích hợp trực tiếp phân hệ quản lý vận hành nội bộ và công cụ phân tích hiệu quả tài chính **SellerMargin**.
+Nexora là nền tảng thương mại điện tử và quản lý cửa hàng công nghệ chuyên kinh doanh máy tính để bàn (PC), laptop, linh kiện phần cứng, phụ kiện và thiết bị ngoại vi. Hệ thống tích hợp trực tiếp phân hệ quản lý vận hành nội bộ và công cụ phân tích hiệu quả tài chính **SellerMargin**.
 
 ---
 
@@ -44,9 +44,7 @@ Nexora/
 ├── docker/                  # Dockerfile tối ưu đa tầng cho API và Web
 ├── docker-compose.yml       # Môi trường container hoàn chỉnh (MySQL 8.4 + API + Web)
 ├── docs/                    # Tài liệu quản trị, chuẩn kỹ thuật, kiến trúc, database, roadmap
-├── tests/                   # Cấu hình và kịch bản kiểm thử tự động Playwright E2E
-├── TechPilot/               # [BẢO TỒN / BỎ QUA] Mã nguồn tham chiếu cũ (chỉ đọc)
-└── audit-output/            # [BẢO TỒN / BỎ QUA] 13 báo cáo kiểm toán Phase 0
+└── tests/                   # Cấu hình và kịch bản kiểm thử tự động Playwright E2E
 ```
 
 ---
