@@ -5,6 +5,7 @@
 - **Environment:** `http://localhost:5173/catalog` (`npm run dev` at `eddd426639aca35c4e70f466193cd998654420ee` + `nexora_test`).
 
 ## Evidence
+
 - Navigating to `http://localhost:5173/catalog` redirected cleanly to `http://localhost:5173/search` (not `NotFoundPage`).
 - Rendered full catalog/search UI:
   - Heading: `"Tất cả sản phẩm"`
@@ -13,4 +14,5 @@
 - **Automated Vitest:** `gap_01_and_td_03.test.tsx` `2/2 PASS`.
 
 ## Conclusion
+
 `GAP-01` is **PASS**.
