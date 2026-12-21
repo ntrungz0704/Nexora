@@ -132,17 +132,43 @@ Nexora/
 
 ---
 
-## 4. Danh sách Thành viên, Phân công & Nhánh Git
+## 4. Danh sách Thành viên, Phân công Chi tiết & Nhánh Git
 
 Dự án có 6 nhánh Git chính thức (`main` và 5 nhánh thành viên):
 
-| STT | Thành viên                  | MSSV    | Vai trò     | Nhánh Git       | Chức năng chính                                                                                                                                                                                                 |
-| :-- | :-------------------------- | :------ | :---------- | :-------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | **Nguyễn Phạm Thành Trung** | PS47261 | DEV FE + BE | `main`, `trung` | Thiết kế kiến trúc hệ thống và cơ sở dữ liệu; xây dựng xác thực, phân quyền, thanh toán trực tuyến; kết nối giao diện với máy chủ và quản lý, gộp code nhóm.                                                    |
-| 2   | **Nguyễn Minh Hiếu**        | PS47378 | DEV BE      | `hieu`          | Xây dựng các nhóm chức năng Backend: Xác thực, Phân quyền & Bảo mật; Quản lý Danh mục, Sản phẩm & Đánh giá; Thương mại, Giỏ hàng, Đơn hàng & Đổi trả; Khuyến mãi & Nội dung; Hệ thống AI tư vấn; Vận hành Backoffice & Tài liệu API. |
-| 3   | **Trần Ngọc Xuân Đình**     | PS47346 | DEV FE      | `dinh`          | Xây dựng giao diện trang chủ, tìm kiếm và chi tiết sản phẩm, giỏ hàng, đặt hàng, theo dõi đơn hàng và giao diện trang quản trị.                                                                                 |
-| 4   | **Bàn Tiến Kim**            | PS47376 | TESTER      | `kim`           | Lập kịch bản kiểm thử, kiểm tra toàn bộ luồng mua hàng, thanh toán và phân quyền; ghi nhận lỗi và xác nhận sửa lỗi trước khi hoàn thiện.                                                                        |
-| 5   | **Lê Bùi Hồng Phúc**        | PS47318 | FIGMA       | `phuc`          | Thiết kế giao diện người dùng (UI/UX) trên Figma cho trang bán hàng và trang quản trị; chuẩn bị hình ảnh, biểu tượng và tài liệu thiết kế cho nhóm phát triển.                                                  |
+| STT | Thành viên                  | MSSV    | Vai trò (Chuyên môn)                        | Nhánh Git       | Phạm vi phụ trách chính                                                                                                                                      |
+| :-- | :-------------------------- | :------ | :------------------------------------------ | :-------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Nguyễn Phạm Thành Trung** | PS47261 | DEV FE + BE _(Technical Lead)_              | `main`, `trung` | Kiến trúc Modular Monolith & npm Workspaces; Database/Prisma & migrations; Auth/JWT/RBAC & bảo mật; Checkout, VNPay & webhook; tích hợp FE–BE, review PR, Docker & CI/CD. |
+| 2   | **Nguyễn Minh Hiếu**        | PS47378 | DEV BE _(Backend Developer)_                | `hieu`          | Catalog API (sản phẩm, danh mục, thương hiệu); Cart API (khách & tài khoản); Inventory API; Profile API; Marketing API (coupon, flash sale, banner, tin tức); AI API; Review & Return API. |
+| 3   | **Trần Ngọc Xuân Đình**     | PS47346 | DEV FE _(Frontend Developer)_               | `dinh`          | Storefront (Homepage, Header, Footer, Banner); Catalog & bộ lọc; Product Detail; Cart, Checkout & Order Tracking UI; PC Builder & AI Assistant UI; Admin Dashboard; Responsive & tối ưu hiệu năng. |
+| 4   | **Bàn Tiến Kim**            | PS47376 | TESTER _(Quality Assurance Engineer)_       | `kim`           | Phân tích yêu cầu & thiết kế Test Case; kiểm thử API & Database; kiểm thử hành trình mua hàng, bảo mật & phân quyền; Automation Testing (Playwright, Vitest); kiểm thử đa thiết bị, quản lý Bug & Test Report. |
+| 5   | **Lê Bùi Hồng Phúc**        | PS47318 | FIGMA / UI/UX _(UI/UX Designer)_            | `phuc`          | Nghiên cứu thị trường & đối thủ; Sitemap & User Flow; Wireframe & Prototype; UI trang bán hàng & quản trị; Design System & Component Library; Responsive Design & bàn giao Figma. |
+
+### Lộ trình Phát triển & Nâng cấp Ưu tiên (Roadmap)
+
+| Ưu tiên | Hạng mục                         | Giá trị mang lại                                         | Người phụ trách chính |
+| :-----: | :------------------------------- | :------------------------------------------------------- | :-------------------- |
+| **P0**  | Hoàn thiện bảo mật RBAC, IDOR    | Bảo vệ tài khoản và dữ liệu khách hàng                   | DEV FE + BE           |
+| **P0**  | Hoàn thiện Profile & Address CRUD| Quản lý tài khoản và sổ địa chỉ thực tế                  | DEV BE + FE           |
+| **P0**  | Hoàn thiện Review System         | Khách hàng đánh giá sản phẩm đã mua (`Verified Purchase`)| DEV BE + FE           |
+| **P1**  | Guest Cart Merge                 | Đồng bộ giỏ hàng khách khi đăng nhập                     | DEV BE + FE           |
+| **P1**  | Return & Warranty Workflow       | Quản lý quy trình đổi trả (RMA) và bảo hành              | DEV BE + FE           |
+| **P1**  | PC Builder nâng cao              | Kiểm tra tương thích CPU, Mainboard, RAM, VGA, PSU       | DEV FE + BE           |
+| **P1**  | AI Product Recommendation        | Tư vấn sản phẩm theo nhu cầu và ngân sách                | DEV BE + FE           |
+| **P1**  | E2E Testing                      | Kiểm thử hành trình mua hàng tự động                     | TESTER                |
+| **P2**  | Tailwind CSS 4 Migration         | Chuẩn hóa giao diện và dễ bảo trì                        | DEV FE                |
+| **P2**  | Performance Optimization         | Lazy Loading, Code Splitting, tối ưu hình ảnh            | DEV FE                |
+| **P2**  | UI/UX Design System              | Đồng nhất trải nghiệm và thư viện component              | FIGMA                 |
+| **P2**  | Advanced Analytics               | Báo cáo doanh thu, lợi nhuận (`SellerMargin`), tồn kho   | DEV FE + BE           |
+
+### Quy tắc Phối hợp & Điều kiện Nghiệm thu
+
+- **Phối hợp liên vai trò:** `FIGMA` thiết kế & bàn giao theo từng luồng trước khi `DEV FE` triển khai; `DEV BE` phụ trách API, database và business logic; `DEV FE + BE` phụ trách kiến trúc, tích hợp và review PR; `TESTER` tham gia ngay từ đầu sprint.
+- **4 điều kiện nghiệm thu bắt buộc cho mỗi tính năng:**
+  1. Có thiết kế Figma hoặc đặc tả UI rõ ràng.
+  2. API hoạt động đúng hợp đồng dữ liệu (`@nexora/shared`).
+  3. Dữ liệu lưu trữ chính xác trong Database MySQL.
+  4. Test Case kiểm thử đạt trạng thái `PASS`.
 
 ---
 
