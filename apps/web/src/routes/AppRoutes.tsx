@@ -132,6 +132,7 @@ export function AppRoutes() {
         <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
         <Route path="/admin/orders" element={<AdminDashboardPage />} />
         <Route path="/admin/orders/:id" element={<AdminDashboardPage />} />
+        <Route path="/admin/returns" element={<AdminDashboardPage />} />
         <Route path="/admin/products" element={<AdminDashboardPage />} />
         <Route path="/admin/categories" element={<AdminDashboardPage />} />
         <Route path="/admin/brands" element={<AdminDashboardPage />} />
