@@ -32,20 +32,78 @@ Hệ thống có chính xác 3 vai trò tài khoản:
 
 ```text
 Nexora/
-├── AGENTS.md / GEMINI.md    # Quy tắc bắt buộc dành cho AI coding agents
-├── .github/                 # Mẫu PR, Issue template, CODEOWNERS, CI workflow
+├── AGENTS.md / GEMINI.md        # Quy tắc bắt buộc dành cho AI coding agents
+├── .github/                     # Mẫu PR, Issue template, CODEOWNERS, CI workflow
 ├── apps/
-│   ├── web/                 # Frontend (FE) — Ứng dụng SPA React + Vite + Tailwind CSS
-│   └── api/                 # Backend (BE) — Dịch vụ REST API Express + TypeScript + Prisma
+│   ├── web/                     # Frontend (FE) — Ứng dụng SPA React + Vite + Tailwind CSS
+│   │   ├── public/              # Tài nguyên tĩnh (favicon, hình ảnh, assets)
+│   │   └── src/
+│   │       ├── app/             # Khởi tạo ứng dụng & providers
+│   │       ├── components/      # Các UI component dùng chung
+│   │       ├── features/        # Các phân hệ nghiệp vụ giao diện
+│   │       │   ├── admin/       # Giao diện quản trị Backoffice (Admin/Staff)
+│   │       │   ├── ai/          # Trợ lý AI tư vấn cấu hình & sản phẩm
+│   │       │   ├── auth/        # Đăng nhập, đăng ký, quên mật khẩu
+│   │       │   ├── cart/        # Giỏ hàng
+│   │       │   ├── catalog/     # Danh mục, tìm kiếm & chi tiết sản phẩm
+│   │       │   ├── checkout/    # Đặt hàng & thanh toán trực tuyến (VNPay)
+│   │       │   ├── compare/     # So sánh thông số sản phẩm
+│   │       │   ├── errors/      # Trang lỗi (404, 403, 500)
+│   │       │   ├── info/        # Giới thiệu & thông tin cửa hàng
+│   │       │   ├── news/        # Tin tức & bài viết công nghệ
+│   │       │   ├── orderTracking/ # Tra cứu & theo dõi trạng thái đơn hàng
+│   │       │   ├── pcBuilder/   # Công cụ tự xây dựng cấu hình PC (Build PC)
+│   │       │   ├── policy/      # Chính sách bảo hành, đổi trả, giao hàng
+│   │       │   ├── profile/     # Hồ sơ cá nhân, sổ địa chỉ, lịch sử đơn hàng
+│   │       │   ├── storefront/  # Trang chủ, banner, flash sale, sản phẩm nổi bật
+│   │       │   ├── stores/      # Hệ thống cửa hàng / showroom
+│   │       │   ├── system/      # Cấu hình & trạng thái hệ thống
+│   │       │   ├── tradeIn/     # Thu cũ đổi mới thiết bị
+│   │       │   └── wishlist/    # Danh sách sản phẩm yêu thích
+│   │       ├── hooks/           # Custom React hooks
+│   │       ├── layouts/         # Bố cục Storefront & Admin
+│   │       ├── lib/             # Tiện ích, cấu hình Axios & TanStack Query
+│   │       ├── routes/          # Định tuyến & bảo vệ route theo vai trò
+│   │       ├── services/        # Tầng gọi REST API tới Backend
+│   │       └── types/           # Kiểu dữ liệu TypeScript phía FE
+│   └── api/                     # Backend (BE) — Dịch vụ REST API Express + TypeScript + Prisma
+│       └── src/
+│           ├── common/          # Tiện ích, hằng số, xử lý lỗi chuẩn hóa
+│           ├── config/          # Cấu hình môi trường (Zod env), Swagger/OpenAPI
+│           ├── middleware/      # Xác thực JWT, phân quyền RBAC, rate-limit, validate
+│           ├── routes/          # Đăng ký router trung tâm (`/api/v1/*`)
+│           └── modules/         # Các phân hệ nghiệp vụ Backend (Modular Monolith)
+│               ├── admin/       # Quản trị Backoffice, tồn kho, nhân sự, SellerMargin
+│               ├── ai/          # API AI tư vấn sản phẩm & cấu hình
+│               ├── auth/        # Đăng nhập, đăng ký, refresh token, RBAC
+│               ├── cart/        # Quản lý giỏ hàng
+│               ├── catalog/     # Sản phẩm, danh mục, thương hiệu, đánh giá
+│               ├── email/       # Gửi email xác nhận & thông báo đơn hàng
+│               ├── marketing/   # Banner, flash sale, mã giảm giá, tin tức
+│               ├── order/       # Tạo đơn, theo dõi, hủy đơn, đổi trả
+│               ├── payment/     # Tích hợp thanh toán trực tuyến & VNPay webhook
+│               ├── profile/     # Quản lý hồ sơ người dùng & địa chỉ
+│               ├── system/      # Health check, cấu hình hệ thống
+│               └── wishlist/    # Danh sách yêu thích
 ├── packages/
-│   ├── config/              # @nexora/config — Hằng số cấu hình không bảo mật dùng chung
-│   └── shared/              # @nexora/shared — Hợp đồng dữ liệu DTO Zod và định dạng API chung
-├── prisma/                  # Cơ sở dữ liệu MySQL 8.4 (schema, migrations, seeders)
-├── docker/                  # Dockerfile tối ưu đa tầng cho API và Web
-├── docker-compose.yml       # Môi trường container hoàn chỉnh (MySQL 8.4 + API + Web)
-├── docs/                    # Tài liệu quản trị, chuẩn kỹ thuật, kiến trúc, database, roadmap
-└── tests/                   # Cấu hình và kịch bản kiểm thử tự động Playwright E2E
+│   ├── config/                  # @nexora/config — Hằng số cấu hình không bảo mật dùng chung
+│   └── shared/                  # @nexora/shared — Hợp đồng dữ liệu DTO Zod và định dạng API chung
+├── prisma/                      # Cơ sở dữ liệu MySQL 8.4 (schema, migrations, seeders)
+├── docker/                      # Dockerfile tối ưu đa tầng cho API và Web
+├── docker-compose.yml           # Môi trường container hoàn chỉnh (MySQL 8.4 + API + Web)
+├── docs/                        # Tài liệu quản trị, chuẩn kỹ thuật, kiến trúc, database, ảnh chụp
+├── scripts/                     # Kịch bản tiện ích kiểm tra & tự động hóa
+└── tests/                       # Cấu hình và kịch bản kiểm thử tự động Playwright E2E
 ```
+
+### Các nhóm chức năng chính của Frontend (`apps/web`)
+
+1. **Trang chủ & Khám phá sản phẩm** (`storefront`, `catalog`, `compare`, `wishlist`) — Hiển thị banner, flash sale, tìm kiếm, lọc theo danh mục/thương hiệu, xem chi tiết & so sánh cấu hình.
+2. **Giỏ hàng, Đặt hàng & Theo dõi đơn** (`cart`, `checkout`, `orderTracking`) — Quản lý giỏ hàng, áp dụng mã giảm giá, thanh toán trực tuyến (VNPay) và tra cứu tiến độ đơn hàng.
+3. **Công cụ chuyên biệt công nghệ** (`pcBuilder`, `ai`, `tradeIn`) — Tự xây dựng cấu hình PC tương thích (Build PC), trợ lý AI tư vấn cấu hình và chương trình thu cũ đổi mới.
+4. **Tài khoản & Xác thực người dùng** (`auth`, `profile`) — Đăng nhập, đăng ký, quản lý thông tin cá nhân, sổ địa chỉ và lịch sử mua hàng.
+5. **Nội dung & Hỗ trợ khách hàng** (`news`, `policy`, `stores`, `info`) — Tin tức công nghệ, chính sách bảo hành/đổi trả và thông tin showroom.
+6. **Giao diện Quản trị Backoffice** (`admin`) — Bảng điều khiển cho Admin & Staff quản lý sản phẩm, đơn hàng, tồn kho, khách hàng và báo cáo lợi nhuận.
 
 ### Các nhóm chức năng chính của Backend (`apps/api`)
 
@@ -55,6 +113,22 @@ Nexora/
 4. **Khuyến mãi & Nội dung** (`marketing`, `email`)
 5. **Hệ thống AI tư vấn** (`ai`)
 6. **Vận hành cửa hàng Backoffice & Tài liệu API** (`admin`, `system`, `swagger`)
+
+---
+
+## 3.1. Giao diện Trực quan (Screenshots)
+
+| Trang chủ (Storefront Home) | Danh sách & Tìm kiếm Sản phẩm (Catalog) |
+| :---: | :---: |
+| ![Trang chủ Nexora](docs/assets/screenshots/01-home.png) | ![Danh sách sản phẩm Nexora](docs/assets/screenshots/02-catalog.png) |
+
+| Xây dựng cấu hình PC (PC Builder) | Giỏ hàng (Shopping Cart) |
+| :---: | :---: |
+| ![Build PC Nexora](docs/assets/screenshots/03-pc-builder.png) | ![Giỏ hàng Nexora](docs/assets/screenshots/04-cart.png) |
+
+| Đăng nhập hệ thống (Login) |
+| :---: |
+| ![Đăng nhập Nexora](docs/assets/screenshots/05-login.png) |
 
 ---
 
