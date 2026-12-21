@@ -144,22 +144,22 @@ Dự án có 6 nhánh Git chính thức (`main` và 5 nhánh thành viên):
 | 4   | **Bàn Tiến Kim**            | PS47376 | TESTER _(Quality Assurance Engineer)_       | `kim`           | Phân tích yêu cầu & thiết kế Test Case; kiểm thử API & Database; kiểm thử hành trình mua hàng, bảo mật & phân quyền; Automation Testing (Playwright, Vitest); kiểm thử đa thiết bị, quản lý Bug & Test Report. |
 | 5   | **Lê Bùi Hồng Phúc**        | PS47318 | FIGMA / UI/UX _(UI/UX Designer)_            | `phuc`          | Nghiên cứu thị trường & đối thủ; Sitemap & User Flow; Wireframe & Prototype; UI trang bán hàng & quản trị; Design System & Component Library; Responsive Design & bàn giao Figma. |
 
-### Lộ trình Phát triển & Nâng cấp Ưu tiên (Roadmap)
+### Lộ trình Phát triển & Nâng cấp Ưu tiên (Master Upgrade Roadmap)
 
-| Ưu tiên | Hạng mục                         | Giá trị mang lại                                         | Người phụ trách chính |
-| :-----: | :------------------------------- | :------------------------------------------------------- | :-------------------- |
-| **P0**  | Hoàn thiện bảo mật RBAC, IDOR    | Bảo vệ tài khoản và dữ liệu khách hàng                   | DEV FE + BE           |
-| **P0**  | Hoàn thiện Profile & Address CRUD| Quản lý tài khoản và sổ địa chỉ thực tế                  | DEV BE + FE           |
-| **P0**  | Hoàn thiện Review System         | Khách hàng đánh giá sản phẩm đã mua (`Verified Purchase`)| DEV BE + FE           |
-| **P1**  | Guest Cart Merge                 | Đồng bộ giỏ hàng khách khi đăng nhập                     | DEV BE + FE           |
-| **P1**  | Return & Warranty Workflow       | Quản lý quy trình đổi trả (RMA) và bảo hành              | DEV BE + FE           |
-| **P1**  | PC Builder nâng cao              | Kiểm tra tương thích CPU, Mainboard, RAM, VGA, PSU       | DEV FE + BE           |
-| **P1**  | AI Product Recommendation        | Tư vấn sản phẩm theo nhu cầu và ngân sách                | DEV BE + FE           |
-| **P1**  | E2E Testing                      | Kiểm thử hành trình mua hàng tự động                     | TESTER                |
-| **P2**  | Tailwind CSS 4 Migration         | Chuẩn hóa giao diện và dễ bảo trì                        | DEV FE                |
-| **P2**  | Performance Optimization         | Lazy Loading, Code Splitting, tối ưu hình ảnh            | DEV FE                |
-| **P2**  | UI/UX Design System              | Đồng nhất trải nghiệm và thư viện component              | FIGMA                 |
-| **P2**  | Advanced Analytics               | Báo cáo doanh thu, lợi nhuận (`SellerMargin`), tồn kho   | DEV FE + BE           |
+| Ưu tiên | Hạng mục nâng cấp | Chi tiết kỹ thuật & Giá trị mang lại | Nhánh phụ trách |
+| :-----: | :---------------- | :----------------------------------- | :-------------- |
+| **P0** | Hoàn thiện bảo mật RBAC, IDOR & `audit_logs` | Nối API thực `store_settings`, ghi `audit_logs` tự động, ẩn menu theo quyền `STAFF / ADMIN`. | `trung`, `hieu`, `dinh` |
+| **P0** | Hoàn thiện luồng Checkout & Thanh toán | Tự điền **Sổ địa chỉ mặc định**, redirect **VNPay Sandbox / VietQR**, webhook callback & áp giá **Flash Sale** vào `OrderService`. | `trung`, `dinh` |
+| **P0** | Nối API thực cho các trang đang tĩnh | Hoàn thiện `Profile / Address CRUD`, `Review System`, `ForgotPasswordPage`, `OrderTrackingPage`, `ComparePage` (`/ai/compare`) & `/admin/returns`. | `hieu`, `dinh` |
+| **P1** | Quản lý Nhập hàng & Hóa đơn nhập | Xây dựng `suppliers`, `purchase_invoices` (PO/GRN), tính giá vốn bình quân gia quyền (**MWAC**) & cộng tồn kho tự động. | `hieu`, `dinh` |
+| **P1** | Chi phí vận hành & Báo cáo Lợi nhuận ròng | Quản lý `operating_expenses` + phân hệ **SellerMargin** (doanh thu, COGS, chi phí, lợi nhuận ròng theo ngày/tháng). | `hieu`, `dinh`, `trung` |
+| **P1** | Phân quyền chi tiết cho `STAFF` theo nghiệp vụ | Tách quyền Nhân viên Kho / Bán hàng / Marketing gắn với `audit_logs` mọi thao tác nhạy cảm. | `trung`, `hieu`, `dinh` |
+| **P1** | PC Builder nâng cao & AI tự build cấu hình | Xuất **báo giá PDF**, tạo link chia sẻ cấu hình, cảnh báo **Bottleneck** và AI chọn linh kiện có sẵn trong MySQL đẩy thẳng vào PC Builder. | `dinh`, `hieu`, `trung` |
+| **P1** | Mở rộng E2E Testing (Playwright) & Regression | Tự động hóa kiểm thử Checkout (VNPay/COD), Guest Cart Merge, đổi trả RMA 7 ngày, `Verified Purchase` và phân quyền 403 giữa các role. | `kim` |
+| **P2** | Tối ưu hiệu năng & Chuẩn hóa UI/UX | Code-splitting trang Admin (lazy load), chuyển ảnh sang **WebP**, đồng bộ **Tailwind CSS 4** và Design System với **Figma**. | `dinh`, `phuc` |
+| **P2** | Vận hành cửa hàng (In ấn & Cảnh báo kho) | In 1-click **Hóa đơn VAT / Phiếu giao hàng** có mã QR; cảnh báo tồn kho thấp (`Low Stock`) và hàng tồn lâu (`Dead Stock`). | `dinh`, `hieu` |
+| **P2** | Tăng chuyển đổi & AI Tóm tắt Review | **Hỏi đáp (Q&A)** công khai dưới sản phẩm, **Back-in-Stock Alert** & theo dõi giá, **Combo mua kèm** (Bundle) và **AI tóm tắt ưu/nhược điểm Review**. | `hieu`, `dinh` |
+| **P3** | Tra cứu bảo hành & Quản lý Serial / IMEI | Gắn mã **Serial / IMEI** khi xuất đơn; khách tra cứu bảo hành điện tử theo Serial / SĐT / Mã đơn và tạo phiếu bảo hành online. | `trung`, `hieu`, `dinh` |
 
 ### Quy tắc Phối hợp & Điều kiện Nghiệm thu
 
