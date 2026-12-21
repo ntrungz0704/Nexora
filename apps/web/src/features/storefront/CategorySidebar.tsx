@@ -325,7 +325,73 @@ const STATIC_MEGA_BY_SLUG = new Map<string, MegaColumn[]>(
   ]),
 );
 
-const DEFAULT_CATEGORY_ICON = 'fa-solid fa-folder';
+const DEFAULT_CATEGORY_ICON = 'fa-solid fa-layer-group';
+
+const CATEGORY_ORDER_PRIORITY: Record<string, number> = {
+  laptop: 1,
+  'laptop-gaming': 2,
+  pc: 3,
+  'pc-nexora': 3,
+  'pc-gaming': 3,
+  'man-hinh': 4,
+  monitor: 4,
+  mainboard: 5,
+  cpu: 6,
+  vga: 7,
+  ram: 8,
+  'o-cung': 9,
+  ssd: 9,
+  case: 10,
+  'tan-nhiet': 11,
+  nguon: 12,
+  psu: 12,
+  'ban-phim': 13,
+  keyboard: 13,
+  chuot: 14,
+  mouse: 14,
+  'tai-nghe': 15,
+  headset: 15,
+  loa: 16,
+  ghe: 17,
+  'thiet-bi-mang': 18,
+  'phu-kien': 19,
+  'thiet-bi-van-phong': 20,
+  'sac-du-phong': 21,
+  console: 22,
+};
+
+const CATEGORY_ICON_BY_SLUG: Record<string, string> = {
+  laptop: 'fa-solid fa-laptop',
+  'laptop-gaming': 'fa-solid fa-gamepad',
+  pc: 'fa-solid fa-desktop',
+  'pc-nexora': 'fa-solid fa-desktop',
+  'pc-gaming': 'fa-solid fa-desktop',
+  'man-hinh': 'fa-solid fa-display',
+  monitor: 'fa-solid fa-display',
+  mainboard: 'fa-solid fa-microchip',
+  cpu: 'fa-solid fa-microchip',
+  vga: 'fa-solid fa-vr-cardboard',
+  ram: 'fa-solid fa-memory',
+  'o-cung': 'fa-solid fa-hard-drive',
+  ssd: 'fa-solid fa-hard-drive',
+  case: 'fa-solid fa-server',
+  'tan-nhiet': 'fa-solid fa-fan',
+  nguon: 'fa-solid fa-bolt',
+  psu: 'fa-solid fa-bolt',
+  'ban-phim': 'fa-solid fa-keyboard',
+  keyboard: 'fa-solid fa-keyboard',
+  chuot: 'fa-solid fa-computer-mouse',
+  mouse: 'fa-solid fa-computer-mouse',
+  'tai-nghe': 'fa-solid fa-headphones',
+  headset: 'fa-solid fa-headphones',
+  loa: 'fa-solid fa-volume-high',
+  ghe: 'fa-solid fa-chair',
+  'thiet-bi-mang': 'fa-solid fa-wifi',
+  'phu-kien': 'fa-solid fa-plug',
+  'thiet-bi-van-phong': 'fa-solid fa-print',
+  'sac-du-phong': 'fa-solid fa-battery-full',
+  console: 'fa-solid fa-gamepad',
+};
 
 export const CategorySidebar: React.FC<CategorySidebarProps> = ({
   categories,
@@ -341,12 +407,19 @@ export const CategorySidebar: React.FC<CategorySidebarProps> = ({
   const menuItems: MenuItemDef[] = React.useMemo(() => {
     if (!categories || categories.length === 0) return [];
     return [...categories]
-      .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+      .sort((a, b) => {
+        const prioA = CATEGORY_ORDER_PRIORITY[a.slug] ?? 100 + (a.sortOrder ?? 0);
+        const prioB = CATEGORY_ORDER_PRIORITY[b.slug] ?? 100 + (b.sortOrder ?? 0);
+        if (prioA !== prioB) return prioA - prioB;
+        return a.name.localeCompare(b.name, 'vi');
+      })
       .map((cat) => ({
         id: String(cat.id),
         name: cat.name,
         slug: cat.slug,
-        icon: cat.icon && cat.icon.trim().length > 0 ? cat.icon.trim() : DEFAULT_CATEGORY_ICON,
+        icon:
+          CATEGORY_ICON_BY_SLUG[cat.slug] ||
+          (cat.icon && cat.icon.trim().startsWith('fa-') ? cat.icon.trim() : DEFAULT_CATEGORY_ICON),
         megaColumns: STATIC_MEGA_BY_SLUG.get(cat.slug),
       }));
   }, [categories]);
@@ -445,12 +518,10 @@ export const CategorySidebar: React.FC<CategorySidebarProps> = ({
                           <i className={`${cat.icon} category-icon`} aria-hidden="true"></i>
                           <span>{cat.name}</span>
                         </div>
-                        {hasMega && (
-                          <i
-                            className="fa-solid fa-chevron-right category-chevron desktop-only-inline"
-                            aria-hidden="true"
-                          ></i>
-                        )}
+                        <i
+                          className="fa-solid fa-chevron-right category-chevron desktop-only-inline"
+                          aria-hidden="true"
+                        ></i>
                       </Link>
                     </div>
                   </div>
