@@ -170,6 +170,17 @@ Dự án có 6 nhánh Git chính thức (`main` và 5 nhánh thành viên):
   3. Dữ liệu lưu trữ chính xác trong Database MySQL.
   4. Test Case kiểm thử đạt trạng thái `PASS`.
 
+### Đánh giá Hiện trạng Hệ thống (System Assessment — 21/12/2026)
+
+| Hạng mục | Mức độ hoàn thiện | Nhận xét thực tế từ mã nguồn |
+| :--- | :---: | :--- |
+| **Kiến trúc & Nền tảng Monorepo** | **95%** | Modular Monolith (`apps/web`, `apps/api`, `packages/shared`, `packages/config`), MySQL 8.4 + Prisma, Docker Compose, Swagger/OpenAPI và GitHub Actions CI đã vận hành ổn định (`typecheck` PASS 0 lỗi). |
+| **Catalog, Tìm kiếm & Dữ liệu sản phẩm** | **90%** | Đã nạp đầy đủ **602 sản phẩm thật**, danh mục, thương hiệu, bộ lọc, trang chi tiết sản phẩm, wishlist và hệ thống đánh giá `Verified Purchase`. |
+| **Giỏ hàng, Đặt hàng & Đổi trả (RMA)** | **80%** | Đã hoàn thiện gộp giỏ hàng khách (`cart/merge`), trừ tồn kho nguyên tử chống âm kho, COD checkout và luồng đổi trả 7 ngày (`/admin/returns`). **Cần bổ sung:** nối hoàn chỉnh VNPay phía FE và áp giá Flash Sale vào `OrderService`. |
+| **Công cụ Chuyên biệt (PC Builder & AI)** | **85%** | PC Builder hỗ trợ 12 khe linh kiện + 9 luật kiểm tra tương thích & ước tính công suất nguồn; AI Chatbot, AI Survey 5 bước và Product Q&A đã hoạt động. **Cần bổ sung:** nối `ComparePage` gọi `/ai/compare`. |
+| **Backoffice (Admin/Staff) & Tài chính** | **70%** | Đã có quản trị sản phẩm, danh mục, thương hiệu, đơn hàng, đổi trả, đánh giá, mã giảm giá, flash sale, bài viết, người dùng. **Cần bổ sung:** phân hệ nhập hàng (PO/GRN), giá vốn bình quân (MWAC), báo cáo lợi nhuận **SellerMargin** và ghi `audit_logs` tự động. |
+| **UI/UX, Responsive & Kiểm thử tự động** | **75%** | Đã chuẩn hóa căn lề Header/Container `1440px` và có bộ test Vitest + Playwright cơ bản. **Cần bổ sung:** nối API thật cho `ForgotPasswordPage` & `OrderTrackingPage`, tối ưu tải ảnh/code-splitting và mở rộng E2E test cho mọi vai trò. |
+
 ---
 
 ## 5. Hướng dẫn Cài đặt & Khởi chạy (Quickstart)
