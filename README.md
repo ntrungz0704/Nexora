@@ -122,13 +122,13 @@ Nexora/
 | :---: | :---: |
 | ![Trang chủ Nexora](docs/assets/screenshots/01-home.png) | ![Danh sách sản phẩm Nexora](docs/assets/screenshots/02-catalog.png) |
 
-| Xây dựng cấu hình PC (PC Builder) | Giỏ hàng (Shopping Cart) |
+| Chi tiết Sản phẩm (Product Detail) | Xây dựng cấu hình PC (PC Builder) |
 | :---: | :---: |
-| ![Build PC Nexora](docs/assets/screenshots/03-pc-builder.png) | ![Giỏ hàng Nexora](docs/assets/screenshots/04-cart.png) |
+| ![Chi tiết sản phẩm Nexora](docs/assets/screenshots/03-product-detail.png) | ![Build PC Nexora](docs/assets/screenshots/04-pc-builder.png) |
 
-| Đăng nhập hệ thống (Login) |
-| :---: |
-| ![Đăng nhập Nexora](docs/assets/screenshots/05-login.png) |
+| Giỏ hàng (Shopping Cart) | Đăng nhập hệ thống (Login) |
+| :---: | :---: |
+| ![Giỏ hàng Nexora](docs/assets/screenshots/05-cart.png) | ![Đăng nhập Nexora](docs/assets/screenshots/06-login.png) |
 
 ---
 
