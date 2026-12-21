@@ -35,31 +35,40 @@ Nexora/
 ├── AGENTS.md / GEMINI.md    # Quy tắc bắt buộc dành cho AI coding agents
 ├── .github/                 # Mẫu PR, Issue template, CODEOWNERS, CI workflow
 ├── apps/
-│   ├── web/                 # @nexora/web — Ứng dụng Single Page Application (React + Vite)
-│   └── api/                 # @nexora/api — Dịch vụ REST API (Express + Prisma)
+│   ├── web/                 # Frontend (FE) — Ứng dụng SPA React + Vite + Tailwind CSS
+│   └── api/                 # Backend (BE) — Dịch vụ REST API Express + TypeScript + Prisma
 ├── packages/
 │   ├── config/              # @nexora/config — Hằng số cấu hình không bảo mật dùng chung
 │   └── shared/              # @nexora/shared — Hợp đồng dữ liệu DTO Zod và định dạng API chung
-├── prisma/                  # Lược đồ MySQL 8.4, các file migration và kịch bản seed mẫu
+├── prisma/                  # Cơ sở dữ liệu MySQL 8.4 (schema, migrations, seeders)
 ├── docker/                  # Dockerfile tối ưu đa tầng cho API và Web
 ├── docker-compose.yml       # Môi trường container hoàn chỉnh (MySQL 8.4 + API + Web)
 ├── docs/                    # Tài liệu quản trị, chuẩn kỹ thuật, kiến trúc, database, roadmap
 └── tests/                   # Cấu hình và kịch bản kiểm thử tự động Playwright E2E
 ```
 
+### Các nhóm chức năng chính của Backend (`apps/api`)
+
+1. **Xác thực, Phân quyền & Bảo mật** (`auth`, `profile`, `middleware`)
+2. **Quản lý Danh mục, Sản phẩm & Đánh giá** (`catalog`, `wishlist`)
+3. **Thương mại, Giỏ hàng, Đơn hàng & Đổi trả** (`cart`, `order`, `payment`)
+4. **Khuyến mãi & Nội dung** (`marketing`, `email`)
+5. **Hệ thống AI tư vấn** (`ai`)
+6. **Vận hành cửa hàng Backoffice & Tài liệu API** (`admin`, `system`, `swagger`)
+
 ---
 
-## 4. Danh sách Thành viên & Phân bổ Nhánh Git (Git Branches)
+## 4. Danh sách Thành viên, Phân công & Nhánh Git
 
-Dự án có 6 nhánh Git chính thức khởi tạo từ cùng một commit nền tảng:
+Dự án có 6 nhánh Git chính thức (`main` và 5 nhánh thành viên):
 
-| Thành viên                  | Mã số sinh viên | Email liên hệ                    | Tài khoản GitHub           | Nhánh phụ trách |
-| :-------------------------- | :-------------- | :------------------------------- | :------------------------- | :-------------- |
-| **Nguyễn Phạm Thành Trung** | PS47261         | `ntrungz0704@gmail.com`          | `@ntrungz0704` (Chủ dự án) | `main`, `trung` |
-| **Nguyễn Minh Hiếu**        | PS47378         | `Minhhieu3901@gmail.com`         | `@hieungrx`                | `hieu`          |
-| **Trần Ngọc Xuân Đình**     | PS47346         | `tranngocxuandinh2004@gmail.com` | Đang xác nhận              | `dinh`          |
-| **Bàn Tiến Kim**            | PS47376         | `bantienkim204@gmail.com`        | Đang xác nhận              | `kim`           |
-| **Lê Bùi Hồng Phúc**        | PS47318         | `lephuc34tanlap@gmail.com`       | `@lephuc34tanlap-dev`      | `phuc`          |
+| STT | Thành viên                  | MSSV    | Vai trò     | Nhánh Git       | Chức năng chính                                                                                                                                                                                                 |
+| :-- | :-------------------------- | :------ | :---------- | :-------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Nguyễn Phạm Thành Trung** | PS47261 | DEV FE + BE | `main`, `trung` | Thiết kế kiến trúc hệ thống và cơ sở dữ liệu; xây dựng xác thực, phân quyền, thanh toán trực tuyến; kết nối giao diện với máy chủ và quản lý, gộp code nhóm.                                                    |
+| 2   | **Nguyễn Minh Hiếu**        | PS47378 | DEV BE      | `hieu`          | Xây dựng các nhóm chức năng Backend: Xác thực, Phân quyền & Bảo mật; Quản lý Danh mục, Sản phẩm & Đánh giá; Thương mại, Giỏ hàng, Đơn hàng & Đổi trả; Khuyến mãi & Nội dung; Hệ thống AI tư vấn; Vận hành Backoffice & Tài liệu API. |
+| 3   | **Trần Ngọc Xuân Đình**     | PS47346 | DEV FE      | `dinh`          | Xây dựng giao diện trang chủ, tìm kiếm và chi tiết sản phẩm, giỏ hàng, đặt hàng, theo dõi đơn hàng và giao diện trang quản trị.                                                                                 |
+| 4   | **Bàn Tiến Kim**            | PS47376 | TESTER      | `kim`           | Lập kịch bản kiểm thử, kiểm tra toàn bộ luồng mua hàng, thanh toán và phân quyền; ghi nhận lỗi và xác nhận sửa lỗi trước khi hoàn thiện.                                                                        |
+| 5   | **Lê Bùi Hồng Phúc**        | PS47318 | FIGMA       | `phuc`          | Thiết kế giao diện người dùng (UI/UX) trên Figma cho trang bán hàng và trang quản trị; chuẩn bị hình ảnh, biểu tượng và tài liệu thiết kế cho nhóm phát triển.                                                  |
 
 ---
 
