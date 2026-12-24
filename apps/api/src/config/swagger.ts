@@ -69,6 +69,76 @@ export function buildOpenApiSpec(serverUrl: string) {
           },
         },
       },
+      [`${NEXORA_API_V1_PREFIX}/admin/settings`]: {
+        get: {
+          tags: ['Admin'],
+          summary: 'Get Single-Vendor store settings (ADMIN / STAFF)',
+          responses: {
+            '200': { description: 'Store settings list returned' },
+            '401': { description: 'Authentication required' },
+            '403': { description: 'Insufficient permissions' },
+          },
+        },
+        put: {
+          tags: ['Admin'],
+          summary: 'Update Single-Vendor store settings (ADMIN only)',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['settings'],
+                  properties: {
+                    settings: {
+                      type: 'array',
+                      minItems: 1,
+                      maxItems: 50,
+                      items: {
+                        type: 'object',
+                        required: ['settingKey', 'settingValue'],
+                        properties: {
+                          settingKey: { type: 'string', example: 'store.hotline' },
+                          settingValue: { type: 'string', example: '1800 2097' },
+                          description: { type: 'string', nullable: true },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            '200': { description: 'Store settings updated and audited' },
+            '400': { description: 'Validation error or immutable business model violation' },
+            '401': { description: 'Authentication required' },
+            '403': { description: 'ADMIN role required' },
+          },
+        },
+      },
+      [`${NEXORA_API_V1_PREFIX}/admin/audit-logs`]: {
+        get: {
+          tags: ['Admin'],
+          summary: 'Query runtime audit logs with filters and pagination (ADMIN only)',
+          parameters: [
+            { name: 'action', in: 'query', schema: { type: 'string' } },
+            { name: 'entityType', in: 'query', schema: { type: 'string' } },
+            { name: 'entityId', in: 'query', schema: { type: 'string' } },
+            { name: 'actorId', in: 'query', schema: { type: 'integer' } },
+            { name: 'from', in: 'query', schema: { type: 'string', format: 'date-time' } },
+            { name: 'to', in: 'query', schema: { type: 'string', format: 'date-time' } },
+            { name: 'limit', in: 'query', schema: { type: 'integer', default: 20, maximum: 100 } },
+            { name: 'offset', in: 'query', schema: { type: 'integer', default: 0, minimum: 0 } },
+          ],
+          responses: {
+            '200': { description: 'Paginated audit log entries returned' },
+            '400': { description: 'Invalid filter or date range' },
+            '401': { description: 'Authentication required' },
+            '403': { description: 'ADMIN role required' },
+          },
+        },
+      },
     },
   };
 }

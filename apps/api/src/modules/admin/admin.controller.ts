@@ -4,8 +4,14 @@ import { OrderService } from '../order/order.service.js';
 import { returnController } from '../order/return.controller.js';
 import { sendSuccess } from '../../common/http.js';
 import { AppError } from '../../common/errors.js';
+import { recordAuditLog } from '../../common/audit.js';
+import { getPrismaClient } from '../../common/prisma.js';
 import type { OrderStatus } from '@prisma/client';
-import { UpdateReviewStatusInputSchema } from '@nexora/shared';
+import {
+  AuditLogQueryInputSchema,
+  UpdateReviewStatusInputSchema,
+  UpdateStoreSettingsInputSchema,
+} from '@nexora/shared';
 
 export class AdminController {
   constructor(
@@ -51,7 +57,7 @@ export class AdminController {
   updateProduct = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const id = parseInt(req.params.id as string, 10);
-      const product = await this.service.updateProduct(id, req.body);
+      const product = await this.service.updateProduct(id, req.body, req.user?.sub);
       sendSuccess(res, product);
     } catch (error) {
       next(error);
@@ -61,7 +67,7 @@ export class AdminController {
   deleteProduct = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const id = parseInt(req.params.id as string, 10);
-      const result = await this.service.deleteProduct(id);
+      const result = await this.service.deleteProduct(id, req.user?.sub);
       sendSuccess(res, result);
     } catch (error) {
       next(error);
@@ -176,6 +182,13 @@ export class AdminController {
         paymentStatus,
         req.user?.sub,
       );
+      await recordAuditLog(getPrismaClient(), {
+        actorId: req.user?.sub,
+        action: 'ORDER_STATUS_UPDATED',
+        entityType: 'ORDER',
+        entityId: id,
+        metadata: { status, paymentStatus, trackingNumber, carrierName },
+      });
       sendSuccess(res, order);
     } catch (error) {
       next(error);
@@ -240,7 +253,7 @@ export class AdminController {
 
   createCoupon = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const coupon = await this.service.createCoupon(req.body);
+      const coupon = await this.service.createCoupon(req.body, req.user?.sub);
       sendSuccess(res, coupon, 201);
     } catch (error) {
       next(error);
@@ -250,7 +263,7 @@ export class AdminController {
   updateCoupon = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const id = parseInt(req.params.id as string, 10);
-      const coupon = await this.service.updateCoupon(id, req.body);
+      const coupon = await this.service.updateCoupon(id, req.body, req.user?.sub);
       sendSuccess(res, coupon);
     } catch (error) {
       next(error);
@@ -260,7 +273,7 @@ export class AdminController {
   deleteCoupon = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const id = parseInt(req.params.id as string, 10);
-      const result = await this.service.deleteCoupon(id);
+      const result = await this.service.deleteCoupon(id, req.user?.sub);
       sendSuccess(res, result);
     } catch (error) {
       next(error);
@@ -270,7 +283,7 @@ export class AdminController {
   toggleCouponStatus = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const id = parseInt(req.params.id as string, 10);
-      const result = await this.service.toggleCouponStatus(id);
+      const result = await this.service.toggleCouponStatus(id, req.user?.sub);
       sendSuccess(res, result);
     } catch (error) {
       next(error);
@@ -289,7 +302,7 @@ export class AdminController {
 
   createFlashSale = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const sale = await this.service.createFlashSale(req.body);
+      const sale = await this.service.createFlashSale(req.body, req.user?.sub);
       sendSuccess(res, sale, 201);
     } catch (error) {
       next(error);
@@ -299,7 +312,7 @@ export class AdminController {
   deleteFlashSale = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const id = parseInt(req.params.id as string, 10);
-      const result = await this.service.deleteFlashSale(id);
+      const result = await this.service.deleteFlashSale(id, req.user?.sub);
       sendSuccess(res, result);
     } catch (error) {
       next(error);
@@ -313,7 +326,7 @@ export class AdminController {
   ): Promise<void> => {
     try {
       const id = parseInt(req.params.id as string, 10);
-      const result = await this.service.toggleFlashSaleStatus(id);
+      const result = await this.service.toggleFlashSaleStatus(id, req.user?.sub);
       sendSuccess(res, result);
     } catch (error) {
       next(error);
@@ -323,7 +336,7 @@ export class AdminController {
   updateFlashSale = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const id = parseInt(req.params.id as string, 10);
-      const result = await this.service.updateFlashSale(id, req.body);
+      const result = await this.service.updateFlashSale(id, req.body, req.user?.sub);
       sendSuccess(res, result);
     } catch (error) {
       next(error);
@@ -529,7 +542,7 @@ export class AdminController {
     try {
       const id = parseInt(req.params.id as string, 10);
       const validated = UpdateReviewStatusInputSchema.parse(req.body);
-      const result = await this.service.updateReviewStatus(id, validated.status);
+      const result = await this.service.updateReviewStatus(id, validated.status, req.user?.sub);
       sendSuccess(res, result);
     } catch (error) {
       next(error);
@@ -539,7 +552,38 @@ export class AdminController {
   deleteReview = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const id = parseInt(req.params.id as string, 10);
-      const result = await this.service.deleteReview(id);
+      const result = await this.service.deleteReview(id, req.user?.sub);
+      sendSuccess(res, result);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  // Store Settings
+  getStoreSettings = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const settings = await this.service.getStoreSettings();
+      sendSuccess(res, settings);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  updateStoreSettings = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const validated = UpdateStoreSettingsInputSchema.parse(req.body);
+      const settings = await this.service.updateStoreSettings(validated, req.user?.sub);
+      sendSuccess(res, settings);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  // Audit Logs
+  getAuditLogs = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const validated = AuditLogQueryInputSchema.parse(req.query);
+      const result = await this.service.getAuditLogs(validated);
       sendSuccess(res, result);
     } catch (error) {
       next(error);
