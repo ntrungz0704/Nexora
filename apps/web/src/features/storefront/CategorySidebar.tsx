@@ -325,7 +325,7 @@ const STATIC_MEGA_BY_SLUG = new Map<string, MegaColumn[]>(
   ]),
 );
 
-const DEFAULT_CATEGORY_ICON = 'fa-solid fa-layer-group';
+const DEFAULT_CATEGORY_ICON = 'fa-solid fa-folder';
 
 const CATEGORY_ORDER_PRIORITY: Record<string, number> = {
   laptop: 1,
