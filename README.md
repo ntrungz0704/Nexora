@@ -118,16 +118,16 @@ Nexora/
 
 ## 3.1. Giao diện Trực quan (Screenshots)
 
-| Trang chủ (Storefront Home) | Danh sách & Tìm kiếm Sản phẩm (Catalog) |
-| :---: | :---: |
+|               Trang chủ (Storefront Home)                |               Danh sách & Tìm kiếm Sản phẩm (Catalog)                |
+| :------------------------------------------------------: | :------------------------------------------------------------------: |
 | ![Trang chủ Nexora](docs/assets/screenshots/01-home.png) | ![Danh sách sản phẩm Nexora](docs/assets/screenshots/02-catalog.png) |
 
-| Chi tiết Sản phẩm (Product Detail) | Xây dựng cấu hình PC (PC Builder) |
-| :---: | :---: |
+|                     Chi tiết Sản phẩm (Product Detail)                     |               Xây dựng cấu hình PC (PC Builder)               |
+| :------------------------------------------------------------------------: | :-----------------------------------------------------------: |
 | ![Chi tiết sản phẩm Nexora](docs/assets/screenshots/03-product-detail.png) | ![Build PC Nexora](docs/assets/screenshots/04-pc-builder.png) |
 
-| Giỏ hàng (Shopping Cart) | Đăng nhập hệ thống (Login) |
-| :---: | :---: |
+|                Giỏ hàng (Shopping Cart)                 |                Đăng nhập hệ thống (Login)                 |
+| :-----------------------------------------------------: | :-------------------------------------------------------: |
 | ![Giỏ hàng Nexora](docs/assets/screenshots/05-cart.png) | ![Đăng nhập Nexora](docs/assets/screenshots/06-login.png) |
 
 ---
@@ -136,30 +136,30 @@ Nexora/
 
 Dự án có 6 nhánh Git chính thức (`main` và 5 nhánh thành viên):
 
-| STT | Thành viên                  | MSSV    | Vai trò (Chuyên môn)                        | Nhánh Git       | Phạm vi phụ trách chính                                                                                                                                      |
-| :-- | :-------------------------- | :------ | :------------------------------------------ | :-------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | **Nguyễn Phạm Thành Trung** | PS47261 | DEV FE + BE _(Technical Lead)_              | `main`, `trung` | Kiến trúc Modular Monolith & npm Workspaces; Database/Prisma & migrations; Auth/JWT/RBAC & bảo mật; Checkout, VNPay & webhook; tích hợp FE–BE, review PR, Docker & CI/CD. |
-| 2   | **Nguyễn Minh Hiếu**        | PS47378 | DEV BE _(Backend Developer)_                | `hieu`          | Catalog API (sản phẩm, danh mục, thương hiệu); Cart API (khách & tài khoản); Inventory API; Profile API; Marketing API (coupon, flash sale, banner, tin tức); AI API; Review & Return API. |
-| 3   | **Trần Ngọc Xuân Đình**     | PS47346 | DEV FE _(Frontend Developer)_               | `dinh`          | Storefront (Homepage, Header, Footer, Banner); Catalog & bộ lọc; Product Detail; Cart, Checkout & Order Tracking UI; PC Builder & AI Assistant UI; Admin Dashboard; Responsive & tối ưu hiệu năng. |
-| 4   | **Bàn Tiến Kim**            | PS47376 | TESTER _(Quality Assurance Engineer)_       | `kim`           | Phân tích yêu cầu & thiết kế Test Case; kiểm thử API & Database; kiểm thử hành trình mua hàng, bảo mật & phân quyền; Automation Testing (Playwright, Vitest); kiểm thử đa thiết bị, quản lý Bug & Test Report. |
-| 5   | **Lê Bùi Hồng Phúc**        | PS47318 | FIGMA / UI/UX _(UI/UX Designer)_            | `phuc`          | Nghiên cứu thị trường & đối thủ; Sitemap & User Flow; Wireframe & Prototype; UI trang bán hàng & quản trị; Design System & Component Library; Responsive Design & bàn giao Figma. |
+| STT | Thành viên                  | MSSV    | Vai trò (Chuyên môn)                  | Nhánh Git       | Phạm vi phụ trách chính                                                                                                                                                                                        |
+| :-- | :-------------------------- | :------ | :------------------------------------ | :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Nguyễn Phạm Thành Trung** | PS47261 | DEV FE + BE _(Technical Lead)_        | `main`, `trung` | Kiến trúc Modular Monolith & npm Workspaces; Database/Prisma & migrations; Auth/JWT/RBAC & bảo mật; Checkout, VNPay & webhook; tích hợp FE–BE, review PR, Docker & CI/CD.                                      |
+| 2   | **Nguyễn Minh Hiếu**        | PS47378 | DEV BE _(Backend Developer)_          | `hieu`          | Catalog API (sản phẩm, danh mục, thương hiệu); Cart API (khách & tài khoản); Inventory API; Profile API; Marketing API (coupon, flash sale, banner, tin tức); AI API; Review & Return API.                     |
+| 3   | **Trần Ngọc Xuân Đình**     | PS47346 | DEV FE _(Frontend Developer)_         | `dinh`          | Storefront (Homepage, Header, Footer, Banner); Catalog & bộ lọc; Product Detail; Cart, Checkout & Order Tracking UI; PC Builder & AI Assistant UI; Admin Dashboard; Responsive & tối ưu hiệu năng.             |
+| 4   | **Bàn Tiến Kim**            | PS47376 | TESTER _(Quality Assurance Engineer)_ | `kim`           | Phân tích yêu cầu & thiết kế Test Case; kiểm thử API & Database; kiểm thử hành trình mua hàng, bảo mật & phân quyền; Automation Testing (Playwright, Vitest); kiểm thử đa thiết bị, quản lý Bug & Test Report. |
+| 5   | **Lê Bùi Hồng Phúc**        | PS47318 | FIGMA / UI/UX _(UI/UX Designer)_      | `phuc`          | Nghiên cứu thị trường & đối thủ; Sitemap & User Flow; Wireframe & Prototype; UI trang bán hàng & quản trị; Design System & Component Library; Responsive Design & bàn giao Figma.                              |
 
 ### Lộ trình Phát triển & Nâng cấp Ưu tiên (Master Upgrade Roadmap)
 
-| Ưu tiên | Hạng mục nâng cấp | Chi tiết kỹ thuật & Giá trị mang lại | Nhánh phụ trách |
-| :-----: | :---------------- | :----------------------------------- | :-------------- |
-| **P0** | Hoàn thiện bảo mật RBAC, IDOR & `audit_logs` | Nối API thực `store_settings`, ghi `audit_logs` tự động, ẩn menu theo quyền `STAFF / ADMIN`. | `trung`, `hieu`, `dinh` |
-| **P0** | Hoàn thiện luồng Checkout & Thanh toán | Tự điền **Sổ địa chỉ mặc định**, redirect **VNPay Sandbox / VietQR**, webhook callback & áp giá **Flash Sale** vào `OrderService`. | `trung`, `dinh` |
-| **P0** | Nối API thực cho các trang đang tĩnh | Hoàn thiện `Profile / Address CRUD`, `Review System`, `ForgotPasswordPage`, `OrderTrackingPage`, `ComparePage` (`/ai/compare`) & `/admin/returns`. | `hieu`, `dinh` |
-| **P1** | Quản lý Nhập hàng & Hóa đơn nhập | Xây dựng `suppliers`, `purchase_invoices` (PO/GRN), tính giá vốn bình quân gia quyền (**MWAC**) & cộng tồn kho tự động. | `hieu`, `dinh` |
-| **P1** | Chi phí vận hành & Báo cáo Lợi nhuận ròng | Quản lý `operating_expenses` + phân hệ **SellerMargin** (doanh thu, COGS, chi phí, lợi nhuận ròng theo ngày/tháng). | `hieu`, `dinh`, `trung` |
-| **P1** | Phân quyền chi tiết cho `STAFF` theo nghiệp vụ | Tách quyền Nhân viên Kho / Bán hàng / Marketing gắn với `audit_logs` mọi thao tác nhạy cảm. | `trung`, `hieu`, `dinh` |
-| **P1** | PC Builder nâng cao & AI tự build cấu hình | Xuất **báo giá PDF**, tạo link chia sẻ cấu hình, cảnh báo **Bottleneck** và AI chọn linh kiện có sẵn trong MySQL đẩy thẳng vào PC Builder. | `dinh`, `hieu`, `trung` |
-| **P1** | Mở rộng E2E Testing (Playwright) & Regression | Tự động hóa kiểm thử Checkout (VNPay/COD), Guest Cart Merge, đổi trả RMA 7 ngày, `Verified Purchase` và phân quyền 403 giữa các role. | `kim` |
-| **P2** | Tối ưu hiệu năng & Chuẩn hóa UI/UX | Code-splitting trang Admin (lazy load), chuyển ảnh sang **WebP**, đồng bộ **Tailwind CSS 4** và Design System với **Figma**. | `dinh`, `phuc` |
-| **P2** | Vận hành cửa hàng (In ấn & Cảnh báo kho) | In 1-click **Hóa đơn VAT / Phiếu giao hàng** có mã QR; cảnh báo tồn kho thấp (`Low Stock`) và hàng tồn lâu (`Dead Stock`). | `dinh`, `hieu` |
-| **P2** | Tăng chuyển đổi & AI Tóm tắt Review | **Hỏi đáp (Q&A)** công khai dưới sản phẩm, **Back-in-Stock Alert** & theo dõi giá, **Combo mua kèm** (Bundle) và **AI tóm tắt ưu/nhược điểm Review**. | `hieu`, `dinh` |
-| **P3** | Tra cứu bảo hành & Quản lý Serial / IMEI | Gắn mã **Serial / IMEI** khi xuất đơn; khách tra cứu bảo hành điện tử theo Serial / SĐT / Mã đơn và tạo phiếu bảo hành online. | `trung`, `hieu`, `dinh` |
+| Ưu tiên | Hạng mục nâng cấp                              | Chi tiết kỹ thuật & Giá trị mang lại                                                                                                                  | Nhánh phụ trách         |
+| :-----: | :--------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------- |
+| **P0**  | Hoàn thiện bảo mật RBAC, IDOR & `audit_logs`   | Nối API thực `store_settings`, ghi `audit_logs` tự động, ẩn menu theo quyền `STAFF / ADMIN`.                                                          | `trung`, `hieu`, `dinh` |
+| **P0**  | Hoàn thiện luồng Checkout & Thanh toán         | Tự điền **Sổ địa chỉ mặc định**, redirect **VNPay Sandbox / VietQR**, webhook callback & áp giá **Flash Sale** vào `OrderService`.                    | `trung`, `dinh`         |
+| **P0**  | Nối API thực cho các trang đang tĩnh           | Hoàn thiện `Profile / Address CRUD`, `Review System`, `ForgotPasswordPage`, `OrderTrackingPage`, `ComparePage` (`/ai/compare`) & `/admin/returns`.    | `hieu`, `dinh`          |
+| **P1**  | Quản lý Nhập hàng & Hóa đơn nhập               | Xây dựng `suppliers`, `purchase_invoices` (PO/GRN), tính giá vốn bình quân gia quyền (**MWAC**) & cộng tồn kho tự động.                               | `hieu`, `dinh`          |
+| **P1**  | Chi phí vận hành & Báo cáo Lợi nhuận ròng      | Quản lý `operating_expenses` + phân hệ **SellerMargin** (doanh thu, COGS, chi phí, lợi nhuận ròng theo ngày/tháng).                                   | `hieu`, `dinh`, `trung` |
+| **P1**  | Phân quyền chi tiết cho `STAFF` theo nghiệp vụ | Tách quyền Nhân viên Kho / Bán hàng / Marketing gắn với `audit_logs` mọi thao tác nhạy cảm.                                                           | `trung`, `hieu`, `dinh` |
+| **P1**  | PC Builder nâng cao & AI tự build cấu hình     | Xuất **báo giá PDF**, tạo link chia sẻ cấu hình, cảnh báo **Bottleneck** và AI chọn linh kiện có sẵn trong MySQL đẩy thẳng vào PC Builder.            | `dinh`, `hieu`, `trung` |
+| **P1**  | Mở rộng E2E Testing (Playwright) & Regression  | Tự động hóa kiểm thử Checkout (VNPay/COD), Guest Cart Merge, đổi trả RMA 7 ngày, `Verified Purchase` và phân quyền 403 giữa các role.                 | `kim`                   |
+| **P2**  | Tối ưu hiệu năng & Chuẩn hóa UI/UX             | Code-splitting trang Admin (lazy load), chuyển ảnh sang **WebP**, đồng bộ **Tailwind CSS 4** và Design System với **Figma**.                          | `dinh`, `phuc`          |
+| **P2**  | Vận hành cửa hàng (In ấn & Cảnh báo kho)       | In 1-click **Hóa đơn VAT / Phiếu giao hàng** có mã QR; cảnh báo tồn kho thấp (`Low Stock`) và hàng tồn lâu (`Dead Stock`).                            | `dinh`, `hieu`          |
+| **P2**  | Tăng chuyển đổi & AI Tóm tắt Review            | **Hỏi đáp (Q&A)** công khai dưới sản phẩm, **Back-in-Stock Alert** & theo dõi giá, **Combo mua kèm** (Bundle) và **AI tóm tắt ưu/nhược điểm Review**. | `hieu`, `dinh`          |
+| **P3**  | Tra cứu bảo hành & Quản lý Serial / IMEI       | Gắn mã **Serial / IMEI** khi xuất đơn; khách tra cứu bảo hành điện tử theo Serial / SĐT / Mã đơn và tạo phiếu bảo hành online.                        | `trung`, `hieu`, `dinh` |
 
 ### Quy tắc Phối hợp & Điều kiện Nghiệm thu
 
@@ -172,14 +172,14 @@ Dự án có 6 nhánh Git chính thức (`main` và 5 nhánh thành viên):
 
 ### Đánh giá Hiện trạng Hệ thống (System Assessment — 21/12/2026)
 
-| Hạng mục | Mức độ hoàn thiện | Nhận xét thực tế từ mã nguồn |
-| :--- | :---: | :--- |
-| **Kiến trúc & Nền tảng Monorepo** | **95%** | Modular Monolith (`apps/web`, `apps/api`, `packages/shared`, `packages/config`), MySQL 8.4 + Prisma, Docker Compose, Swagger/OpenAPI và GitHub Actions CI đã vận hành ổn định (`typecheck` PASS 0 lỗi). |
-| **Catalog, Tìm kiếm & Dữ liệu sản phẩm** | **90%** | Đã nạp đầy đủ **602 sản phẩm thật**, danh mục, thương hiệu, bộ lọc, trang chi tiết sản phẩm, wishlist và hệ thống đánh giá `Verified Purchase`. |
-| **Giỏ hàng, Đặt hàng & Đổi trả (RMA)** | **80%** | Đã hoàn thiện gộp giỏ hàng khách (`cart/merge`), trừ tồn kho nguyên tử chống âm kho, COD checkout và luồng đổi trả 7 ngày (`/admin/returns`). **Cần bổ sung:** nối hoàn chỉnh VNPay phía FE và áp giá Flash Sale vào `OrderService`. |
-| **Công cụ Chuyên biệt (PC Builder & AI)** | **85%** | PC Builder hỗ trợ 12 khe linh kiện + 9 luật kiểm tra tương thích & ước tính công suất nguồn; AI Chatbot, AI Survey 5 bước và Product Q&A đã hoạt động. **Cần bổ sung:** nối `ComparePage` gọi `/ai/compare`. |
-| **Backoffice (Admin/Staff) & Tài chính** | **70%** | Đã có quản trị sản phẩm, danh mục, thương hiệu, đơn hàng, đổi trả, đánh giá, mã giảm giá, flash sale, bài viết, người dùng. **Cần bổ sung:** phân hệ nhập hàng (PO/GRN), giá vốn bình quân (MWAC), báo cáo lợi nhuận **SellerMargin** và ghi `audit_logs` tự động. |
-| **UI/UX, Responsive & Kiểm thử tự động** | **75%** | Đã chuẩn hóa căn lề Header/Container `1440px` và có bộ test Vitest + Playwright cơ bản. **Cần bổ sung:** nối API thật cho `ForgotPasswordPage` & `OrderTrackingPage`, tối ưu tải ảnh/code-splitting và mở rộng E2E test cho mọi vai trò. |
+| Hạng mục                                  | Mức độ hoàn thiện | Nhận xét thực tế từ mã nguồn                                                                                                                                                                                                                                       |
+| :---------------------------------------- | :---------------: | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Kiến trúc & Nền tảng Monorepo**         |      **95%**      | Modular Monolith (`apps/web`, `apps/api`, `packages/shared`, `packages/config`), MySQL 8.4 + Prisma, Docker Compose, Swagger/OpenAPI và GitHub Actions CI đã vận hành ổn định (`typecheck` PASS 0 lỗi).                                                            |
+| **Catalog, Tìm kiếm & Dữ liệu sản phẩm**  |      **90%**      | Đã nạp đầy đủ **602 sản phẩm thật**, danh mục, thương hiệu, bộ lọc, trang chi tiết sản phẩm, wishlist và hệ thống đánh giá `Verified Purchase`.                                                                                                                    |
+| **Giỏ hàng, Đặt hàng & Đổi trả (RMA)**    |      **80%**      | Đã hoàn thiện gộp giỏ hàng khách (`cart/merge`), trừ tồn kho nguyên tử chống âm kho, COD checkout và luồng đổi trả 7 ngày (`/admin/returns`). **Cần bổ sung:** nối hoàn chỉnh VNPay phía FE và áp giá Flash Sale vào `OrderService`.                               |
+| **Công cụ Chuyên biệt (PC Builder & AI)** |      **85%**      | PC Builder hỗ trợ 12 khe linh kiện + 9 luật kiểm tra tương thích & ước tính công suất nguồn; AI Chatbot, AI Survey 5 bước và Product Q&A đã hoạt động. **Cần bổ sung:** nối `ComparePage` gọi `/ai/compare`.                                                       |
+| **Backoffice (Admin/Staff) & Tài chính**  |      **70%**      | Đã có quản trị sản phẩm, danh mục, thương hiệu, đơn hàng, đổi trả, đánh giá, mã giảm giá, flash sale, bài viết, người dùng. **Cần bổ sung:** phân hệ nhập hàng (PO/GRN), giá vốn bình quân (MWAC), báo cáo lợi nhuận **SellerMargin** và ghi `audit_logs` tự động. |
+| **UI/UX, Responsive & Kiểm thử tự động**  |      **75%**      | Đã chuẩn hóa căn lề Header/Container `1440px` và có bộ test Vitest + Playwright cơ bản. **Cần bổ sung:** nối API thật cho `ForgotPasswordPage` & `OrderTrackingPage`, tối ưu tải ảnh/code-splitting và mở rộng E2E test cho mọi vai trò.                           |
 
 ---
 

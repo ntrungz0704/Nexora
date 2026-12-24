@@ -45,7 +45,7 @@ erDiagram
     ReturnRequest ||--o{ ReturnAuditLog : "tracks state"
 ```
 
-*(Standalone operational/AI/CMS entities without FK relations: `Banner`, `Coupon`, `StoreSetting`, `AiAssistantLog`.)*
+_(Standalone operational/AI/CMS entities without FK relations: `Banner`, `Coupon`, `StoreSetting`, `AiAssistantLog`.)_
 
 ---
 
