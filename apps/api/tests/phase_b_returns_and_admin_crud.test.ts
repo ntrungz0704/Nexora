@@ -455,6 +455,7 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
         await prisma.returnRequest.deleteMany({ where: { id: { in: createdReturnIds } } });
       }
       if (createdOrderIds.length > 0) {
+        await prisma.paymentTransaction.deleteMany({ where: { orderId: { in: createdOrderIds } } });
         await prisma.orderItem.deleteMany({ where: { orderId: { in: createdOrderIds } } });
         await prisma.order.deleteMany({ where: { id: { in: createdOrderIds } } });
       }

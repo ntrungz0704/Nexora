@@ -27,6 +27,7 @@ describe('Commerce, Marketing and AI Integration Endpoints', () => {
           await prisma.inventoryLog.deleteMany({
             where: { referenceType: 'ORDER', referenceId: order.orderCode },
           });
+          await prisma.paymentTransaction.deleteMany({ where: { orderId: order.id } });
           await prisma.orderItem.deleteMany({ where: { orderId: order.id } });
           await prisma.order.delete({ where: { id: order.id } });
         }

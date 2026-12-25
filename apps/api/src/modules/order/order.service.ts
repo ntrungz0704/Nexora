@@ -1,8 +1,9 @@
-import { PrismaClient, type OrderStatus, type PaymentMethod, type Prisma } from '@prisma/client';
+import { type OrderStatus, type PaymentMethod, type Prisma } from '@prisma/client';
 import { AppError } from '../../common/errors.js';
+import { getPrismaClient } from '../../common/prisma.js';
 import type { CreateOrderInput, OrderDto } from '@nexora/shared';
 
-const prisma = new PrismaClient();
+const prisma = getPrismaClient();
 
 type OrderWithItems = Prisma.OrderGetPayload<{
   include: { items: true };
@@ -99,6 +100,7 @@ export class OrderService {
       include: {
         category: { select: { id: true, name: true, isActive: true } },
         brand: { select: { id: true, name: true, isActive: true } },
+        costState: true,
       },
     });
 
@@ -117,6 +119,7 @@ export class OrderService {
       unitPrice: number;
       quantity: number;
       discountAmount: number;
+      cogsAmount: number | null;
       subtotal: number;
     }[] = [];
 
@@ -128,6 +131,9 @@ export class OrderService {
 
       const unitPrice = Number(prod.salePrice || prod.price);
       const itemSubtotal = unitPrice * item.quantity;
+      const cogsAmount = prod.costState
+        ? Number(prod.costState.movingAvgCost) * item.quantity
+        : null;
       subtotalNumber += itemSubtotal;
 
       orderItemsData.push({
@@ -138,12 +144,14 @@ export class OrderService {
         unitPrice,
         quantity: item.quantity,
         discountAmount: 0,
+        cogsAmount,
         subtotal: itemSubtotal,
       });
     }
 
     // 3. Coupon validation & discount calculation
     let discountAmountNumber = 0;
+    let appliedCouponId: number | null = null;
     let appliedCouponCode: string | null = null;
 
     if (input.couponCode) {
@@ -157,6 +165,7 @@ export class OrderService {
         const withinLimit = coupon.usageLimit === null || coupon.usageCount < coupon.usageLimit;
 
         if (isNotExpired && meetsMin && withinLimit) {
+          appliedCouponId = coupon.id;
           appliedCouponCode = coupon.code;
           if (coupon.discountType === 'PERCENTAGE') {
             const calculated = (subtotalNumber * Number(coupon.discountValue)) / 100;
@@ -267,6 +276,7 @@ export class OrderService {
                 paymentMethod: (input.paymentMethod as PaymentMethod) || 'COD',
                 paymentStatus: 'PENDING',
                 orderStatus: 'PENDING',
+                couponId: appliedCouponId,
                 couponCode: appliedCouponCode,
                 items: {
                   create: orderItemsData.map((item) => ({
@@ -277,6 +287,7 @@ export class OrderService {
                     unitPrice: item.unitPrice,
                     quantity: item.quantity,
                     discountAmount: item.discountAmount,
+                    cogsAmount: item.cogsAmount,
                     subtotal: item.subtotal,
                   })),
                 },
@@ -649,7 +660,6 @@ export class OrderService {
               where: { id: prod.id },
               data: {
                 stockQuantity: newBalance,
-                ...(prod.status === 'OUT_OF_STOCK' && newBalance > 0 ? { status: 'ACTIVE' } : {}),
               },
             });
             await tx.inventoryLog.create({

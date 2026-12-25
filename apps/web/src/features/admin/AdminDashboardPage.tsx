@@ -1614,7 +1614,11 @@ export const AdminDashboardPage: React.FC = () => {
     if (productSearch && !p.name.toLowerCase().includes(productSearch.toLowerCase())) return false;
     if (productCategoryFilter && p.category?.name !== productCategoryFilter) return false;
     if (productBrandFilter && p.brand?.name !== productBrandFilter) return false;
-    if (productStatusFilter && p.status !== productStatusFilter) return false;
+    if (productStatusFilter === 'OUT_OF_STOCK') {
+      if (p.stockQuantity > 0) return false;
+    } else if (productStatusFilter && p.status !== productStatusFilter) {
+      return false;
+    }
     if (productLowStockOnly && (p.stockQuantity >= 10 || p.stockQuantity <= 0)) return false;
     if (productZeroStockOnly && p.stockQuantity > 0) return false;
     return true;
@@ -3154,7 +3158,8 @@ export const AdminDashboardPage: React.FC = () => {
                         <option value="">Tất cả trạng thái</option>
                         <option value="ACTIVE">Đang bán</option>
                         <option value="INACTIVE">Ngừng bán</option>
-                        <option value="OUT_OF_STOCK">Hết hàng</option>
+                        <option value="DRAFT">Bản nháp</option>
+                        <option value="OUT_OF_STOCK">Hết hàng (tồn = 0)</option>
                       </select>
                     </div>
 
@@ -3305,7 +3310,7 @@ export const AdminDashboardPage: React.FC = () => {
                                     handleToggleProductStatus(p.id, p.status || 'ACTIVE')
                                   }
                                   className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                                    p.status === 'INACTIVE' || p.status === 'OUT_OF_STOCK'
+                                    p.status !== 'ACTIVE'
                                       ? 'bg-gray-300 dark:bg-slate-600'
                                       : 'bg-[#10B981]'
                                   }`}
@@ -3313,9 +3318,7 @@ export const AdminDashboardPage: React.FC = () => {
                                 >
                                   <span
                                     className={`inline-block h-4 w-4 rounded-full bg-white shadow transform ring-0 transition duration-200 ease-in-out ${
-                                      p.status === 'INACTIVE' || p.status === 'OUT_OF_STOCK'
-                                        ? 'translate-x-0'
-                                        : 'translate-x-4'
+                                      p.status !== 'ACTIVE' ? 'translate-x-0' : 'translate-x-4'
                                     }`}
                                   ></span>
                                 </button>
@@ -3323,16 +3326,20 @@ export const AdminDashboardPage: React.FC = () => {
                                   className={`text-[10px] font-bold ${
                                     p.status === 'INACTIVE'
                                       ? 'text-[#9CA3AF]'
-                                      : p.status === 'OUT_OF_STOCK'
-                                        ? 'text-rose-500'
-                                        : 'text-[#10B981]'
+                                      : p.status === 'DRAFT'
+                                        ? 'text-amber-500'
+                                        : p.stockQuantity <= 0
+                                          ? 'text-rose-500'
+                                          : 'text-[#10B981]'
                                   }`}
                                 >
                                   {p.status === 'INACTIVE'
                                     ? 'Ngừng bán'
-                                    : p.status === 'OUT_OF_STOCK'
-                                      ? 'Hết hàng'
-                                      : 'Đang bán'}
+                                    : p.status === 'DRAFT'
+                                      ? 'Bản nháp'
+                                      : p.stockQuantity <= 0
+                                        ? 'Hết hàng'
+                                        : 'Đang bán'}
                                 </span>
                               </div>
                             </td>

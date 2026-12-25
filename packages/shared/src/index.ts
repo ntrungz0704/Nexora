@@ -123,7 +123,7 @@ export const ProductSchema = z.object({
   specs: z.record(z.string(), z.any()).nullable().optional(),
   isFeatured: z.boolean(),
   isHot: z.boolean(),
-  status: z.enum(['ACTIVE', 'INACTIVE', 'OUT_OF_STOCK']),
+  status: z.enum(['ACTIVE', 'INACTIVE', 'DRAFT']),
   category: z
     .object({
       id: z.number(),
@@ -210,7 +210,13 @@ export type OrderStatus = z.infer<typeof OrderStatusEnum>;
 export const PaymentMethodEnum = z.enum(['COD', 'VNPAY', 'VIETQR', 'BANK_TRANSFER']);
 export type PaymentMethod = z.infer<typeof PaymentMethodEnum>;
 
-export const PaymentStatusEnum = z.enum(['PENDING', 'PAID', 'FAILED', 'REFUNDED']);
+export const PaymentStatusEnum = z.enum([
+  'PENDING',
+  'PAID',
+  'FAILED',
+  'PARTIALLY_REFUNDED',
+  'REFUNDED',
+]);
 export type PaymentStatus = z.infer<typeof PaymentStatusEnum>;
 
 export const CreateOrderItemInputSchema = z.object({
@@ -270,9 +276,11 @@ export const OrderDtoSchema = z.object({
   shippingFee: z.string(),
   discountAmount: z.string(),
   totalAmount: z.string(),
+  refundedTotal: z.string().optional(),
   paymentMethod: PaymentMethodEnum,
   paymentStatus: PaymentStatusEnum,
   orderStatus: OrderStatusEnum,
+  couponId: z.number().int().positive().nullable().optional(),
   couponCode: z.string().nullable().optional(),
   trackingNumber: z.string().nullable().optional(),
   carrierName: z.string().nullable().optional(),
@@ -558,7 +566,7 @@ export const ReturnItemDtoSchema = z.object({
   id: z.number().int().positive(),
   returnRequestId: z.number().int().positive(),
   orderItemId: z.string(),
-  productId: z.number().int().positive(),
+  productId: z.number().int().positive().nullable().optional(),
   productName: z.string().optional(),
   productSku: z.string().optional(),
   thumbnailUrl: z.string().nullable().optional(),

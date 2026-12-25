@@ -1,8 +1,8 @@
 import crypto from 'node:crypto';
-import { PrismaClient } from '@prisma/client';
 import { AppError } from '../../common/errors.js';
+import { getPrismaClient } from '../../common/prisma.js';
 
-const prisma = new PrismaClient();
+const prisma = getPrismaClient();
 
 export class PaymentService {
   private readonly vnpTmnCode = process.env.VNPAY_TMN_CODE || 'NEXORATM';
@@ -196,15 +196,32 @@ export class PaymentService {
     }
 
     const isPaid = responseCode === '00' && (transactionStatus === '00' || !transactionStatus);
+    const gatewayTxnNo = query.vnp_TransactionNo || null;
 
     if (isPaid) {
-      await prisma.order.update({
-        where: { orderCode },
-        data: {
-          paymentStatus: 'PAID',
-          paidAt: new Date(),
-          orderStatus: 'CONFIRMED',
-        },
+      await prisma.$transaction(async (tx) => {
+        await tx.order.update({
+          where: { orderCode },
+          data: {
+            paymentStatus: 'PAID',
+            paidAt: new Date(),
+            orderStatus: 'CONFIRMED',
+          },
+        });
+
+        await tx.paymentTransaction.create({
+          data: {
+            orderId: order.id,
+            transactionType: 'PAYMENT',
+            paymentMethod: 'VNPAY',
+            status: 'SUCCESS',
+            amount: order.totalAmount,
+            gatewayTransactionNo: gatewayTxnNo,
+            gatewayResponseCode: responseCode || null,
+            idempotencyKey: gatewayTxnNo ? `VNPAY-${orderCode}-${gatewayTxnNo}` : undefined,
+            rawPayload: cleanQuery,
+          },
+        });
       });
 
       return {
@@ -214,12 +231,27 @@ export class PaymentService {
       };
     }
 
-    // Cập nhật trạng thái thất bại
-    await prisma.order.update({
-      where: { orderCode },
-      data: {
-        paymentStatus: 'FAILED',
-      },
+    // Cập nhật trạng thái thất bại & ghi log giao dịch
+    await prisma.$transaction(async (tx) => {
+      await tx.order.update({
+        where: { orderCode },
+        data: {
+          paymentStatus: 'FAILED',
+        },
+      });
+
+      await tx.paymentTransaction.create({
+        data: {
+          orderId: order.id,
+          transactionType: 'PAYMENT',
+          paymentMethod: 'VNPAY',
+          status: 'FAILED',
+          amount: order.totalAmount,
+          gatewayTransactionNo: gatewayTxnNo,
+          gatewayResponseCode: responseCode || null,
+          rawPayload: cleanQuery,
+        },
+      });
     });
 
     return {
@@ -253,13 +285,28 @@ export class PaymentService {
       };
     }
 
-    await prisma.order.update({
-      where: { orderCode },
-      data: {
-        paymentStatus: 'PAID',
-        paidAt: new Date(),
-        orderStatus: 'CONFIRMED',
-      },
+    await prisma.$transaction(async (tx) => {
+      await tx.order.update({
+        where: { orderCode },
+        data: {
+          paymentStatus: 'PAID',
+          paidAt: new Date(),
+          orderStatus: 'CONFIRMED',
+        },
+      });
+
+      await tx.paymentTransaction.create({
+        data: {
+          orderId: order.id,
+          transactionType: 'PAYMENT',
+          paymentMethod: order.paymentMethod,
+          status: 'SUCCESS',
+          amount: order.totalAmount,
+          gatewayTransactionNo: `SIM-${Date.now()}`,
+          gatewayResponseCode: '00',
+          rawPayload: { simulated: true },
+        },
+      });
     });
 
     return {

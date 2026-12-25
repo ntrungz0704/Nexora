@@ -143,7 +143,7 @@ describe('TASK 2 (B-03): AI Product Visibility & Eligibility Validation', () => 
         sku: `T2-OOS-${ts}`,
         price: 19500000,
         stockQuantity: 0,
-        status: 'OUT_OF_STOCK',
+        status: 'DRAFT',
       },
     });
     prodOutOfStockId = pOos.id;

@@ -1,9 +1,4 @@
-import {
-  PrismaClient,
-  type ReturnRequestStatus,
-  type ReturnResolution,
-  type UserRole,
-} from '@prisma/client';
+import { type ReturnRequestStatus, type ReturnResolution, type UserRole } from '@prisma/client';
 import {
   type CreateReturnRequestInput,
   CreateReturnRequestInputSchema,
@@ -12,8 +7,9 @@ import {
   type ReturnRequestDto,
 } from '@nexora/shared';
 import { AppError } from '../../common/errors.js';
+import { getPrismaClient } from '../../common/prisma.js';
 
-const prisma = new PrismaClient();
+const prisma = getPrismaClient();
 
 interface ReturnRequestRawEntity {
   id: number;
@@ -36,16 +32,22 @@ interface ReturnRequestRawEntity {
     id: number;
     returnRequestId: number;
     orderItemId: bigint;
-    productId: number;
     quantity: number;
     resolution: ReturnResolution;
     isResellable: boolean;
     createdAt: Date;
-    product?: {
-      id: number;
-      name: string;
-      sku: string;
+    orderItem?: {
+      id: bigint;
+      productId: number | null;
+      productName: string;
+      productSku: string;
       thumbnailUrl?: string | null;
+      product?: {
+        id: number;
+        name: string;
+        sku: string;
+        thumbnailUrl?: string | null;
+      } | null;
     } | null;
   }>;
   auditLogs?: Array<{
@@ -190,7 +192,6 @@ export class ReturnService {
 
     const validatedItems: Array<{
       orderItemId: bigint;
-      productId: number;
       quantity: number;
       resolution: ReturnResolution;
     }> = [];
@@ -244,7 +245,6 @@ export class ReturnService {
 
       validatedItems.push({
         orderItemId: orderItem.id,
-        productId: orderItem.productId,
         quantity: item.quantity,
         resolution: (item.resolution as ReturnResolution) || 'REFUND',
       });
@@ -274,7 +274,6 @@ export class ReturnService {
         data: validatedItems.map((item) => ({
           returnRequestId: returnRequest.id,
           orderItemId: item.orderItemId,
-          productId: item.productId,
           quantity: item.quantity,
           resolution: item.resolution,
           isResellable: false,
@@ -331,7 +330,16 @@ export class ReturnService {
           order: { select: { id: true, orderCode: true } },
           items: {
             include: {
-              product: { select: { id: true, name: true, sku: true, thumbnailUrl: true } },
+              orderItem: {
+                select: {
+                  id: true,
+                  productId: true,
+                  productName: true,
+                  productSku: true,
+                  thumbnailUrl: true,
+                  product: { select: { id: true, name: true, sku: true, thumbnailUrl: true } },
+                },
+              },
             },
           },
           auditLogs: {
@@ -360,7 +368,16 @@ export class ReturnService {
         order: { select: { id: true, orderCode: true } },
         items: {
           include: {
-            product: { select: { id: true, name: true, sku: true, thumbnailUrl: true } },
+            orderItem: {
+              select: {
+                id: true,
+                productId: true,
+                productName: true,
+                productSku: true,
+                thumbnailUrl: true,
+                product: { select: { id: true, name: true, sku: true, thumbnailUrl: true } },
+              },
+            },
           },
         },
         auditLogs: {
@@ -421,7 +438,16 @@ export class ReturnService {
           handler: { select: { id: true, fullName: true } },
           items: {
             include: {
-              product: { select: { id: true, name: true, sku: true, thumbnailUrl: true } },
+              orderItem: {
+                select: {
+                  id: true,
+                  productId: true,
+                  productName: true,
+                  productSku: true,
+                  thumbnailUrl: true,
+                  product: { select: { id: true, name: true, sku: true, thumbnailUrl: true } },
+                },
+              },
             },
           },
           auditLogs: {
@@ -540,26 +566,46 @@ export class ReturnService {
         }
       }
 
-      // 3. TASK B — INVENTORY RESTORATION khi COMPLETED
+      // 3. TASK B — INVENTORY RESTORATION & PARTIAL/FULL REFUND LEDGER khi COMPLETED
       if (targetStatus === 'COMPLETED') {
-        // Đọc lại items sau khi cập nhật isResellable
+        // Đọc lại items sau khi cập nhật isResellable (join orderItem để lấy productId & unitPrice)
         const refreshedItems = await tx.returnItem.findMany({
           where: { returnRequestId: returnId },
+          include: {
+            orderItem: {
+              select: { productId: true, productName: true, unitPrice: true },
+            },
+          },
         });
 
+        let requestedRefundAmount = 0;
+
         for (const rItem of refreshedItems) {
+          if (rItem.resolution === 'REFUND') {
+            requestedRefundAmount += Number(rItem.orderItem.unitPrice) * rItem.quantity;
+          }
+
           // Chỉ hoàn kho khi sản phẩm được xác nhận có thể bán lại (isResellable === true)
           if (rItem.isResellable) {
+            const targetProductId = rItem.orderItem.productId;
+            if (!targetProductId) {
+              throw new AppError(
+                404,
+                'PRODUCT_NOT_FOUND',
+                `Sản phẩm "${rItem.orderItem.productName}" không còn tồn tại trong hệ thống để hoàn kho.`,
+              );
+            }
+
             // Khóa sản phẩm để cập nhật tồn kho an toàn
             const product = await tx.product.findUnique({
-              where: { id: rItem.productId },
+              where: { id: targetProductId },
             });
 
             if (!product) {
               throw new AppError(
                 404,
                 'PRODUCT_NOT_FOUND',
-                `Không tìm thấy sản phẩm #${rItem.productId} để hoàn kho.`,
+                `Không tìm thấy sản phẩm #${targetProductId} để hoàn kho.`,
               );
             }
 
@@ -568,7 +614,7 @@ export class ReturnService {
 
             // Cộng lại kho nguyên tử
             await tx.product.update({
-              where: { id: rItem.productId },
+              where: { id: targetProductId },
               data: {
                 stockQuantity: { increment: rItem.quantity },
               },
@@ -577,7 +623,7 @@ export class ReturnService {
             // Ghi InventoryLog loại RETURN
             await tx.inventoryLog.create({
               data: {
-                productId: rItem.productId,
+                productId: targetProductId,
                 changeType: 'RETURN',
                 quantity: rItem.quantity,
                 balanceBefore,
@@ -586,6 +632,48 @@ export class ReturnService {
                 referenceId: returnRequest.returnCode,
                 note: `Hoàn kho từ yêu cầu đổi/trả ${returnRequest.returnCode}`,
                 actorId: actor.id,
+              },
+            });
+          }
+        }
+
+        // Ghi nhận giao dịch hoàn tiền (một phần hoặc toàn phần) vào payment_transactions & orders.refunded_total
+        if (
+          requestedRefundAmount > 0 &&
+          (returnRequest.order.paymentStatus === 'PAID' ||
+            returnRequest.order.paymentStatus === 'PARTIALLY_REFUNDED')
+        ) {
+          const orderTotal = Number(returnRequest.order.totalAmount);
+          const alreadyRefunded = Number(returnRequest.order.refundedTotal);
+          const remainingRefundable = Math.max(0, orderTotal - alreadyRefunded);
+          const actualRefund = Math.min(requestedRefundAmount, remainingRefundable);
+
+          if (actualRefund > 0) {
+            const nextRefundedTotal = alreadyRefunded + actualRefund;
+            const isFullyRefunded = nextRefundedTotal >= orderTotal;
+
+            await tx.paymentTransaction.create({
+              data: {
+                orderId: returnRequest.orderId,
+                returnRequestId: returnId,
+                transactionType: 'REFUND',
+                paymentMethod: returnRequest.order.paymentMethod,
+                status: 'SUCCESS',
+                amount: actualRefund,
+                idempotencyKey: `REFUND-RET-${returnId}`,
+                rawPayload: {
+                  returnCode: returnRequest.returnCode,
+                  handledBy: actor.id,
+                },
+              },
+            });
+
+            await tx.order.update({
+              where: { id: returnRequest.orderId },
+              data: {
+                refundedTotal: nextRefundedTotal,
+                paymentStatus: isFullyRefunded ? 'REFUNDED' : 'PARTIALLY_REFUNDED',
+                ...(isFullyRefunded ? { orderStatus: 'RETURNED' } : {}),
               },
             });
           }
@@ -655,7 +743,16 @@ export class ReturnService {
         handler: { select: { id: true, fullName: true } },
         items: {
           include: {
-            product: { select: { id: true, name: true, sku: true, thumbnailUrl: true } },
+            orderItem: {
+              select: {
+                id: true,
+                productId: true,
+                productName: true,
+                productSku: true,
+                thumbnailUrl: true,
+                product: { select: { id: true, name: true, sku: true, thumbnailUrl: true } },
+              },
+            },
           },
         },
         auditLogs: {
@@ -698,10 +795,10 @@ export class ReturnService {
         id: item.id,
         returnRequestId: item.returnRequestId,
         orderItemId: item.orderItemId.toString(),
-        productId: item.productId,
-        productName: item.product?.name,
-        productSku: item.product?.sku,
-        thumbnailUrl: item.product?.thumbnailUrl || null,
+        productId: item.orderItem?.productId ?? null,
+        productName: item.orderItem?.product?.name ?? item.orderItem?.productName,
+        productSku: item.orderItem?.product?.sku ?? item.orderItem?.productSku,
+        thumbnailUrl: item.orderItem?.product?.thumbnailUrl ?? item.orderItem?.thumbnailUrl ?? null,
         quantity: item.quantity,
         resolution: item.resolution,
         isResellable: item.isResellable,

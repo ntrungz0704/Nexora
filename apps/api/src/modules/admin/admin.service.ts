@@ -26,7 +26,7 @@ export interface CreateProductInput {
   specs?: Record<string, unknown>;
   isFeatured?: boolean;
   isHot?: boolean;
-  status?: 'ACTIVE' | 'INACTIVE' | 'OUT_OF_STOCK';
+  status?: 'ACTIVE' | 'INACTIVE' | 'DRAFT';
 }
 
 export interface UpdateProductInput {
@@ -43,10 +43,11 @@ export interface UpdateProductInput {
   specs?: Record<string, unknown>;
   isFeatured?: boolean;
   isHot?: boolean;
-  status?: 'ACTIVE' | 'INACTIVE' | 'OUT_OF_STOCK';
+  status?: 'ACTIVE' | 'INACTIVE' | 'DRAFT';
 }
 
 export interface CreateCategoryInput {
+  parentId?: number | null;
   name: string;
   slug?: string;
   icon?: string | null;
@@ -56,6 +57,7 @@ export interface CreateCategoryInput {
 }
 
 export interface UpdateCategoryInput {
+  parentId?: number | null;
   name?: string;
   slug?: string;
   icon?: string | null;
@@ -420,8 +422,18 @@ export class AdminService {
   }
 
   async createCategory(data: CreateCategoryInput) {
+    const parentId =
+      data.parentId !== undefined && data.parentId !== null ? Number(data.parentId) : null;
+    if (parentId !== null) {
+      const parent = await this.db.category.findUnique({ where: { id: parentId } });
+      if (!parent) {
+        throw new AppError(404, 'CATEGORY_NOT_FOUND', 'Không tìm thấy danh mục cha.');
+      }
+    }
+
     return this.db.category.create({
       data: {
+        parentId,
         name: data.name,
         slug: data.slug || this.slugify(data.name),
         icon: data.icon || null,
@@ -463,6 +475,45 @@ export class AdminService {
     return idsToDeactivate;
   }
 
+  private async assertNoCategoryCycle(
+    tx: Prisma.TransactionClient,
+    categoryId: number,
+    nextParentId: number | null,
+  ): Promise<void> {
+    if (nextParentId === null) return;
+    if (nextParentId === categoryId) {
+      throw new AppError(
+        400,
+        'CATEGORY_SELF_PARENT',
+        'Danh mục không thể là danh mục cha của chính nó.',
+      );
+    }
+
+    let cursor: number | null = nextParentId;
+    const visited = new Set<number>([categoryId]);
+
+    while (cursor !== null) {
+      if (visited.has(cursor)) {
+        throw new AppError(
+          400,
+          'CATEGORY_CYCLE_DETECTED',
+          'Không thể cập nhật vì tạo thành vòng lặp trong cây danh mục.',
+        );
+      }
+      visited.add(cursor);
+
+      const parent: { id: number; parentId: number | null } | null = await tx.category.findUnique({
+        where: { id: cursor },
+        select: { id: true, parentId: true },
+      });
+
+      if (!parent) {
+        throw new AppError(404, 'CATEGORY_NOT_FOUND', 'Không tìm thấy danh mục cha.');
+      }
+      cursor = parent.parentId;
+    }
+  }
+
   async updateCategory(id: number, data: UpdateCategoryInput) {
     return this.db.$transaction(async (tx) => {
       const existing = await tx.category.findUnique({ where: { id } });
@@ -470,10 +521,17 @@ export class AdminService {
         throw new AppError(404, 'CATEGORY_NOT_FOUND', 'Không tìm thấy danh mục.');
       }
 
+      let nextParentId: number | null | undefined = undefined;
+      if (data.parentId !== undefined) {
+        nextParentId = data.parentId === null ? null : Number(data.parentId);
+        await this.assertNoCategoryCycle(tx, id, nextParentId);
+      }
+
       const nextIsActive = data.isActive !== undefined ? Boolean(data.isActive) : undefined;
       const updated = await tx.category.update({
         where: { id },
         data: {
+          parentId: nextParentId,
           name: data.name,
           slug: data.slug,
           icon: data.icon,
@@ -567,17 +625,10 @@ export class AdminService {
       throw new AppError(400, 'NEGATIVE_STOCK', 'Số lượng tồn kho không thể âm.');
     }
 
-    const nextStatus =
-      newBalance === 0 && product.status === 'ACTIVE'
-        ? 'OUT_OF_STOCK'
-        : newBalance > 0 && product.status === 'OUT_OF_STOCK'
-          ? 'ACTIVE'
-          : product.status;
-
     return this.db.$transaction(async (tx) => {
       const updated = await tx.product.update({
         where: { id: productId },
-        data: { stockQuantity: newBalance, status: nextStatus },
+        data: { stockQuantity: newBalance },
       });
 
       await tx.inventoryLog.create({

@@ -166,7 +166,7 @@ describe('B-01: OrderService.createOrder Product, Category & Brand Eligibility V
         sku: `B01-OOS-${ts}`,
         price: 750000,
         stockQuantity: 10,
-        status: 'OUT_OF_STOCK',
+        status: 'DRAFT',
       },
     });
     prodOutOfStockFlaggedId = prodOutOfStockFlagged.id;

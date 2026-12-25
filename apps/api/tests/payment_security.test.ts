@@ -36,6 +36,7 @@ describe('Payment Security & VNPay Verification Test Suite', () => {
           await prisma.inventoryLog.deleteMany({
             where: { referenceType: 'ORDER', referenceId: { in: foundCodes } },
           });
+          await prisma.paymentTransaction.deleteMany({ where: { orderId: { in: orderIds } } });
           await prisma.orderItem.deleteMany({ where: { orderId: { in: orderIds } } });
           await prisma.order.deleteMany({ where: { id: { in: orderIds } } });
         }

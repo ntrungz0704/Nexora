@@ -15,11 +15,11 @@ import {
 import type { SystemRepository } from './modules/system/system.repository.js';
 import { createV1Router } from './routes/index.js';
 
-// Global BigInt JSON serialization support
+// Global BigInt JSON serialization support (string preserves precision above 2^53 - 1)
 if (!('toJSON' in BigInt.prototype)) {
   Object.defineProperty(BigInt.prototype, 'toJSON', {
     value: function () {
-      return Number(this);
+      return this.toString();
     },
     writable: true,
     configurable: true,

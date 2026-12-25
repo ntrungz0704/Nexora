@@ -58,13 +58,13 @@ export class CatalogService {
     const isBrandActive = p.brandId !== null ? (p.brand ? p.brand.isActive : false) : true;
 
     let unavailableReason: string | null = null;
-    if (p.status === 'INACTIVE') {
+    if (p.status === 'INACTIVE' || p.status === 'DRAFT') {
       unavailableReason = 'DISCONTINUED';
     } else if (!isCategoryActive) {
       unavailableReason = 'CATEGORY_INACTIVE';
     } else if (!isBrandActive) {
       unavailableReason = 'BRAND_INACTIVE';
-    } else if (p.status === 'OUT_OF_STOCK' || p.stockQuantity <= 0) {
+    } else if (p.stockQuantity <= 0) {
       unavailableReason = 'OUT_OF_STOCK';
     }
 

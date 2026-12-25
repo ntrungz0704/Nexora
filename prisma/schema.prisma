@@ -22,7 +22,7 @@ enum UserStatus {
 enum ProductStatus {
   ACTIVE
   INACTIVE
-  OUT_OF_STOCK
+  DRAFT
 }
 
 enum OrderStatus {
@@ -46,7 +46,19 @@ enum PaymentStatus {
   PENDING
   PAID
   FAILED
+  PARTIALLY_REFUNDED
   REFUNDED
+}
+
+enum PaymentTransactionType {
+  PAYMENT
+  REFUND
+}
+
+enum PaymentTransactionStatus {
+  PENDING
+  SUCCESS
+  FAILED
 }
 
 enum CouponDiscountType {
@@ -87,7 +99,7 @@ model User {
   passwordHash    String?           @map("password_hash") @db.VarChar(255)
   fullName        String            @map("full_name") @db.VarChar(150)
   phone           String?           @db.VarChar(30)
-  avatarUrl       String?           @map("avatar_url") @db.VarChar(255)
+  avatarUrl       String?           @map("avatar_url") @db.VarChar(1000)
   role            UserRole          @default(CUSTOMER)
   status          UserStatus        @default(ACTIVE)
   createdAt       DateTime          @default(now()) @map("created_at")
@@ -102,9 +114,11 @@ model User {
   returnRequests  ReturnRequest[]   @relation("UserReturns")
   handledReturns  ReturnRequest[]   @relation("HandledReturns")
   returnAuditLogs ReturnAuditLog[]
-  posts           Post[]
-  inventoryLogs   InventoryLog[]
-  auditLogs       AuditLog[]
+  posts                  Post[]
+  inventoryLogs          InventoryLog[]
+  auditLogs              AuditLog[]
+  aiAssistantLogs        AiAssistantLog[]
+  productAiChatHistories ProductAiChatHistory[]
 
   @@index([role, status], map: "idx_users_role_status")
   @@map("users")
@@ -175,8 +189,8 @@ model Product {
   sku              String        @unique @db.VarChar(100)
   price            Decimal       @db.Decimal(18, 2)
   salePrice        Decimal?      @map("sale_price") @db.Decimal(18, 2)
-  stockQuantity    Int           @default(0) @map("stock_quantity")
-  thumbnailUrl     String?       @map("thumbnail_url") @db.VarChar(255)
+  stockQuantity    Int           @default(0) @map("stock_quantity") @db.UnsignedInt
+  thumbnailUrl     String?       @map("thumbnail_url") @db.VarChar(1000)
   shortDescription String?       @map("short_description") @db.VarChar(500)
   description      String?       @db.Text
   specs            Json?
@@ -193,22 +207,23 @@ model Product {
   wishlists              Wishlist[]
   reviews                Review[]
   orderItems             OrderItem[]
-  returnItems            ReturnItem[]
   inventoryLogs          InventoryLog[]
   flashSaleItems         FlashSaleItem[]
   productAiChatHistories ProductAiChatHistory[]
+  costState              ProductCostState?
 
   @@index([categoryId, status], map: "idx_products_category_status")
   @@index([brandId, status], map: "idx_products_brand_status")
   @@index([isFeatured, isHot], map: "idx_products_flags")
   @@index([status, price], map: "idx_products_status_price")
+  @@fulltext([name, shortDescription], map: "idx_products_fulltext")
   @@map("products")
 }
 
 model ProductImage {
   id        Int      @id @default(autoincrement()) @db.UnsignedInt
   productId Int      @map("product_id") @db.UnsignedInt
-  imageUrl  String   @map("image_url") @db.VarChar(255)
+  imageUrl  String   @map("image_url") @db.VarChar(1000)
   altText   String?  @map("alt_text") @db.VarChar(255)
   sortOrder Int      @default(0) @map("sort_order")
   createdAt DateTime @default(now()) @map("created_at")
@@ -222,7 +237,7 @@ model ProductImage {
 model Banner {
   id        Int      @id @default(autoincrement()) @db.UnsignedInt
   title     String   @db.VarChar(255)
-  imageUrl  String   @map("image_url") @db.VarChar(255)
+  imageUrl  String   @map("image_url") @db.VarChar(1000)
   linkUrl   String?  @map("link_url") @db.VarChar(255)
   placement String   @default("hero") @db.VarChar(50)
   sortOrder Int      @default(0) @map("sort_order")
@@ -251,7 +266,7 @@ model CartItem {
   id        BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
   cartId    BigInt   @map("cart_id") @db.UnsignedBigInt
   productId Int      @map("product_id") @db.UnsignedInt
-  quantity  Int      @default(1)
+  quantity  Int      @default(1) @db.UnsignedInt
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -344,9 +359,11 @@ model Order {
   shippingFee         Decimal         @default(0) @map("shipping_fee") @db.Decimal(18, 2)
   discountAmount      Decimal         @default(0) @map("discount_amount") @db.Decimal(18, 2)
   totalAmount         Decimal         @map("total_amount") @db.Decimal(18, 2)
+  refundedTotal       Decimal         @default(0) @map("refunded_total") @db.Decimal(18, 2)
   paymentMethod       PaymentMethod   @default(COD) @map("payment_method")
   paymentStatus       PaymentStatus   @default(PENDING) @map("payment_status")
   orderStatus         OrderStatus     @default(PENDING) @map("order_status")
+  couponId            Int?            @map("coupon_id") @db.UnsignedInt
   couponCode          String?         @map("coupon_code") @db.VarChar(50)
   trackingNumber      String?         @map("tracking_number") @db.VarChar(100)
   carrierName         String?         @map("carrier_name") @db.VarChar(100)
@@ -358,12 +375,17 @@ model Order {
   updatedAt           DateTime        @updatedAt @map("updated_at")
 
   user                User?           @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  coupon              Coupon?         @relation(fields: [couponId], references: [id], onDelete: SetNull, onUpdate: Cascade)
   items               OrderItem[]
   returnRequests      ReturnRequest[]
+  paymentTransactions PaymentTransaction[]
 
   @@index([userId, orderStatus], map: "idx_orders_user_status")
   @@index([orderStatus, createdAt], map: "idx_orders_status_time")
   @@index([paymentStatus], map: "idx_orders_payment_status")
+  @@index([couponId], map: "idx_orders_coupon")
+  @@index([customerPhone], map: "idx_orders_customer_phone")
+  @@index([createdAt], map: "idx_orders_created_at")
   @@map("orders")
 }
 
@@ -373,9 +395,9 @@ model OrderItem {
   productId       Int?      @map("product_id") @db.UnsignedInt
   productName     String    @map("product_name") @db.VarChar(255)
   productSku      String    @map("product_sku") @db.VarChar(100)
-  thumbnailUrl    String?   @map("thumbnail_url") @db.VarChar(255)
+  thumbnailUrl    String?   @map("thumbnail_url") @db.VarChar(1000)
   unitPrice       Decimal   @map("unit_price") @db.Decimal(18, 2)
-  quantity        Int       @default(1)
+  quantity        Int       @default(1) @db.UnsignedInt
   discountAmount  Decimal   @default(0) @map("discount_amount") @db.Decimal(18, 2)
   cogsAmount      Decimal?  @map("cogs_amount") @db.Decimal(18, 2)
   subtotal        Decimal   @db.Decimal(18, 2)
@@ -398,15 +420,16 @@ model Coupon {
   discountValue   Decimal            @map("discount_value") @db.Decimal(18, 2)
   minOrderValue   Decimal            @default(0) @map("min_order_value") @db.Decimal(18, 2)
   maxDiscount     Decimal?           @map("max_discount") @db.Decimal(18, 2)
-  usageLimit      Int?               @map("usage_limit")
-  usageCount      Int                @default(0) @map("usage_count")
+  usageLimit      Int?               @map("usage_limit") @db.UnsignedInt
+  usageCount      Int                @default(0) @map("usage_count") @db.UnsignedInt
   startsAt        DateTime?          @map("starts_at")
   expiresAt       DateTime?          @map("expires_at")
   isActive        Boolean            @default(true) @map("is_active")
   createdAt       DateTime           @default(now()) @map("created_at")
   updatedAt       DateTime           @updatedAt @map("updated_at")
 
-  @@index([code, isActive], map: "idx_coupons_code_active")
+  orders          Order[]
+
   @@map("coupons")
 }
 
@@ -430,8 +453,8 @@ model FlashSaleItem {
   flashSaleId     Int       @map("flash_sale_id") @db.UnsignedInt
   productId       Int       @map("product_id") @db.UnsignedInt
   flashSalePrice  Decimal   @map("flash_sale_price") @db.Decimal(18, 2)
-  quantityLimit   Int       @default(10) @map("quantity_limit")
-  quantitySold    Int       @default(0) @map("quantity_sold")
+  quantityLimit   Int       @default(10) @map("quantity_limit") @db.UnsignedInt
+  quantitySold    Int       @default(0) @map("quantity_sold") @db.UnsignedInt
   sortOrder       Int       @default(0) @map("sort_order")
   createdAt       DateTime  @default(now()) @map("created_at")
 
@@ -439,6 +462,7 @@ model FlashSaleItem {
   product         Product   @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@unique([flashSaleId, productId], map: "uq_flash_sale_product")
+  @@index([productId], map: "idx_flash_sale_items_product")
   @@map("flash_sale_items")
 }
 
@@ -455,10 +479,13 @@ model InventoryLog {
   actorId         Int?                @map("actor_id") @db.UnsignedInt
   createdAt       DateTime            @default(now()) @map("created_at")
 
-  product         Product             @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  product         Product             @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   actor           User?               @relation(fields: [actorId], references: [id], onDelete: SetNull, onUpdate: Cascade)
 
   @@index([productId, createdAt], map: "idx_inventory_logs_product_time")
+  @@index([referenceType, referenceId], map: "idx_inventory_logs_reference")
+  @@index([actorId], map: "idx_inventory_logs_actor")
+  @@index([createdAt], map: "idx_inventory_logs_created_at")
   @@map("inventory_logs")
 }
 
@@ -471,7 +498,7 @@ model Post {
   content         String    @db.LongText
   thumbnailUrl    String?   @map("thumbnail_url") @db.VarChar(255)
   category        String    @default("Tech") @db.VarChar(100)
-  views           Int       @default(0)
+  views           Int       @default(0) @db.UnsignedInt
   isPublished     Boolean   @default(true) @map("is_published")
   publishedAt     DateTime? @map("published_at")
   createdAt       DateTime  @default(now()) @map("created_at")
@@ -479,7 +506,6 @@ model Post {
 
   author          User?     @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: Cascade)
 
-  @@index([slug, isPublished], map: "idx_posts_slug_published")
   @@index([category, isPublished], map: "idx_posts_category")
   @@map("posts")
 }
@@ -490,13 +516,14 @@ model Notification {
   title           String    @db.VarChar(200)
   message         String    @db.Text
   type            String    @default("SYSTEM") @db.VarChar(50)
-  linkUrl         String?   @map("link_url") @db.VarChar(255)
+  linkUrl         String?   @map("link_url") @db.VarChar(1000)
   isRead          Boolean   @default(false) @map("is_read")
   createdAt       DateTime  @default(now()) @map("created_at")
 
   user            User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@index([userId, isRead], map: "idx_notifications_user_read")
+  @@index([createdAt], map: "idx_notifications_created_at")
   @@map("notifications")
 }
 
@@ -515,11 +542,12 @@ model ReturnRequest {
   createdAt       DateTime            @default(now()) @map("created_at")
   updatedAt       DateTime            @updatedAt @map("updated_at")
 
-  order           Order               @relation(fields: [orderId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  user            User                @relation("UserReturns", fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  order           Order               @relation(fields: [orderId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  user            User                @relation("UserReturns", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   handler         User?               @relation("HandledReturns", fields: [handledBy], references: [id], onDelete: SetNull, onUpdate: Cascade)
-  items           ReturnItem[]
-  auditLogs       ReturnAuditLog[]
+  items               ReturnItem[]
+  auditLogs           ReturnAuditLog[]
+  paymentTransactions PaymentTransaction[]
 
   @@index([orderId], map: "idx_return_requests_order")
   @@index([userId, status], map: "idx_return_requests_user_status")
@@ -531,7 +559,6 @@ model ReturnItem {
   id              Int              @id @default(autoincrement()) @db.UnsignedInt
   returnRequestId Int              @map("return_request_id") @db.UnsignedInt
   orderItemId     BigInt           @map("order_item_id") @db.UnsignedBigInt
-  productId       Int              @map("product_id") @db.UnsignedInt
   quantity        Int              @db.UnsignedInt
   resolution      ReturnResolution @default(REFUND)
   isResellable    Boolean          @default(false) @map("is_resellable")
@@ -539,11 +566,9 @@ model ReturnItem {
 
   returnRequest   ReturnRequest    @relation(fields: [returnRequestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   orderItem       OrderItem        @relation(fields: [orderItemId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  product         Product          @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   @@index([returnRequestId], map: "idx_return_items_request")
   @@index([orderItemId], map: "idx_return_items_order_item")
-  @@index([productId], map: "idx_return_items_product")
   @@map("return_items")
 }
 
@@ -574,9 +599,11 @@ model AiAssistantLog {
   response        String    @db.LongText
   provider        String    @default("gemini") @db.VarChar(50)
   modelUsed       String?   @map("model_used") @db.VarChar(100)
-  tokensUsed      Int?      @map("tokens_used")
-  latencyMs       Int?      @map("latency_ms")
+  tokensUsed      Int?      @map("tokens_used") @db.UnsignedInt
+  latencyMs       Int?      @map("latency_ms") @db.UnsignedInt
   createdAt       DateTime  @default(now()) @map("created_at")
+
+  user            User?     @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: Cascade)
 
   @@index([userId, systemType], map: "idx_ai_logs_user_system")
   @@index([createdAt], map: "idx_ai_logs_time")
@@ -593,7 +620,45 @@ model ProductAiChatHistory {
   createdAt       DateTime  @default(now()) @map("created_at")
 
   product         Product   @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user            User?     @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: Cascade)
 
   @@index([productId, createdAt], map: "idx_product_ai_chat_product_time")
+  @@index([userId], map: "idx_product_ai_chat_user")
+  @@index([createdAt], map: "idx_product_ai_chat_created_at")
   @@map("product_ai_chat_histories")
+}
+
+model PaymentTransaction {
+  id                   BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  orderId              BigInt                   @map("order_id") @db.UnsignedBigInt
+  returnRequestId      Int?                     @map("return_request_id") @db.UnsignedInt
+  transactionType      PaymentTransactionType   @map("transaction_type")
+  paymentMethod        PaymentMethod            @map("payment_method")
+  status               PaymentTransactionStatus @default(PENDING)
+  amount               Decimal                  @db.Decimal(18, 2)
+  gatewayTransactionNo String?                  @map("gateway_transaction_no") @db.VarChar(100)
+  gatewayResponseCode  String?                  @map("gateway_response_code") @db.VarChar(20)
+  idempotencyKey       String?                  @unique @map("idempotency_key") @db.VarChar(100)
+  rawPayload           Json?                    @map("raw_payload")
+  createdAt            DateTime                 @default(now()) @map("created_at")
+
+  order         Order          @relation(fields: [orderId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  returnRequest ReturnRequest? @relation(fields: [returnRequestId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([orderId, createdAt], map: "idx_payment_tx_order_time")
+  @@index([returnRequestId], map: "idx_payment_tx_return")
+  @@index([gatewayTransactionNo], map: "idx_payment_tx_gateway_no")
+  @@map("payment_transactions")
+}
+
+model ProductCostState {
+  productId      Int      @id @map("product_id") @db.UnsignedInt
+  movingAvgCost  Decimal  @default(0) @map("moving_avg_cost") @db.Decimal(18, 2)
+  inventoryValue Decimal  @default(0) @map("inventory_value") @db.Decimal(18, 2)
+  lastUnitCost   Decimal? @map("last_unit_cost") @db.Decimal(18, 2)
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@map("product_cost_states")
 }
