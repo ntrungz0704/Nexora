@@ -2,9 +2,8 @@ import { Router } from 'express';
 import { AdminController } from './admin.controller.js';
 import { requireAuth } from '../auth/auth.middleware.js';
 
-export function createAdminRouter(): Router {
+export function createAdminRouter(controller: AdminController = new AdminController()): Router {
   const router = Router();
-  const controller = new AdminController();
 
   // All admin routes require ADMIN or STAFF role
   router.use(requireAuth(['ADMIN', 'STAFF']));
@@ -83,6 +82,13 @@ export function createAdminRouter(): Router {
   router.get('/returns', controller.getReturns);
   router.get('/returns/:id', controller.getReturnDetail);
   router.patch('/returns/:id/status', controller.updateReturnStatus);
+
+  // Store Settings (Read allowed for ADMIN/STAFF; mutations strictly ADMIN-only)
+  router.get('/settings', controller.getStoreSettings);
+  router.put('/settings', requireAuth(['ADMIN']), controller.updateStoreSettings);
+
+  // Audit Logs (Strictly ADMIN-only)
+  router.get('/audit-logs', requireAuth(['ADMIN']), controller.getAuditLogs);
 
   return router;
 }

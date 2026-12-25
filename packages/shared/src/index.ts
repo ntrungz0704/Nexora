@@ -688,4 +688,77 @@ export const MergeCartResultDtoSchema = z.object({
 });
 export type MergeCartResultDto = z.infer<typeof MergeCartResultDtoSchema>;
 
+// --- Store Settings & Audit Logs Schemas ---
+export const StoreSettingDtoSchema = z.object({
+  id: z.number().int().positive(),
+  settingKey: z.string(),
+  settingValue: z.string(),
+  description: z.string().nullable().optional(),
+  updatedAt: z.string(),
+});
+export type StoreSettingDto = z.infer<typeof StoreSettingDtoSchema>;
+
+export const StoreSettingUpdateItemSchema = z.object({
+  settingKey: z
+    .string()
+    .trim()
+    .min(2, 'Khóa cài đặt tối thiểu 2 ký tự.')
+    .max(100, 'Khóa cài đặt tối đa 100 ký tự.')
+    .regex(
+      /^[a-zA-Z0-9._-]+$/,
+      'Khóa cài đặt chỉ gồm chữ, số, dấu chấm, gạch ngang hoặc gạch dưới.',
+    ),
+  settingValue: z.string().trim().max(500, 'Giá trị cài đặt tối đa 500 ký tự.'),
+  description: z.string().trim().max(255, 'Mô tả tối đa 255 ký tự.').nullable().optional(),
+});
+export type StoreSettingUpdateItem = z.infer<typeof StoreSettingUpdateItemSchema>;
+
+export const UpdateStoreSettingsInputSchema = z.object({
+  settings: z
+    .array(StoreSettingUpdateItemSchema)
+    .min(1, 'Cần ít nhất 1 mục cài đặt để cập nhật.')
+    .max(50, 'Tối đa 50 mục cài đặt mỗi lần cập nhật.'),
+});
+export type UpdateStoreSettingsInput = z.infer<typeof UpdateStoreSettingsInputSchema>;
+
+export const AuditLogActorSchema = z.object({
+  id: z.number().int().positive(),
+  email: z.string(),
+  fullName: z.string(),
+  role: UserRoleSchema,
+});
+export type AuditLogActorDto = z.infer<typeof AuditLogActorSchema>;
+
+export const AuditLogDtoSchema = z.object({
+  id: z.string(),
+  actorId: z.number().int().positive().nullable(),
+  actor: AuditLogActorSchema.nullable().optional(),
+  action: z.string(),
+  entityType: z.string(),
+  entityId: z.string().nullable(),
+  metadata: z.record(z.string(), z.unknown()).nullable().optional(),
+  createdAt: z.string(),
+});
+export type AuditLogDto = z.infer<typeof AuditLogDtoSchema>;
+
+export const AuditLogQueryInputSchema = z.object({
+  action: z.string().trim().min(1).max(100).optional(),
+  entityType: z.string().trim().min(1).max(80).optional(),
+  entityId: z.string().trim().min(1).max(100).optional(),
+  actorId: z.coerce.number().int().positive().optional(),
+  from: z.string().trim().optional(),
+  to: z.string().trim().optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+export type AuditLogQueryInput = z.infer<typeof AuditLogQueryInputSchema>;
+
+export const AuditLogListResponseSchema = z.object({
+  items: z.array(AuditLogDtoSchema),
+  total: z.number().int().nonnegative(),
+  limit: z.number().int().positive(),
+  offset: z.number().int().nonnegative(),
+});
+export type AuditLogListResponseDto = z.infer<typeof AuditLogListResponseSchema>;
+
 export * from './personaScoring.js';

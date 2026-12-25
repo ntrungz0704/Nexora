@@ -1,8 +1,16 @@
-import { PrismaClient, type Prisma } from '@prisma/client';
+import type { Prisma, PrismaClient } from '@prisma/client';
 import { AppError } from '../../common/errors.js';
-import type { AdminDashboardSummaryDto, ProductDto } from '@nexora/shared';
-
-const prisma = new PrismaClient();
+import { recordAuditLog } from '../../common/audit.js';
+import { getPrismaClient } from '../../common/prisma.js';
+import type {
+  AdminDashboardSummaryDto,
+  AuditLogDto,
+  AuditLogListResponseDto,
+  AuditLogQueryInput,
+  ProductDto,
+  StoreSettingDto,
+  UpdateStoreSettingsInput,
+} from '@nexora/shared';
 
 export interface CreateProductInput {
   categoryId: number;
@@ -64,6 +72,8 @@ type ProductWithRelations = Prisma.ProductGetPayload<{
 }>;
 
 export class AdminService {
+  constructor(private readonly db: PrismaClient = getPrismaClient()) {}
+
   async getDashboardSummary(): Promise<AdminDashboardSummaryDto> {
     const now = new Date();
     const sevenDaysAgo = new Date(now);
@@ -85,27 +95,27 @@ export class AdminService {
       allOrderStatuses,
       last7DaysOrders,
     ] = await Promise.all([
-      prisma.order.count(),
-      prisma.order.aggregate({
+      this.db.order.count(),
+      this.db.order.aggregate({
         where: {
           orderStatus: { not: 'CANCELLED' },
           OR: [{ paymentStatus: 'PAID' }, { orderStatus: 'DELIVERED' }],
         },
         _sum: { totalAmount: true },
       }),
-      prisma.user.count({ where: { role: 'CUSTOMER' } }),
-      prisma.product.count(),
-      prisma.product.count({ where: { status: 'ACTIVE' } }),
-      prisma.product.count({ where: { stockQuantity: { gt: 0, lte: 9 } } }),
-      prisma.product.count({ where: { stockQuantity: { lte: 0 } } }),
-      prisma.product.aggregate({
+      this.db.user.count({ where: { role: 'CUSTOMER' } }),
+      this.db.product.count(),
+      this.db.product.count({ where: { status: 'ACTIVE' } }),
+      this.db.product.count({ where: { stockQuantity: { gt: 0, lte: 9 } } }),
+      this.db.product.count({ where: { stockQuantity: { lte: 0 } } }),
+      this.db.product.aggregate({
         _sum: { stockQuantity: true },
       }),
-      prisma.orderItem.aggregate({
+      this.db.orderItem.aggregate({
         where: { order: { orderStatus: { not: 'CANCELLED' } } },
         _sum: { quantity: true },
       }),
-      prisma.product.findMany({
+      this.db.product.findMany({
         where: { stockQuantity: { gt: 0, lte: 9 } },
         take: 6,
         orderBy: { stockQuantity: 'asc' },
@@ -114,16 +124,16 @@ export class AdminService {
           brand: { select: { id: true, name: true, slug: true } },
         },
       }),
-      prisma.order.findMany({
+      this.db.order.findMany({
         take: 6,
         orderBy: { createdAt: 'desc' },
         include: { items: true },
       }),
-      prisma.order.groupBy({
+      this.db.order.groupBy({
         by: ['orderStatus'],
         _count: { _all: true },
       }),
-      prisma.order.findMany({
+      this.db.order.findMany({
         where: { createdAt: { gte: sevenDaysAgo } },
         select: { createdAt: true, totalAmount: true, orderStatus: true, paymentStatus: true },
       }),
@@ -256,8 +266,8 @@ export class AdminService {
     }
 
     const [total, products] = await Promise.all([
-      prisma.product.count({ where: whereClause }),
-      prisma.product.findMany({
+      this.db.product.count({ where: whereClause }),
+      this.db.product.findMany({
         where: whereClause,
         include: {
           category: { select: { id: true, name: true, slug: true } },
@@ -276,7 +286,7 @@ export class AdminService {
   }
 
   async createProduct(data: CreateProductInput, actorId?: number): Promise<ProductDto> {
-    const created = await prisma.$transaction(async (tx) => {
+    const created = await this.db.$transaction(async (tx) => {
       const p = await tx.product.create({
         data: {
           categoryId: Number(data.categoryId),
@@ -315,14 +325,22 @@ export class AdminService {
         });
       }
 
+      await recordAuditLog(tx, {
+        actorId,
+        action: 'PRODUCT_CREATED',
+        entityType: 'PRODUCT',
+        entityId: p.id,
+        metadata: { sku: p.sku, name: p.name },
+      });
+
       return p;
     });
 
     return this.mapProductToDto(created);
   }
 
-  async updateProduct(id: number, data: UpdateProductInput): Promise<ProductDto> {
-    const updated = await prisma.product.update({
+  async updateProduct(id: number, data: UpdateProductInput, actorId?: number): Promise<ProductDto> {
+    const updated = await this.db.product.update({
       where: { id },
       data: {
         categoryId: data.categoryId ? Number(data.categoryId) : undefined,
@@ -346,13 +364,27 @@ export class AdminService {
       },
     });
 
+    await recordAuditLog(this.db, {
+      actorId,
+      action: 'PRODUCT_UPDATED',
+      entityType: 'PRODUCT',
+      entityId: id,
+      metadata: { updatedFields: Object.keys(data) },
+    });
+
     return this.mapProductToDto(updated);
   }
 
-  async deleteProduct(id: number): Promise<{ id: number; deleted: boolean }> {
-    await prisma.product.update({
+  async deleteProduct(id: number, actorId?: number): Promise<{ id: number; deleted: boolean }> {
+    await this.db.product.update({
       where: { id },
       data: { status: 'INACTIVE' },
+    });
+    await recordAuditLog(this.db, {
+      actorId,
+      action: 'PRODUCT_DELETED',
+      entityType: 'PRODUCT',
+      entityId: id,
     });
     return { id, deleted: true };
   }
@@ -372,7 +404,7 @@ export class AdminService {
 
   // --- Category CRUD + AI Generation ---
   async getCategories() {
-    const categories = await prisma.category.findMany({
+    const categories = await this.db.category.findMany({
       orderBy: { sortOrder: 'asc' },
       include: {
         products: {
@@ -388,7 +420,7 @@ export class AdminService {
   }
 
   async createCategory(data: CreateCategoryInput) {
-    return prisma.category.create({
+    return this.db.category.create({
       data: {
         name: data.name,
         slug: data.slug || this.slugify(data.name),
@@ -432,7 +464,7 @@ export class AdminService {
   }
 
   async updateCategory(id: number, data: UpdateCategoryInput) {
-    return prisma.$transaction(async (tx) => {
+    return this.db.$transaction(async (tx) => {
       const existing = await tx.category.findUnique({ where: { id } });
       if (!existing) {
         throw new AppError(404, 'CATEGORY_NOT_FOUND', 'Không tìm thấy danh mục.');
@@ -466,7 +498,7 @@ export class AdminService {
     deactivatedIds: number[];
     message: string;
   }> {
-    return prisma.$transaction(async (tx) => {
+    return this.db.$transaction(async (tx) => {
       const category = await tx.category.findUnique({
         where: { id },
       });
@@ -509,7 +541,7 @@ export class AdminService {
 
   // --- Inventory Management ---
   async getInventoryLogs(productId?: number, limit = 50) {
-    const logs = await prisma.inventoryLog.findMany({
+    const logs = await this.db.inventoryLog.findMany({
       where: productId ? { productId } : undefined,
       include: {
         product: { select: { id: true, name: true, sku: true } },
@@ -525,7 +557,7 @@ export class AdminService {
   }
 
   async adjustStock(productId: number, quantity: number, reason: string, actorId: number) {
-    const product = await prisma.product.findUnique({ where: { id: productId } });
+    const product = await this.db.product.findUnique({ where: { id: productId } });
     if (!product) {
       throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Không tìm thấy sản phẩm.');
     }
@@ -542,7 +574,7 @@ export class AdminService {
           ? 'ACTIVE'
           : product.status;
 
-    return prisma.$transaction(async (tx) => {
+    return this.db.$transaction(async (tx) => {
       const updated = await tx.product.update({
         where: { id: productId },
         data: { stockQuantity: newBalance, status: nextStatus },
@@ -561,13 +593,26 @@ export class AdminService {
         },
       });
 
+      await recordAuditLog(tx, {
+        actorId,
+        action: 'INVENTORY_ADJUSTED',
+        entityType: 'INVENTORY',
+        entityId: productId,
+        metadata: {
+          quantity,
+          reason,
+          balanceBefore: product.stockQuantity,
+          balanceAfter: newBalance,
+        },
+      });
+
       return updated;
     });
   }
 
   // --- Order Detail ---
   async getOrderDetail(id: bigint | number) {
-    const order = await prisma.order.findUnique({
+    const order = await this.db.order.findUnique({
       where: { id: BigInt(id) },
       include: {
         user: { select: { id: true, fullName: true, email: true, phone: true } },
@@ -601,7 +646,7 @@ export class AdminService {
 
   // --- Coupons CRUD ---
   async getCoupons() {
-    return prisma.coupon.findMany({
+    return this.db.coupon.findMany({
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -611,19 +656,22 @@ export class AdminService {
     return 'PERCENTAGE';
   }
 
-  async createCoupon(data: {
-    code: string;
-    description?: string;
-    discountType?: 'PERCENTAGE' | 'FIXED' | 'FIXED_AMOUNT';
-    discountValue: number | string;
-    minOrderValue?: number | string;
-    maxDiscount?: number | string | null;
-    usageLimit?: number | null;
-    startsAt?: Date | string;
-    expiresAt?: Date | string;
-    isActive?: boolean;
-  }) {
-    const existing = await prisma.coupon.findUnique({
+  async createCoupon(
+    data: {
+      code: string;
+      description?: string;
+      discountType?: 'PERCENTAGE' | 'FIXED' | 'FIXED_AMOUNT';
+      discountValue: number | string;
+      minOrderValue?: number | string;
+      maxDiscount?: number | string | null;
+      usageLimit?: number | null;
+      startsAt?: Date | string;
+      expiresAt?: Date | string;
+      isActive?: boolean;
+    },
+    actorId?: number,
+  ) {
+    const existing = await this.db.coupon.findUnique({
       where: { code: data.code.toUpperCase().trim() },
     });
     if (existing) {
@@ -638,7 +686,7 @@ export class AdminService {
         'Theo chính sách Nexora, mã giảm phần trăm chỉ được tối đa 20%.',
       );
     }
-    return prisma.coupon.create({
+    const created = await this.db.coupon.create({
       data: {
         code: data.code.toUpperCase().trim(),
         description: data.description,
@@ -652,6 +700,14 @@ export class AdminService {
         isActive: data.isActive !== undefined ? data.isActive : true,
       },
     });
+    await recordAuditLog(this.db, {
+      actorId,
+      action: 'COUPON_CREATED',
+      entityType: 'COUPON',
+      entityId: created.id,
+      metadata: { code: created.code, discountType: normalizedType, discountValue: val },
+    });
+    return created;
   }
 
   async updateCoupon(
@@ -668,6 +724,7 @@ export class AdminService {
       expiresAt?: Date | string;
       isActive?: boolean;
     },
+    actorId?: number,
   ) {
     const normalizedType = data.discountType
       ? this.normalizeCouponType(data.discountType)
@@ -683,7 +740,7 @@ export class AdminService {
         'Theo chính sách Nexora, mã giảm phần trăm chỉ được tối đa 20%.',
       );
     }
-    return prisma.coupon.update({
+    const updated = await this.db.coupon.update({
       where: { id },
       data: {
         ...(data.code ? { code: data.code.toUpperCase().trim() } : {}),
@@ -702,24 +759,48 @@ export class AdminService {
         ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
       },
     });
+    await recordAuditLog(this.db, {
+      actorId,
+      action: 'COUPON_UPDATED',
+      entityType: 'COUPON',
+      entityId: id,
+      metadata: { updatedFields: Object.keys(data) },
+    });
+    return updated;
   }
 
-  async deleteCoupon(id: number) {
-    return prisma.coupon.delete({ where: { id } });
+  async deleteCoupon(id: number, actorId?: number) {
+    const deleted = await this.db.coupon.delete({ where: { id } });
+    await recordAuditLog(this.db, {
+      actorId,
+      action: 'COUPON_DELETED',
+      entityType: 'COUPON',
+      entityId: id,
+      metadata: { code: deleted.code },
+    });
+    return deleted;
   }
 
-  async toggleCouponStatus(id: number) {
-    const coupon = await prisma.coupon.findUnique({ where: { id } });
+  async toggleCouponStatus(id: number, actorId?: number) {
+    const coupon = await this.db.coupon.findUnique({ where: { id } });
     if (!coupon) throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy mã giảm giá.');
-    return prisma.coupon.update({
+    const updated = await this.db.coupon.update({
       where: { id },
       data: { isActive: !coupon.isActive },
     });
+    await recordAuditLog(this.db, {
+      actorId,
+      action: 'COUPON_TOGGLED',
+      entityType: 'COUPON',
+      entityId: id,
+      metadata: { code: coupon.code, isActive: updated.isActive },
+    });
+    return updated;
   }
 
   // --- Flash Sales CRUD ---
   async getFlashSales() {
-    return prisma.flashSale.findMany({
+    return this.db.flashSale.findMany({
       include: {
         items: {
           include: {
@@ -731,15 +812,18 @@ export class AdminService {
     });
   }
 
-  async createFlashSale(data: {
-    name: string;
-    startTime: Date | string;
-    endTime: Date | string;
-    isActive?: boolean;
-    productIds?: number[];
-    discountPercents?: number[];
-  }) {
-    const flashSale = await prisma.flashSale.create({
+  async createFlashSale(
+    data: {
+      name: string;
+      startTime: Date | string;
+      endTime: Date | string;
+      isActive?: boolean;
+      productIds?: number[];
+      discountPercents?: number[];
+    },
+    actorId?: number,
+  ) {
+    const flashSale = await this.db.flashSale.create({
       data: {
         name: data.name,
         startTime: new Date(data.startTime),
@@ -752,11 +836,11 @@ export class AdminService {
       for (let i = 0; i < data.productIds.length; i++) {
         const pId = data.productIds[i];
         if (typeof pId === 'number') {
-          const prod = await prisma.product.findUnique({ where: { id: pId } });
+          const prod = await this.db.product.findUnique({ where: { id: pId } });
           if (prod) {
             const discount = data.discountPercents?.[i] || 15;
             const promotionalPrice = Math.round(Number(prod.price) * (1 - discount / 100));
-            await prisma.flashSaleItem.create({
+            await this.db.flashSaleItem.create({
               data: {
                 flashSaleId: flashSale.id,
                 productId: pId,
@@ -770,21 +854,45 @@ export class AdminService {
       }
     }
 
+    await recordAuditLog(this.db, {
+      actorId,
+      action: 'FLASH_SALE_CREATED',
+      entityType: 'FLASH_SALE',
+      entityId: flashSale.id,
+      metadata: { name: flashSale.name, productCount: data.productIds?.length ?? 0 },
+    });
+
     return flashSale;
   }
 
-  async toggleFlashSaleStatus(id: number) {
-    const fs = await prisma.flashSale.findUnique({ where: { id } });
+  async toggleFlashSaleStatus(id: number, actorId?: number) {
+    const fs = await this.db.flashSale.findUnique({ where: { id } });
     if (!fs) throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy flash sale.');
-    return prisma.flashSale.update({
+    const updated = await this.db.flashSale.update({
       where: { id },
       data: { isActive: !fs.isActive },
     });
+    await recordAuditLog(this.db, {
+      actorId,
+      action: 'FLASH_SALE_TOGGLED',
+      entityType: 'FLASH_SALE',
+      entityId: id,
+      metadata: { name: fs.name, isActive: updated.isActive },
+    });
+    return updated;
   }
 
-  async deleteFlashSale(id: number) {
-    await prisma.flashSaleItem.deleteMany({ where: { flashSaleId: id } });
-    return prisma.flashSale.delete({ where: { id } });
+  async deleteFlashSale(id: number, actorId?: number) {
+    await this.db.flashSaleItem.deleteMany({ where: { flashSaleId: id } });
+    const deleted = await this.db.flashSale.delete({ where: { id } });
+    await recordAuditLog(this.db, {
+      actorId,
+      action: 'FLASH_SALE_DELETED',
+      entityType: 'FLASH_SALE',
+      entityId: id,
+      metadata: { name: deleted.name },
+    });
+    return deleted;
   }
 
   async updateFlashSale(
@@ -797,11 +905,12 @@ export class AdminService {
       productIds?: number[];
       items?: Array<{ productId: number; flashSalePrice: number; quantityLimit: number }>;
     },
+    actorId?: number,
   ) {
-    const fs = await prisma.flashSale.findUnique({ where: { id } });
+    const fs = await this.db.flashSale.findUnique({ where: { id } });
     if (!fs) throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy flash sale.');
 
-    return prisma.$transaction(async (tx) => {
+    return this.db.$transaction(async (tx) => {
       const updated = await tx.flashSale.update({
         where: { id },
         data: {
@@ -856,13 +965,21 @@ export class AdminService {
         }
       }
 
+      await recordAuditLog(tx, {
+        actorId,
+        action: 'FLASH_SALE_UPDATED',
+        entityType: 'FLASH_SALE',
+        entityId: id,
+        metadata: { updatedFields: Object.keys(data) },
+      });
+
       return updated;
     });
   }
 
   // --- Banners CRUD ---
   async getBanners() {
-    return prisma.banner.findMany({
+    return this.db.banner.findMany({
       orderBy: { sortOrder: 'asc' },
     });
   }
@@ -875,7 +992,7 @@ export class AdminService {
     sortOrder?: number;
     isActive?: boolean;
   }) {
-    return prisma.banner.create({
+    return this.db.banner.create({
       data: {
         title: data.title,
         imageUrl: data.imageUrl,
@@ -898,20 +1015,20 @@ export class AdminService {
       isActive: boolean;
     }>,
   ) {
-    return prisma.banner.update({
+    return this.db.banner.update({
       where: { id },
       data,
     });
   }
 
   async deleteBanner(id: number) {
-    return prisma.banner.delete({ where: { id } });
+    return this.db.banner.delete({ where: { id } });
   }
 
   async toggleBannerStatus(id: number) {
-    const banner = await prisma.banner.findUnique({ where: { id } });
+    const banner = await this.db.banner.findUnique({ where: { id } });
     if (!banner) throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy banner.');
-    return prisma.banner.update({
+    return this.db.banner.update({
       where: { id },
       data: { isActive: !banner.isActive },
     });
@@ -919,7 +1036,7 @@ export class AdminService {
 
   // --- Posts / News CRUD ---
   async getPosts() {
-    return prisma.post.findMany({
+    return this.db.post.findMany({
       include: {
         author: { select: { id: true, fullName: true } },
       },
@@ -938,7 +1055,7 @@ export class AdminService {
     authorId?: number | null;
   }) {
     const slug = data.slug || this.slugify(data.title);
-    return prisma.post.create({
+    return this.db.post.create({
       data: {
         title: data.title,
         slug,
@@ -965,20 +1082,20 @@ export class AdminService {
       isPublished: boolean;
     }>,
   ) {
-    return prisma.post.update({
+    return this.db.post.update({
       where: { id },
       data,
     });
   }
 
   async deletePost(id: number) {
-    return prisma.post.delete({ where: { id } });
+    return this.db.post.delete({ where: { id } });
   }
 
   async togglePostStatus(id: number) {
-    const post = await prisma.post.findUnique({ where: { id } });
+    const post = await this.db.post.findUnique({ where: { id } });
     if (!post) throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy bài viết.');
-    return prisma.post.update({
+    return this.db.post.update({
       where: { id },
       data: { isPublished: !post.isPublished },
     });
@@ -986,7 +1103,7 @@ export class AdminService {
 
   // --- Brands CRUD ---
   async getBrands() {
-    return prisma.brand.findMany({
+    return this.db.brand.findMany({
       include: {
         _count: { select: { products: true } },
       },
@@ -1002,7 +1119,7 @@ export class AdminService {
     isActive?: boolean;
   }) {
     const slug = data.slug || this.slugify(data.name);
-    return prisma.brand.create({
+    return this.db.brand.create({
       data: {
         name: data.name,
         slug,
@@ -1023,12 +1140,12 @@ export class AdminService {
       isActive: boolean;
     }>,
   ) {
-    const existing = await prisma.brand.findUnique({ where: { id } });
+    const existing = await this.db.brand.findUnique({ where: { id } });
     if (!existing) {
       throw new AppError(404, 'BRAND_NOT_FOUND', 'Không tìm thấy thương hiệu.');
     }
 
-    return prisma.brand.update({
+    return this.db.brand.update({
       where: { id },
       data,
     });
@@ -1040,7 +1157,7 @@ export class AdminService {
     isActive: boolean;
     message: string;
   }> {
-    return prisma.$transaction(async (tx) => {
+    return this.db.$transaction(async (tx) => {
       const brand = await tx.brand.findUnique({ where: { id } });
       if (!brand) {
         throw new AppError(404, 'BRAND_NOT_FOUND', 'Không tìm thấy thương hiệu.');
@@ -1062,7 +1179,7 @@ export class AdminService {
 
   // --- Users / Customers Management ---
   async getUsers() {
-    return prisma.user.findMany({
+    return this.db.user.findMany({
       select: {
         id: true,
         email: true,
@@ -1096,7 +1213,7 @@ export class AdminService {
         'Bạn không thể tự khóa tài khoản đang đăng nhập.',
       );
     }
-    const user = await prisma.user.findUnique({ where: { id } });
+    const user = await this.db.user.findUnique({ where: { id } });
     if (!user) throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy người dùng.');
     if (user.role === 'ADMIN') {
       throw new AppError(
@@ -1106,11 +1223,19 @@ export class AdminService {
       );
     }
     const newStatus = user.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
-    return prisma.user.update({
+    const updated = await this.db.user.update({
       where: { id },
       data: { status: newStatus },
       select: { id: true, email: true, status: true, role: true },
     });
+    await recordAuditLog(this.db, {
+      actorId,
+      action: 'USER_STATUS_TOGGLED',
+      entityType: 'USER',
+      entityId: id,
+      metadata: { newStatus },
+    });
+    return updated;
   }
 
   async changeUserRole(
@@ -1136,7 +1261,7 @@ export class AdminService {
         'Bạn không thể tự thay đổi vai trò của tài khoản đang đăng nhập.',
       );
     }
-    const targetUser = await prisma.user.findUnique({ where: { id } });
+    const targetUser = await this.db.user.findUnique({ where: { id } });
     if (!targetUser) {
       throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy người dùng.');
     }
@@ -1147,16 +1272,25 @@ export class AdminService {
         'Không thể thay đổi vai trò tài khoản có vai trò Quản trị viên (ADMIN).',
       );
     }
-    return prisma.user.update({
+    const previousRole = targetUser.role;
+    const updated = await this.db.user.update({
       where: { id },
       data: { role },
       select: { id: true, email: true, role: true, status: true },
     });
+    await recordAuditLog(this.db, {
+      actorId,
+      action: 'USER_ROLE_CHANGED',
+      entityType: 'USER',
+      entityId: id,
+      metadata: { previousRole, newRole: role },
+    });
+    return updated;
   }
 
   // --- Reviews Moderation ---
   async getReviews(status?: 'APPROVED' | 'HIDDEN') {
-    return prisma.review.findMany({
+    return this.db.review.findMany({
       where: status ? { status } : undefined,
       include: {
         product: { select: { id: true, name: true, thumbnailUrl: true } },
@@ -1166,12 +1300,12 @@ export class AdminService {
     });
   }
 
-  async updateReviewStatus(id: number, status: 'APPROVED' | 'HIDDEN') {
-    const existing = await prisma.review.findUnique({ where: { id } });
+  async updateReviewStatus(id: number, status: 'APPROVED' | 'HIDDEN', actorId?: number) {
+    const existing = await this.db.review.findUnique({ where: { id } });
     if (!existing) {
       throw new AppError(404, 'REVIEW_NOT_FOUND', 'Không tìm thấy đánh giá.');
     }
-    return prisma.review.update({
+    const updated = await this.db.review.update({
       where: { id },
       data: { status },
       include: {
@@ -1179,15 +1313,187 @@ export class AdminService {
         user: { select: { id: true, fullName: true, email: true } },
       },
     });
+    await recordAuditLog(this.db, {
+      actorId,
+      action: 'REVIEW_STATUS_UPDATED',
+      entityType: 'REVIEW',
+      entityId: id,
+      metadata: { status },
+    });
+    return updated;
   }
 
-  async deleteReview(id: number) {
-    const existing = await prisma.review.findUnique({ where: { id } });
+  async deleteReview(id: number, actorId?: number) {
+    const existing = await this.db.review.findUnique({ where: { id } });
     if (!existing) {
       throw new AppError(404, 'REVIEW_NOT_FOUND', 'Không tìm thấy đánh giá.');
     }
-    await prisma.review.delete({ where: { id } });
+    await this.db.review.delete({ where: { id } });
+    await recordAuditLog(this.db, {
+      actorId,
+      action: 'REVIEW_DELETED',
+      entityType: 'REVIEW',
+      entityId: id,
+    });
     return { success: true, message: 'Đã xóa đánh giá thành công.' };
+  }
+
+  // --- Store Settings ---
+  async getStoreSettings(): Promise<StoreSettingDto[]> {
+    const rows = await this.db.storeSetting.findMany({
+      orderBy: { settingKey: 'asc' },
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      settingKey: row.settingKey,
+      settingValue: row.settingValue,
+      description: row.description,
+      updatedAt: row.updatedAt.toISOString(),
+    }));
+  }
+
+  async updateStoreSettings(
+    input: UpdateStoreSettingsInput,
+    actorId?: number,
+  ): Promise<StoreSettingDto[]> {
+    const deduped = new Map<string, UpdateStoreSettingsInput['settings'][number]>();
+    for (const item of input.settings) {
+      if (
+        item.settingKey.toLowerCase() === 'store.business_model' &&
+        item.settingValue.trim().toLowerCase() !== 'single-vendor'
+      ) {
+        throw new AppError(
+          400,
+          'IMMUTABLE_BUSINESS_MODEL',
+          'Không thể thay đổi mô hình kinh doanh Single-Vendor của Nexora.',
+        );
+      }
+      deduped.set(item.settingKey, item);
+    }
+
+    const itemsToSave = Array.from(deduped.values());
+    const updatedKeys = itemsToSave.map((item) => item.settingKey);
+
+    const rows = await this.db.$transaction(async (tx) => {
+      for (const item of itemsToSave) {
+        await tx.storeSetting.upsert({
+          where: { settingKey: item.settingKey },
+          update: {
+            settingValue: item.settingValue,
+            ...(item.description !== undefined ? { description: item.description } : {}),
+          },
+          create: {
+            settingKey: item.settingKey,
+            settingValue: item.settingValue,
+            description: item.description ?? null,
+          },
+        });
+      }
+
+      await recordAuditLog(tx, {
+        actorId,
+        action: 'STORE_SETTINGS_UPDATED',
+        entityType: 'STORE_SETTING',
+        entityId: updatedKeys.join(','),
+        metadata: {
+          keys: updatedKeys,
+          count: updatedKeys.length,
+        },
+      });
+
+      return tx.storeSetting.findMany({
+        orderBy: { settingKey: 'asc' },
+      });
+    });
+
+    return rows.map((row) => ({
+      id: row.id,
+      settingKey: row.settingKey,
+      settingValue: row.settingValue,
+      description: row.description,
+      updatedAt: row.updatedAt.toISOString(),
+    }));
+  }
+
+  // --- Audit Logs ---
+  async getAuditLogs(query: AuditLogQueryInput): Promise<AuditLogListResponseDto> {
+    let fromDate: Date | undefined;
+    let toDate: Date | undefined;
+
+    if (query.from) {
+      fromDate = new Date(query.from);
+      if (Number.isNaN(fromDate.getTime())) {
+        throw new AppError(400, 'INVALID_DATE_RANGE', 'Khoảng thời gian lọc không hợp lệ.');
+      }
+    }
+
+    if (query.to) {
+      toDate = new Date(query.to);
+      if (Number.isNaN(toDate.getTime())) {
+        throw new AppError(400, 'INVALID_DATE_RANGE', 'Khoảng thời gian lọc không hợp lệ.');
+      }
+    }
+
+    if (fromDate && toDate && fromDate > toDate) {
+      throw new AppError(
+        400,
+        'INVALID_DATE_RANGE',
+        'Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc.',
+      );
+    }
+
+    const where: Prisma.AuditLogWhereInput = {
+      ...(query.action ? { action: query.action } : {}),
+      ...(query.entityType ? { entityType: query.entityType } : {}),
+      ...(query.entityId ? { entityId: query.entityId } : {}),
+      ...(query.actorId ? { actorId: query.actorId } : {}),
+      ...(fromDate || toDate
+        ? {
+            createdAt: {
+              ...(fromDate ? { gte: fromDate } : {}),
+              ...(toDate ? { lte: toDate } : {}),
+            },
+          }
+        : {}),
+    };
+
+    const [rows, total] = await Promise.all([
+      this.db.auditLog.findMany({
+        where,
+        include: {
+          actor: {
+            select: {
+              id: true,
+              email: true,
+              fullName: true,
+              role: true,
+            },
+          },
+        },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        take: query.limit,
+        skip: query.offset,
+      }),
+      this.db.auditLog.count({ where }),
+    ]);
+
+    const items: AuditLogDto[] = rows.map((row) => ({
+      id: String(row.id),
+      actorId: row.actorId,
+      actor: row.actor ?? null,
+      action: row.action,
+      entityType: row.entityType,
+      entityId: row.entityId,
+      metadata: (row.metadata as Record<string, unknown> | null) ?? null,
+      createdAt: row.createdAt.toISOString(),
+    }));
+
+    return {
+      items,
+      total,
+      limit: query.limit,
+      offset: query.offset,
+    };
   }
 
   private slugify(str: string): string {
