@@ -279,23 +279,24 @@ export const PcBuilderPage: React.FC = () => {
       alerts.push({ type: 'success', message: `COMPATIBLE: ${check.message}` });
     }
     for (const check of buildCompatibility.unknownChecks) {
-      alerts.push({ type: 'info', message: `UNKNOWN: ${check.message}` });
+      alerts.push({ type: 'info', message: `Chưa đủ thông số: ${check.message}` });
     }
 
     if (flowMode !== 'upgrade') {
+      const coreLabels: Record<string, string> = {
+        cpu: 'CPU',
+        mainboard: 'Mainboard',
+        ram: 'RAM',
+        storage: 'Ổ cứng',
+        psu: 'Nguồn (PSU)',
+        case: 'Vỏ case',
+      };
       const coreKeys = ['cpu', 'mainboard', 'ram', 'storage', 'psu', 'case'];
       const missing = coreKeys.filter((k) => !config[k]);
       if (missing.length > 0) {
         alerts.push({
           type: 'warning',
-          message: `Thiếu linh kiện cốt lõi: ${missing
-            .map(
-              (k) =>
-                BUILDER_PARTS.find((p) => p.key === k)
-                  ?.name.toUpperCase()
-                  .split(' ')[0],
-            )
-            .join(', ')}`,
+          message: `Thiếu linh kiện cốt lõi: ${missing.map((k) => coreLabels[k] || k).join(', ')}`,
         });
       }
     }

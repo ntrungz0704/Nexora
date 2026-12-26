@@ -561,10 +561,16 @@ export const SearchPage: React.FC = () => {
     const counts: Record<string, number> = {};
     for (const sub of subcategoryList) {
       const qSub = sub.query.toLowerCase();
+      const matchedSlugs = VIRTUAL_GROUPS[qSub] || [qSub];
       const count = allProducts.filter((p) => {
         const pCatSlug = (p.category?.slug || '').toLowerCase();
         const pNameLower = p.name.toLowerCase();
-        return pCatSlug === qSub || pCatSlug.includes(qSub) || pNameLower.includes(qSub);
+        return (
+          matchedSlugs.includes(pCatSlug) ||
+          pCatSlug === qSub ||
+          pCatSlug.includes(qSub) ||
+          pNameLower.includes(qSub)
+        );
       }).length;
       counts[sub.key] = count;
     }

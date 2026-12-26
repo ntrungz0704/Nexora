@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { StorefrontHome } from '../features/storefront/StorefrontHome';
 import { SearchPage } from '../features/catalog/SearchPage';
@@ -26,7 +26,9 @@ import { CareersPage } from '../features/info/CareersPage';
 import { ContactPage } from '../features/info/ContactPage';
 import { GuidePage } from '../features/info/GuidePage';
 import { TechnicalSupportPage } from '../features/info/TechnicalSupportPage';
-import { AdminDashboardPage } from '../features/admin/AdminDashboardPage';
+const AdminDashboardPage = lazy(() =>
+  import('../features/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })),
+);
 import { FoundationDashboard } from '../features/system/FoundationDashboard';
 import { NotFoundPage } from '../features/errors/NotFoundPage';
 import { MainLayout } from '../layouts/MainLayout';
@@ -63,116 +65,120 @@ export function AppRoutes() {
   return (
     <>
       <ScrollToTop />
-      <Routes>
-        {/* 1. Main Customer Storefront & Catalog */}
-        <Route path="/" element={<StorefrontHome />} />
-        <Route path="/home" element={<StorefrontHome />} />
-        <Route path="/home/index" element={<StorefrontHome />} />
-        <Route path="/search" element={<SearchPage />} />
-        <Route path="/home/search" element={<SearchPage />} />
-        <Route path="/catalog" element={<Navigate to="/search" replace />} />
-        <Route path="/category/:slug" element={<SearchPage />} />
-        <Route path="/product/detail/:slug" element={<ProductDetailPage />} />
-        <Route path="/product/:slug" element={<ProductDetailPage />} />
+      <Suspense
+        fallback={<div className="p-8 text-center text-sm text-slate-500">Đang tải...</div>}
+      >
+        <Routes>
+          {/* 1. Main Customer Storefront & Catalog */}
+          <Route path="/" element={<StorefrontHome />} />
+          <Route path="/home" element={<StorefrontHome />} />
+          <Route path="/home/index" element={<StorefrontHome />} />
+          <Route path="/search" element={<SearchPage />} />
+          <Route path="/home/search" element={<SearchPage />} />
+          <Route path="/catalog" element={<Navigate to="/search" replace />} />
+          <Route path="/category/:slug" element={<SearchPage />} />
+          <Route path="/product/detail/:slug" element={<ProductDetailPage />} />
+          <Route path="/product/:slug" element={<ProductDetailPage />} />
 
-        {/* 2. Customer Commerce Journey */}
-        <Route path="/wishlist" element={<WishlistPage />} />
-        <Route path="/cart" element={<CartPage />} />
-        <Route path="/checkout" element={<CheckoutPage />} />
-        <Route path="/checkout/success" element={<CheckoutSuccessPage />} />
+          {/* 2. Customer Commerce Journey */}
+          <Route path="/wishlist" element={<WishlistPage />} />
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/checkout/success" element={<CheckoutSuccessPage />} />
 
-        {/* 3. Specialized Customer Tools */}
-        <Route path="/build-pc" element={<PcBuilderPage />} />
-        <Route path="/pc-builder" element={<PcBuilderPage />} />
-        <Route path="/compare" element={<ComparePage />} />
-        <Route path="/ai-assistant" element={<AiAssistantPage />} />
-        <Route path="/thu-cu-doi-moi" element={<TradeInPage />} />
-        <Route path="/trade-in" element={<TradeInPage />} />
+          {/* 3. Specialized Customer Tools */}
+          <Route path="/build-pc" element={<PcBuilderPage />} />
+          <Route path="/pc-builder" element={<PcBuilderPage />} />
+          <Route path="/compare" element={<ComparePage />} />
+          <Route path="/ai-assistant" element={<AiAssistantPage />} />
+          <Route path="/thu-cu-doi-moi" element={<TradeInPage />} />
+          <Route path="/trade-in" element={<TradeInPage />} />
 
-        {/* 4. Content & Tech News */}
-        <Route path="/post" element={<NewsPage />} />
-        <Route path="/posts" element={<NewsPage />} />
-        <Route path="/news" element={<NewsPage />} />
-        <Route path="/tin-tuc" element={<NewsPage />} />
-        <Route path="/post/:slug" element={<PostDetailPage />} />
-        <Route path="/post/detail/:slug" element={<PostDetailPage />} />
-        <Route path="/news/:slug" element={<PostDetailPage />} />
-        <Route path="/tin-tuc/:slug" element={<PostDetailPage />} />
+          {/* 4. Content & Tech News */}
+          <Route path="/post" element={<NewsPage />} />
+          <Route path="/posts" element={<NewsPage />} />
+          <Route path="/news" element={<NewsPage />} />
+          <Route path="/tin-tuc" element={<NewsPage />} />
+          <Route path="/post/:slug" element={<PostDetailPage />} />
+          <Route path="/post/detail/:slug" element={<PostDetailPage />} />
+          <Route path="/news/:slug" element={<PostDetailPage />} />
+          <Route path="/tin-tuc/:slug" element={<PostDetailPage />} />
 
-        {/* 5. Customer Services & Support */}
-        <Route path="/order-tracking" element={<OrderTrackingPage />} />
-        <Route path="/stores" element={<StoresPage />} />
+          {/* 5. Customer Services & Support */}
+          <Route path="/order-tracking" element={<OrderTrackingPage />} />
+          <Route path="/stores" element={<StoresPage />} />
 
-        {/* 6. Customer Account & Profile Routes */}
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/profile/orders" element={<ProfilePage />} />
-        <Route path="/profile/orders/:id" element={<ProfilePage />} />
-        <Route path="/profile/addresses" element={<ProfilePage />} />
-        <Route path="/profile/notifications" element={<ProfilePage />} />
-        <Route path="/profile/return" element={<ProfilePage />} />
-        <Route path="/profile/return/:id" element={<ProfilePage />} />
-        <Route path="/profile/password" element={<ProfilePage />} />
-        <Route path="/profile/wishlist" element={<Navigate to="/wishlist" replace />} />
-        <Route path="/orders" element={<ProfilePage />} />
+          {/* 6. Customer Account & Profile Routes */}
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/profile/orders" element={<ProfilePage />} />
+          <Route path="/profile/orders/:id" element={<ProfilePage />} />
+          <Route path="/profile/addresses" element={<ProfilePage />} />
+          <Route path="/profile/notifications" element={<ProfilePage />} />
+          <Route path="/profile/return" element={<ProfilePage />} />
+          <Route path="/profile/return/:id" element={<ProfilePage />} />
+          <Route path="/profile/password" element={<ProfilePage />} />
+          <Route path="/profile/wishlist" element={<Navigate to="/wishlist" replace />} />
+          <Route path="/orders" element={<ProfilePage />} />
 
-        {/* 7. Authentication Routes (Canonical + Legacy Aliases) */}
-        <Route path="/auth/login" element={<LoginPage />} />
-        <Route path="/auth/register" element={<RegisterPage />} />
-        <Route path="/auth/forgot" element={<ForgotPasswordPage />} />
-        <Route path="/auth/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
-        <Route path="/auth/reset" element={<ResetPasswordPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
+          {/* 7. Authentication Routes (Canonical + Legacy Aliases) */}
+          <Route path="/auth/login" element={<LoginPage />} />
+          <Route path="/auth/register" element={<RegisterPage />} />
+          <Route path="/auth/forgot" element={<ForgotPasswordPage />} />
+          <Route path="/auth/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/auth/reset" element={<ResetPasswordPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-        {/* 8. Store Operations & Administration (Single-Vendor Backoffice) */}
-        <Route path="/admin" element={<AdminDashboardPage />} />
-        <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
-        <Route path="/admin/orders" element={<AdminDashboardPage />} />
-        <Route path="/admin/orders/:id" element={<AdminDashboardPage />} />
-        <Route path="/admin/returns" element={<AdminDashboardPage />} />
-        <Route path="/admin/products" element={<AdminDashboardPage />} />
-        <Route path="/admin/categories" element={<AdminDashboardPage />} />
-        <Route path="/admin/brands" element={<AdminDashboardPage />} />
-        <Route path="/admin/inventory" element={<AdminDashboardPage />} />
-        <Route path="/admin/coupons" element={<AdminDashboardPage />} />
-        <Route path="/admin/flash-sales" element={<AdminDashboardPage />} />
-        <Route path="/admin/posts" element={<AdminDashboardPage />} />
-        <Route path="/admin/users" element={<AdminDashboardPage />} />
-        <Route path="/admin/reviews" element={<AdminDashboardPage />} />
-        <Route path="/admin/settings" element={<AdminDashboardPage />} />
-        <Route path="/admin/banners" element={<AdminDashboardPage />} />
-        <Route path="/admin/stores" element={<AdminDashboardPage />} />
+          {/* 8. Store Operations & Administration (Single-Vendor Backoffice) */}
+          <Route path="/admin" element={<AdminDashboardPage />} />
+          <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+          <Route path="/admin/orders" element={<AdminDashboardPage />} />
+          <Route path="/admin/orders/:id" element={<AdminDashboardPage />} />
+          <Route path="/admin/returns" element={<AdminDashboardPage />} />
+          <Route path="/admin/products" element={<AdminDashboardPage />} />
+          <Route path="/admin/categories" element={<AdminDashboardPage />} />
+          <Route path="/admin/brands" element={<AdminDashboardPage />} />
+          <Route path="/admin/inventory" element={<AdminDashboardPage />} />
+          <Route path="/admin/coupons" element={<AdminDashboardPage />} />
+          <Route path="/admin/flash-sales" element={<AdminDashboardPage />} />
+          <Route path="/admin/posts" element={<AdminDashboardPage />} />
+          <Route path="/admin/users" element={<AdminDashboardPage />} />
+          <Route path="/admin/reviews" element={<AdminDashboardPage />} />
+          <Route path="/admin/settings" element={<AdminDashboardPage />} />
+          <Route path="/admin/banners" element={<AdminDashboardPage />} />
+          <Route path="/admin/stores" element={<AdminDashboardPage />} />
 
-        {/* 9. Policy Pages (Dedicated Policy Views) */}
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/careers" element={<CareersPage />} />
-        <Route path="/contact" element={<ContactPage />} />
-        <Route path="/privacy" element={<PolicyPage />} />
-        <Route path="/guide" element={<GuidePage />} />
-        <Route path="/returns" element={<PolicyPage />} />
-        <Route path="/warranty" element={<PolicyPage />} />
-        <Route path="/support" element={<TechnicalSupportPage />} />
-        <Route path="/policy/warranty" element={<PolicyPage />} />
-        <Route path="/chinh-sach-bao-hanh" element={<PolicyPage />} />
-        <Route path="/policy/shipping" element={<PolicyPage />} />
-        <Route path="/chinh-sach-van-chuyen" element={<PolicyPage />} />
-        <Route path="/policy/return" element={<PolicyPage />} />
-        <Route path="/chinh-sach-doi-tra" element={<PolicyPage />} />
-        <Route path="/policy/privacy" element={<PolicyPage />} />
-        <Route path="/chinh-sach-bao-mat" element={<PolicyPage />} />
+          {/* 9. Policy Pages (Dedicated Policy Views) */}
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/careers" element={<CareersPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/privacy" element={<PolicyPage />} />
+          <Route path="/guide" element={<GuidePage />} />
+          <Route path="/returns" element={<PolicyPage />} />
+          <Route path="/warranty" element={<PolicyPage />} />
+          <Route path="/support" element={<TechnicalSupportPage />} />
+          <Route path="/policy/warranty" element={<PolicyPage />} />
+          <Route path="/chinh-sach-bao-hanh" element={<PolicyPage />} />
+          <Route path="/policy/shipping" element={<PolicyPage />} />
+          <Route path="/chinh-sach-van-chuyen" element={<PolicyPage />} />
+          <Route path="/policy/return" element={<PolicyPage />} />
+          <Route path="/chinh-sach-doi-tra" element={<PolicyPage />} />
+          <Route path="/policy/privacy" element={<PolicyPage />} />
+          <Route path="/chinh-sach-bao-mat" element={<PolicyPage />} />
 
-        {/* 10. Technical Foundation & Architecture Pages */}
-        <Route element={<MainLayout />}>
-          <Route path="/foundation" element={<FoundationDashboard />} />
-          <Route path="/architecture" element={<ArchitectureInfoPage />} />
-        </Route>
+          {/* 10. Technical Foundation & Architecture Pages */}
+          <Route element={<MainLayout />}>
+            <Route path="/foundation" element={<FoundationDashboard />} />
+            <Route path="/architecture" element={<ArchitectureInfoPage />} />
+          </Route>
 
-        {/* 11. Fallback 404 Not Found Page */}
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+          {/* 11. Fallback 404 Not Found Page */}
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
       {!isAdmin && <FloatingChatbot />}
     </>
   );

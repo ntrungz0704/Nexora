@@ -873,6 +873,8 @@ export const CartPage: React.FC = () => {
                                         : '#F3F4F6',
                                       padding: '3px 8px',
                                       borderRadius: '6px',
+                                      whiteSpace: 'nowrap',
+                                      flexShrink: 0,
                                     }}
                                   >
                                     Áp dụng
