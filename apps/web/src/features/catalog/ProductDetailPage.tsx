@@ -525,7 +525,11 @@ const ProductDetailContent: React.FC<{ slug?: string }> = ({ slug }) => {
   const originalPrice = p;
   const discountPercent = hasDiscount ? Math.round(((p - sp) / p) * 100) : 0;
   const mainImage = getProductImage(product);
-  const galleryImages = resolveProductGalleryImages(product);
+  const rawGalleryImages = resolveProductGalleryImages(product);
+  const galleryImages = [...rawGalleryImages];
+  while (galleryImages.length < 4) {
+    galleryImages.push(mainImage);
+  }
   const safeImageIndex =
     selectedImageIndex >= 0 && selectedImageIndex < galleryImages.length ? selectedImageIndex : 0;
   const rawActiveImage = galleryImages[safeImageIndex] || mainImage;
