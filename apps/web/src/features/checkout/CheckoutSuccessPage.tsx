@@ -98,6 +98,67 @@ export const CheckoutSuccessPage: React.FC = () => {
             tiếp nhận và đang được đóng gói.
           </p>
 
+          {/* Real VietQR Payment Block (SePay / VietinBank) */}
+          {orderInfo?.paymentMethod === 'VIETQR' && (
+            <div
+              style={{
+                backgroundColor: '#EFF6FF',
+                border: '1.5px solid #BFDBFE',
+                borderRadius: '16px',
+                padding: '20px',
+                marginBottom: '24px',
+                textAlign: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontSize: '14px',
+                  fontWeight: 800,
+                  color: '#1E3A8A',
+                  marginBottom: '6px',
+                }}
+              >
+                Quét mã VietQR để thanh toán tự động
+              </div>
+              <p style={{ fontSize: '12px', color: '#1E40AF', marginBottom: '14px' }}>
+                Hệ thống SePay sẽ tự động xác nhận <strong>Đã thanh toán</strong> ngay sau khi
+                tiền vào tài khoản.
+              </p>
+              <img
+                src={`https://img.vietqr.io/image/ICB-108875292318-compact2.png?amount=${Math.round(
+                  orderInfo.totalAmount,
+                )}&addInfo=${encodeURIComponent(
+                  orderInfo.orderCode || codeParam,
+                )}&accountName=${encodeURIComponent('NGUYEN TRUNG')}`}
+                alt="Mã VietQR thanh toán VietinBank"
+                style={{
+                  width: '240px',
+                  maxWidth: '100%',
+                  borderRadius: '12px',
+                  border: '1px solid #DBEAFE',
+                  backgroundColor: '#FFFFFF',
+                  margin: '0 auto 12px auto',
+                  display: 'block',
+                }}
+              />
+              <div style={{ fontSize: '12px', color: '#1E293B', lineHeight: 1.7 }}>
+                <div>
+                  Ngân hàng: <strong>VietinBank (ICB)</strong>
+                </div>
+                <div>
+                  Số tài khoản: <strong>108875292318</strong> — Chủ TK:{' '}
+                  <strong>NGUYEN TRUNG</strong>
+                </div>
+                <div>
+                  Số tiền: <strong>{formatPrice(orderInfo.totalAmount)}</strong>
+                </div>
+                <div>
+                  Nội dung CK: <strong>{orderInfo.orderCode || codeParam}</strong>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Order Info Card */}
           <div
             style={{
