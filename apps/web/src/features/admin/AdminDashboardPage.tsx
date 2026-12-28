@@ -1608,6 +1608,7 @@ export const AdminDashboardPage: React.FC = () => {
     { id: 'reviews', label: 'Đánh giá', icon: 'fa-star' },
     { id: 'returns', label: 'Đổi trả', icon: 'fa-rotate-left' },
     { id: 'banners', label: 'Banner', icon: 'fa-image' },
+    { id: 'inventory', label: 'Nhật ký & Kho', icon: 'fa-clipboard-list' },
   ];
 
   // Filtered lists for Admin Views
@@ -3580,22 +3581,24 @@ export const AdminDashboardPage: React.FC = () => {
                           </td>
                           <td className="py-3 px-3 text-center">
                             <div className="flex items-center justify-center gap-2 whitespace-nowrap">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleToggleCategoryStatus(c.id, c.isActive !== false)
-                                }
-                                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                                  c.isActive === false ? 'bg-gray-300' : 'bg-emerald-500'
-                                }`}
-                                title="Bấm để bật/tắt hoạt động"
-                              >
-                                <span
-                                  className={`inline-block h-4 w-4 rounded-full bg-white shadow transform ring-0 transition duration-200 ease-in-out ${
-                                    c.isActive === false ? 'translate-x-0' : 'translate-x-4'
+                              {!isReadOnlyAdmin && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleToggleCategoryStatus(c.id, c.isActive !== false)
+                                  }
+                                  className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
+                                    c.isActive === false ? 'bg-gray-300' : 'bg-emerald-500'
                                   }`}
-                                ></span>
-                              </button>
+                                  title="Bấm để bật/tắt hoạt động"
+                                >
+                                  <span
+                                    className={`inline-block h-4 w-4 rounded-full bg-white shadow transform ring-0 transition duration-200 ease-in-out ${
+                                      c.isActive === false ? 'translate-x-0' : 'translate-x-4'
+                                    }`}
+                                  ></span>
+                                </button>
+                              )}
                               <span
                                 className={`text-[11px] font-bold ${
                                   c.isActive === false
@@ -3608,13 +3611,20 @@ export const AdminDashboardPage: React.FC = () => {
                             </div>
                           </td>
                           <td className="py-3 px-3 text-right">
-                            <button
-                              onClick={() => handleOpenEditCategory(c)}
-                              className="h-8 px-3 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-1.5 border border-gray-200 cursor-pointer admin-input-control whitespace-nowrap"
-                            >
-                              <i className="fa-regular fa-pen-to-square"></i>
-                              <span>Sửa</span>
-                            </button>
+                            {isReadOnlyAdmin ? (
+                              <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap">
+                                <i className="fa-regular fa-eye"></i>
+                                <span>Chỉ xem</span>
+                              </span>
+                            ) : (
+                              <button
+                                onClick={() => handleOpenEditCategory(c)}
+                                className="h-8 px-3 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-1.5 border border-gray-200 cursor-pointer admin-input-control whitespace-nowrap"
+                              >
+                                <i className="fa-regular fa-pen-to-square"></i>
+                                <span>Sửa</span>
+                              </button>
+                            )}
                           </td>
                         </tr>
                       ))}
