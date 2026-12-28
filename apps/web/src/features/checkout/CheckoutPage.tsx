@@ -342,25 +342,26 @@ export const CheckoutPage: React.FC = () => {
                   >
                     <div className="auth-field">
                       <label className="auth-label">Tỉnh / Thành phố *</label>
-                      <select
-                        className="auth-input"
-                        value={city}
-                        onChange={(e) => setCity(e.target.value)}
-                      >
-                        <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
-                        <option value="Hà Nội">Hà Nội</option>
-                        <option value="Đà Nẵng">Đà Nẵng</option>
-                        <option value="Cần Thơ">Cần Thơ</option>
-                        <option value="Hải Phòng">Hải Phòng</option>
-                      </select>
-                    </div>
-                    <div className="auth-field">
-                      <label className="auth-label">Quận / Huyện *</label>
                       <input
                         type="text"
                         className="auth-input"
-                        placeholder="Quận 1"
+                        placeholder="Nhập tỉnh / thành phố"
                         required
+                        value={city}
+                        onChange={(e) => {
+                          setCity(e.target.value);
+                          if (district) setDistrict('');
+                        }}
+                      />
+                    </div>
+                    <div className="auth-field">
+                      <label className="auth-label">Phường / Xã / Đặc khu *</label>
+                      <input
+                        type="text"
+                        className="auth-input"
+                        placeholder="Nhập phường / xã / đặc khu"
+                        required
+                        disabled={!city.trim()}
                         value={district}
                         onChange={(e) => setDistrict(e.target.value)}
                       />
