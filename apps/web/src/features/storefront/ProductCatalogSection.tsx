@@ -396,16 +396,11 @@ export const ProductCatalogSection: React.FC<ProductCatalogSectionProps> = ({
               Xem tất cả <i className="fa-solid fa-chevron-right"></i>
             </Link>
           </div>
-          <div className="products-grid">
-            {featuredProducts.map((p) => (
-              <ProductCard
-                key={p.id}
-                product={p}
-                onAddToCart={onAddToCart}
-                onToggleWishlist={onToggleWishlist}
-              />
-            ))}
-          </div>
+          <ProductSliderRow
+            products={featuredProducts}
+            onAddToCart={onAddToCart}
+            onToggleWishlist={onToggleWishlist}
+          />
         </section>
       )}
 
