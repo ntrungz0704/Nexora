@@ -8,6 +8,23 @@ export function createAdminRouter(controller: AdminController = new AdminControl
   // All admin routes require ADMIN or STAFF role
   router.use(requireAuth(['ADMIN', 'STAFF']));
 
+  // WP-RBAC-01: ADMIN (Owner) is strictly read-only on all API mutations
+  router.use((req, res, next) => {
+    const isReadMethod = req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS';
+    if (req.user?.role === 'ADMIN' && !isReadMethod) {
+      res.status(403).json({
+        success: false,
+        error: {
+          code: 'ADMIN_READ_ONLY',
+          message:
+            'Tài khoản ADMIN (Chủ cửa hàng) chỉ có quyền xem dữ liệu, không được thực hiện thao tác thêm, sửa, xóa hoặc xử lý nghiệp vụ.',
+        },
+      });
+      return;
+    }
+    next();
+  });
+
   // Dashboard
   router.get('/dashboard/summary', controller.getDashboardSummary);
 
