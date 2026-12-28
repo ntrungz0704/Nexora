@@ -14,6 +14,8 @@ export const CheckoutPage: React.FC = () => {
   const queryClient = useQueryClient();
   const [currentUser] = useState<AuthUser | null>(() => authService.getCurrentUser());
 
+  const isInternalAccount = currentUser?.role === 'ADMIN' || currentUser?.role === 'STAFF';
+
   useEffect(() => {
     if (!currentUser) {
       navigate('/auth/login?redirect=/checkout', { replace: true });
@@ -119,6 +121,12 @@ export const CheckoutPage: React.FC = () => {
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isInternalAccount) {
+      setErrorMsg(
+        'Tài khoản quản trị (ADMIN/STAFF) không được phép đặt mua hàng. Vui lòng đăng xuất và dùng tài khoản Khách hàng (CUSTOMER).',
+      );
+      return;
+    }
     if (!fullName.trim() || !phone.trim() || !address.trim()) {
       setErrorMsg('Vui lòng điền đầy đủ họ tên, số điện thoại và địa chỉ giao hàng.');
       return;
