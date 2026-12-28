@@ -406,8 +406,44 @@ export const CategorySidebar: React.FC<CategorySidebarProps> = ({
 
   const menuItems: MenuItemDef[] = React.useMemo(() => {
     if (!categories || categories.length === 0) return [];
-    return [...categories]
+    const IMAGE_1_SLUGS = [
+      'laptop',
+      'laptop-gaming',
+      'pc-techpilot',
+      'pc-nexora',
+      'main-cpu-vga',
+      'case-nguon-tan',
+      'o-cung',
+      'loa-micro-webcam',
+      'man-hinh',
+      'ban-phim',
+      'chuot-lot-chuot',
+      'tai-nghe',
+      'ghe-ban',
+      'phan-mem-mang',
+      'phu-kien',
+      'thiet-bi-van-phong',
+      'sac-du-phong',
+    ];
+    const hasGroupedSeed = categories.some((c) =>
+      ['main-cpu-vga', 'case-nguon-tan', 'pc-techpilot'].includes(c.slug),
+    );
+    const filtered = hasGroupedSeed
+      ? categories.filter((c) => IMAGE_1_SLUGS.includes(c.slug))
+      : [...categories];
+    const seen = new Set<string>();
+    const deduped = filtered.filter((c) => {
+      if (seen.has(c.slug)) return false;
+      seen.add(c.slug);
+      return true;
+    });
+    return deduped
       .sort((a, b) => {
+        if (hasGroupedSeed) {
+          const idxA = IMAGE_1_SLUGS.indexOf(a.slug);
+          const idxB = IMAGE_1_SLUGS.indexOf(b.slug);
+          return idxA - idxB;
+        }
         const prioA = CATEGORY_ORDER_PRIORITY[a.slug] ?? 100 + (a.sortOrder ?? 0);
         const prioB = CATEGORY_ORDER_PRIORITY[b.slug] ?? 100 + (b.sortOrder ?? 0);
         if (prioA !== prioB) return prioA - prioB;
@@ -415,7 +451,7 @@ export const CategorySidebar: React.FC<CategorySidebarProps> = ({
       })
       .map((cat) => ({
         id: String(cat.id),
-        name: cat.name,
+        name: cat.slug === 'pc-techpilot' ? 'PC Nexora' : cat.name,
         slug: cat.slug,
         icon:
           CATEGORY_ICON_BY_SLUG[cat.slug] ||
