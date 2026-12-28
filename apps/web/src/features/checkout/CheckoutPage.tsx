@@ -25,8 +25,8 @@ export const CheckoutPage: React.FC = () => {
   const [fullName, setFullName] = useState(currentUser?.fullName || '');
   const [phone, setPhone] = useState(currentUser?.phone || '');
   const [email, setEmail] = useState(currentUser?.email || '');
-  const [city, setCity] = useState('TP. Hồ Chí Minh');
-  const [district, setDistrict] = useState('Quận 1');
+  const [city, setCity] = useState('');
+  const [district, setDistrict] = useState('');
   const [address, setAddress] = useState('');
   const [notes, setNotes] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'COD' | 'VNPAY' | 'VIETQR'>('COD');
@@ -39,6 +39,7 @@ export const CheckoutPage: React.FC = () => {
     null,
   );
   const [isCheckingCoupon, setIsCheckingCoupon] = useState(false);
+  const [isCouponPickerOpen, setIsCouponPickerOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -126,8 +127,13 @@ export const CheckoutPage: React.FC = () => {
       );
       return;
     }
-    if (!fullName.trim() || !phone.trim() || !address.trim()) {
+    if (!fullName.trim() || !phone.trim() || !city.trim() || !district.trim() || !address.trim()) {
       setErrorMsg('Vui lòng điền đầy đủ họ tên, số điện thoại và địa chỉ giao hàng.');
+      return;
+    }
+    const cleanPhone = phone.replace(/\D/g, '');
+    if (!/^0\d{9,10}$/.test(cleanPhone)) {
+      setErrorMsg('Số điện thoại không hợp lệ (bắt đầu bằng 0 và gồm 10–11 chữ số).');
       return;
     }
 
@@ -314,7 +320,9 @@ export const CheckoutPage: React.FC = () => {
                         placeholder="0901234567"
                         required
                         value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
+                        maxLength={11}
+                        inputMode="numeric"
+                        onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 11))}
                       />
                     </div>
                   </div>
@@ -341,25 +349,26 @@ export const CheckoutPage: React.FC = () => {
                   >
                     <div className="auth-field">
                       <label className="auth-label">Tỉnh / Thành phố *</label>
-                      <select
-                        className="auth-input"
-                        value={city}
-                        onChange={(e) => setCity(e.target.value)}
-                      >
-                        <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
-                        <option value="Hà Nội">Hà Nội</option>
-                        <option value="Đà Nẵng">Đà Nẵng</option>
-                        <option value="Cần Thơ">Cần Thơ</option>
-                        <option value="Hải Phòng">Hải Phòng</option>
-                      </select>
-                    </div>
-                    <div className="auth-field">
-                      <label className="auth-label">Quận / Huyện *</label>
                       <input
                         type="text"
                         className="auth-input"
-                        placeholder="Quận 1"
+                        placeholder="Nhập tỉnh / thành phố"
                         required
+                        value={city}
+                        onChange={(e) => {
+                          setCity(e.target.value);
+                          if (district) setDistrict('');
+                        }}
+                      />
+                    </div>
+                    <div className="auth-field">
+                      <label className="auth-label">Phường / Xã / Đặc khu *</label>
+                      <input
+                        type="text"
+                        className="auth-input"
+                        placeholder="Nhập phường / xã / đặc khu"
+                        required
+                        disabled={!city.trim()}
                         value={district}
                         onChange={(e) => setDistrict(e.target.value)}
                       />
@@ -700,20 +709,44 @@ export const CheckoutPage: React.FC = () => {
                         gap: '8px',
                       }}
                     >
-                      <div
+                      <button
+                        type="button"
+                        onClick={() => setIsCouponPickerOpen((open) => !open)}
                         style={{
-                          fontSize: '11px',
+                          fontSize: '12px',
                           fontWeight: 700,
-                          color: 'var(--text-secondary, #6B7280)',
+                          color: '#0A5BFF',
+                          backgroundColor: 'rgba(10, 91, 255, 0.06)',
+                          border: '1px solid rgba(10, 91, 255, 0.25)',
+                          borderRadius: '10px',
+                          padding: '9px 12px',
                           display: 'flex',
                           alignItems: 'center',
-                          gap: '6px',
+                          justifyContent: 'space-between',
+                          cursor: 'pointer',
+                          width: '100%',
                         }}
                       >
-                        <i className="fa-solid fa-gift" style={{ color: '#F59E0B' }}></i>
-                        <span>Mã ưu đãi có sẵn (Bấm để chọn nhanh):</span>
-                      </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <i className="fa-solid fa-ticket" style={{ color: '#0A5BFF' }}></i>
+                          <span>Chọn mã ưu đãi ({availableCoupons.length} mã)</span>
+                        </span>
+                        <i
+                          className={`fa-solid ${isCouponPickerOpen ? 'fa-chevron-up' : 'fa-chevron-down'}`}
+                          style={{ fontSize: '11px' }}
+                        ></i>
+                      </button>
+                      {isCouponPickerOpen && (
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '8px',
+                          maxHeight: '260px',
+                          overflowY: 'auto',
+                          paddingRight: '4px',
+                        }}
+                      >
                         {availableCoupons.map((cp) => {
                           const isCurrentActive = appliedCoupon?.code === cp.code;
                           const isEligible = rawTotal >= Number(cp.minOrderValue);
@@ -826,6 +859,7 @@ export const CheckoutPage: React.FC = () => {
                           );
                         })}
                       </div>
+                      )}
                     </div>
                   )}
                 </div>
