@@ -990,6 +990,19 @@ export const ProfilePage: React.FC = () => {
                           <div style={{ fontSize: '15px', fontWeight: 800, color: '#EF4444' }}>
                             {Number(order.totalAmount).toLocaleString('vi-VN')}đ
                           </div>
+                          <Link
+                            to={`/order-tracking?code=${encodeURIComponent(order.orderCode)}`}
+                            style={{
+                              display: 'inline-block',
+                              marginTop: '6px',
+                              fontSize: '12px',
+                              fontWeight: 700,
+                              color: '#0A5BFF',
+                              textDecoration: 'none',
+                            }}
+                          >
+                            Xem chi tiết →
+                          </Link>
                           {checkOrderReturnEligibility(order).eligible && (
                             <button
                               type="button"

@@ -341,7 +341,14 @@ export const SearchPage: React.FC = () => {
       'pc-techpilot',
       'pc-nexora',
     ]);
-    return categories.filter((c) => !ALIAS_SLUGS.has(c.slug));
+    const seenNames = new Set<string>();
+    return categories.filter((c) => {
+      if (ALIAS_SLUGS.has(c.slug)) return false;
+      const normalized = (c.name || '').trim().toLowerCase();
+      if (seenNames.has(normalized)) return false;
+      seenNames.add(normalized);
+      return true;
+    });
   }, [categories]);
 
   const isCatActive = (catSlug: string) => {
