@@ -170,7 +170,7 @@ export const AdminReturnsTab: React.FC<AdminReturnsTabProps> = ({
   const allowedNext = detail ? (ALLOWED_TRANSITIONS[detail.status] ?? []) : [];
 
   const handleTransition = (nextStatus: ReturnStatus) => {
-    if (!detail || !isAdmin) return;
+    if (!detail || isAdmin) return;
     if (nextStatus === 'REJECTED' && !rejectionReason.trim()) {
       setActionFeedback({
         type: 'error',
@@ -206,9 +206,9 @@ export const AdminReturnsTab: React.FC<AdminReturnsTabProps> = ({
             Theo dõi, kiểm tra điều kiện và xử lý yêu cầu đổi trả theo quy trình chuẩn.
           </p>
         </div>
-        {!isAdmin && (
-          <span className="px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 text-xs font-semibold">
-            Chế độ chỉ xem (chỉ ADMIN mới có quyền duyệt/từ chối)
+        {isAdmin && (
+          <span className="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-semibold border border-emerald-200 dark:border-emerald-800">
+            Chế độ chỉ xem (STAFF thực hiện duyệt / từ chối)
           </span>
         )}
       </div>
@@ -444,7 +444,7 @@ export const AdminReturnsTab: React.FC<AdminReturnsTabProps> = ({
                               SL: {it.quantity} — Phương án: {it.resolution}
                             </div>
                           </div>
-                          {detail.status === 'PROCESSING' && isAdmin && (
+                          {detail.status === 'PROCESSING' && !isAdmin && (
                             <label className="flex items-center gap-1.5 text-[11px] font-semibold">
                               <input
                                 type="checkbox"
@@ -494,7 +494,7 @@ export const AdminReturnsTab: React.FC<AdminReturnsTabProps> = ({
                 )}
 
                 {/* Admin Actions */}
-                {isAdmin && allowedNext.length > 0 && (
+                {!isAdmin && allowedNext.length > 0 && (
                   <div className="space-y-3 border-t border-[#E5E7EB] dark:border-[#1E293B] pt-4">
                     {allowedNext.includes('REJECTED') && (
                       <input

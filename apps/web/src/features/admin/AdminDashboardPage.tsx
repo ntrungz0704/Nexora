@@ -3491,13 +3491,15 @@ export const AdminDashboardPage: React.FC = () => {
                   <h3 className="font-extrabold text-lg text-gray-900 admin-text-title">
                     Danh sách danh mục sản phẩm
                   </h3>
-                  <button
-                    onClick={() => setIsAddCategoryOpen(true)}
-                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <i className="fa-solid fa-plus"></i>
-                    <span>Thêm danh mục mới</span>
-                  </button>
+                  {!isReadOnlyAdmin && (
+                    <button
+                      onClick={() => setIsAddCategoryOpen(true)}
+                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <i className="fa-solid fa-plus"></i>
+                      <span>Thêm danh mục mới</span>
+                    </button>
+                  )}
                 </div>
 
                 {/* Filter Bar */}
@@ -3743,13 +3745,15 @@ export const AdminDashboardPage: React.FC = () => {
                     <h3 className="font-extrabold text-lg text-gray-900 admin-text-title">
                       Danh sách thương hiệu
                     </h3>
-                    <button
-                      onClick={() => setIsAddBrandOpen(true)}
-                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <i className="fa-solid fa-plus"></i>
-                      <span>Thêm thương hiệu mới</span>
-                    </button>
+                    {!isReadOnlyAdmin && (
+                      <button
+                        onClick={() => setIsAddBrandOpen(true)}
+                        className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <i className="fa-solid fa-plus"></i>
+                        <span>Thêm thương hiệu mới</span>
+                      </button>
+                    )}
                   </div>
 
                   {/* Filter Bar */}
@@ -4202,13 +4206,15 @@ export const AdminDashboardPage: React.FC = () => {
                     <h3 className="font-extrabold text-lg text-gray-900 admin-text-title">
                       Mã giảm giá &amp; Khuyến mãi (Coupons)
                     </h3>
-                    <button
-                      onClick={() => setIsAddCouponOpen(true)}
-                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
-                    >
-                      <i className="fa-solid fa-plus text-xs"></i>
-                      <span>Tạo mã giảm giá mới</span>
-                    </button>
+                    {!isReadOnlyAdmin && (
+                      <button
+                        onClick={() => setIsAddCouponOpen(true)}
+                        className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+                      >
+                        <i className="fa-solid fa-plus text-xs"></i>
+                        <span>Tạo mã giảm giá mới</span>
+                      </button>
+                    )}
                   </div>
 
                   {/* Table */}
@@ -4524,13 +4530,15 @@ export const AdminDashboardPage: React.FC = () => {
                     <h3 className="font-extrabold text-lg text-gray-900 admin-text-title">
                       Chương trình Flash Sale
                     </h3>
-                    <button
-                      onClick={() => setIsAddFlashSaleOpen(true)}
-                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
-                    >
-                      <i className="fa-solid fa-plus text-xs"></i>
-                      <span>Tạo chiến dịch mới</span>
-                    </button>
+                    {!isReadOnlyAdmin && (
+                      <button
+                        onClick={() => setIsAddFlashSaleOpen(true)}
+                        className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+                      >
+                        <i className="fa-solid fa-plus text-xs"></i>
+                        <span>Tạo chiến dịch mới</span>
+                      </button>
+                    )}
                   </div>
 
                   {/* Table */}
@@ -4664,13 +4672,15 @@ export const AdminDashboardPage: React.FC = () => {
                     Đồng bộ trực tiếp với Hero Slider, Sidebar Promo và Popup trên trang chủ Nexora
                   </p>
                 </div>
-                <button
-                  onClick={() => setIsAddBannerOpen(true)}
-                  className="px-4 py-2 bg-[#0A5BFF] hover:bg-[#084AD1] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-md"
-                >
-                  <i className="fa-solid fa-plus text-xs"></i>
-                  <span>Thêm banner mới</span>
-                </button>
+                {!isReadOnlyAdmin && (
+                  <button
+                    onClick={() => setIsAddBannerOpen(true)}
+                    className="px-4 py-2 bg-[#0A5BFF] hover:bg-[#084AD1] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-md"
+                  >
+                    <i className="fa-solid fa-plus text-xs"></i>
+                    <span>Thêm banner mới</span>
+                  </button>
+                )}
               </div>
 
               {/* Table */}
@@ -4791,13 +4801,15 @@ export const AdminDashboardPage: React.FC = () => {
                 <h3 className="font-extrabold text-lg text-[#1F2937] dark:text-[#F9FAFB] admin-text-title">
                   Danh sách tin tức &amp; bài viết
                 </h3>
-                <button
-                  onClick={() => setIsAddPostOpen(true)}
-                  className="px-4 py-2 bg-[#0A5BFF] hover:bg-[#084AD1] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-md"
-                >
-                  <i className="fa-solid fa-pen-nib text-xs"></i>
-                  <span>Viết bài viết mới</span>
-                </button>
+                {!isReadOnlyAdmin && (
+                  <button
+                    onClick={() => setIsAddPostOpen(true)}
+                    className="px-4 py-2 bg-[#0A5BFF] hover:bg-[#084AD1] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-md"
+                  >
+                    <i className="fa-solid fa-pen-nib text-xs"></i>
+                    <span>Viết bài viết mới</span>
+                  </button>
+                )}
               </div>
 
               {/* Filter Bar */}
@@ -5098,6 +5110,11 @@ export const AdminDashboardPage: React.FC = () => {
                               <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold inline-flex items-center gap-1.5">
                                 <i className="fa-solid fa-user-check text-xs"></i>
                                 <span>Đang đăng nhập</span>
+                              </span>
+                            ) : isReadOnlyAdmin ? (
+                              <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-semibold inline-flex items-center gap-1">
+                                <i className="fa-regular fa-eye"></i>
+                                <span>Chỉ xem</span>
                               </span>
                             ) : (
                               <div className="flex items-center justify-end gap-2">
