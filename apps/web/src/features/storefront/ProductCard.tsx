@@ -269,6 +269,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           src={imageUrl}
           alt={product.name}
           loading="lazy"
+          style={{ transform: 'none', transition: 'none' }}
           onError={(e) => {
             (e.target as HTMLImageElement).src = '/assets/images/placeholder.webp';
           }}

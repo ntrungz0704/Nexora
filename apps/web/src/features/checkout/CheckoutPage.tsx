@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { StorefrontHeader } from '../storefront/StorefrontHeader';
 import { StorefrontFooter } from '../storefront/StorefrontFooter';
@@ -13,6 +13,12 @@ export const CheckoutPage: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [currentUser] = useState<AuthUser | null>(() => authService.getCurrentUser());
+
+  useEffect(() => {
+    if (!currentUser) {
+      navigate('/auth/login?redirect=/checkout', { replace: true });
+    }
+  }, [currentUser, navigate]);
 
   // Form states
   const [fullName, setFullName] = useState(currentUser?.fullName || '');
