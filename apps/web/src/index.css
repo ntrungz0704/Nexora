@@ -28,6 +28,19 @@ a.nx-btn:active,
   opacity: 0.72;
 }
 
+@keyframes nxImgFlash {
+  0% {
+    opacity: 0.25;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.nx-gallery-main-img {
+  animation: nxImgFlash 0.22s ease-out;
+}
+
 /* =======================================================
    NEXORA MASCOT FLOATING AI CHATBOT LAUNCHER
    ======================================================= */

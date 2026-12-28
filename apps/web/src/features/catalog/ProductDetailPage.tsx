@@ -636,9 +636,10 @@ const ProductDetailContent: React.FC<{ slug?: string }> = ({ slug }) => {
                 data-testid="product-detail-image-stage"
               >
                 <img
+                  key={safeImageIndex}
                   src={activeDisplayImage}
                   alt={product.name}
-                  className="nexora-product-gallery-main-img"
+                  className="nexora-product-gallery-main-img nx-gallery-main-img"
                   data-testid="product-detail-main-image"
                   onError={() => {
                     if (!brokenImageUrls[rawActiveImage]) {
