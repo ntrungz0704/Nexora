@@ -78,13 +78,13 @@ describe('Payment Security & VNPay Verification Test Suite', () => {
     // 1. Login Customer 1
     const cust1Res = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'customer@nexora.local', password: 'password123' });
+      .send({ email: 'customer@nexora.io.vn', password: 'password123' });
     expect(cust1Res.status).toBe(200);
     customer1Token = cust1Res.body.data.token;
 
     // 2. Register/Login Customer 2
     const randomSuffix = Math.floor(Math.random() * 100000);
-    const cust2Email = `customer2_${randomSuffix}@nexora.local`;
+    const cust2Email = `customer2_${randomSuffix}@nexora.io.vn`;
     registeredCust2Email = cust2Email;
     const cust2Res = await request(app).post('/api/v1/auth/register').send({
       email: cust2Email,
@@ -98,7 +98,7 @@ describe('Payment Security & VNPay Verification Test Suite', () => {
     // 3. Login Admin
     const adminRes = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'admin@nexora.local', password: 'password123' });
+      .send({ email: 'admin@nexora.io.vn', password: 'password123' });
     expect(adminRes.status).toBe(200);
     adminToken = adminRes.body.data.token;
 
@@ -113,7 +113,7 @@ describe('Payment Security & VNPay Verification Test Suite', () => {
       .post('/api/v1/orders')
       .send({
         customerName: 'Khách Vãng Lai',
-        customerEmail: 'guest-payer@nexora.local',
+        customerEmail: 'guest-payer@nexora.io.vn',
         customerPhone: '0988776655',
         shippingAddress: '123 Đường Test, Quận 1',
         paymentMethod: 'VNPAY',
@@ -129,7 +129,7 @@ describe('Payment Security & VNPay Verification Test Suite', () => {
       .set('Authorization', `Bearer ${customer1Token}`)
       .send({
         customerName: 'Khách Hàng Một',
-        customerEmail: 'customer@nexora.local',
+        customerEmail: 'customer@nexora.io.vn',
         customerPhone: '0900112233',
         shippingAddress: '456 Đường Nguyễn Huệ, Quận 1',
         paymentMethod: 'VNPAY',
@@ -162,7 +162,7 @@ describe('Payment Security & VNPay Verification Test Suite', () => {
   it('OWN-2: Allows payment URL creation for guest order when matching customerEmail or customerPhone is provided', async () => {
     const res = await request(app).post('/api/v1/payment/vnpay/create-url').send({
       orderCode: guestOrderCode,
-      customerEmail: 'guest-payer@nexora.local',
+      customerEmail: 'guest-payer@nexora.io.vn',
     });
     expect(res.status).toBe(200);
     expect(res.body.data.paymentUrl).toBeDefined();
@@ -226,7 +226,7 @@ describe('Payment Security & VNPay Verification Test Suite', () => {
     // Attempt to pass forged amount of 1000 VND
     const res = await request(app).post('/api/v1/payment/vnpay/create-url').send({
       orderCode: guestOrderCode,
-      customerEmail: 'guest-payer@nexora.local',
+      customerEmail: 'guest-payer@nexora.io.vn',
       amount: 1000, // Forged
     });
 
@@ -325,7 +325,7 @@ describe('Payment Security & VNPay Verification Test Suite', () => {
     // guestOrderCode is now paid from SEC-4 test above
     const res = await request(app).post('/api/v1/payment/vnpay/create-url').send({
       orderCode: guestOrderCode,
-      customerEmail: 'guest-payer@nexora.local',
+      customerEmail: 'guest-payer@nexora.io.vn',
     });
 
     expect(res.status).toBe(400);

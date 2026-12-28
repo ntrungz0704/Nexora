@@ -55,7 +55,7 @@ describe('B-02: CartService Eligibility, Accumulation, Merge & IDOR Ownership Va
 
     const userA = await prisma.user.create({
       data: {
-        email: `b02-usera-${ts}@nexora.local`,
+        email: `b02-usera-${ts}@nexora.io.vn`,
         fullName: 'Nguyễn Văn A',
         passwordHash,
         role: 'CUSTOMER',
@@ -74,7 +74,7 @@ describe('B-02: CartService Eligibility, Accumulation, Merge & IDOR Ownership Va
 
     const userB = await prisma.user.create({
       data: {
-        email: `b02-userb-${ts}@nexora.local`,
+        email: `b02-userb-${ts}@nexora.io.vn`,
         fullName: 'Trần Thị B',
         passwordHash,
         role: 'CUSTOMER',

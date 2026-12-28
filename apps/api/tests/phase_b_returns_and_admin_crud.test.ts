@@ -72,7 +72,7 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
     // 1. Create Users
     const cust1 = await prisma.user.create({
       data: {
-        email: `ret-cust1-${ts}@nexora.local`,
+        email: `ret-cust1-${ts}@nexora.io.vn`,
         fullName: 'Nguyễn Văn Đổi Trả 1',
         passwordHash,
         role: 'CUSTOMER',
@@ -91,7 +91,7 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
 
     const cust2 = await prisma.user.create({
       data: {
-        email: `ret-cust2-${ts}@nexora.local`,
+        email: `ret-cust2-${ts}@nexora.io.vn`,
         fullName: 'Trần Thị Đổi Trả 2',
         passwordHash,
         role: 'CUSTOMER',
@@ -110,7 +110,7 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
 
     const staffUser = await prisma.user.create({
       data: {
-        email: `ret-staff-${ts}@nexora.local`,
+        email: `ret-staff-${ts}@nexora.io.vn`,
         fullName: 'Nhân Viên Hỗ Trợ',
         passwordHash,
         role: 'STAFF',
@@ -127,7 +127,7 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
 
     const adminUser = await prisma.user.create({
       data: {
-        email: `ret-admin-${ts}@nexora.local`,
+        email: `ret-admin-${ts}@nexora.io.vn`,
         fullName: 'Quản Trị Viên Nexora',
         passwordHash,
         role: 'ADMIN',

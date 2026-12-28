@@ -29,7 +29,7 @@ async function main(): Promise<void> {
 
   // 1. Initial Admin User Bootstrap
   const adminPasswordHash = await getAdminInitialPasswordHash();
-  const adminEmail = process.env.ADMIN_INITIAL_EMAIL || 'admin@nexora.local';
+  const adminEmail = process.env.ADMIN_INITIAL_EMAIL || 'admin@nexora.io.vn';
 
   const adminUser = await prisma.user.upsert({
     where: { email: adminEmail },
@@ -54,7 +54,7 @@ async function main(): Promise<void> {
   let customerUser: { id: number } | null = null;
   if (!isProduction) {
     await prisma.user.upsert({
-      where: { email: 'staff@nexora.local' },
+      where: { email: 'staff@nexora.io.vn' },
       update: {
         fullName: 'Kỹ Thuật Viên Nexora',
         // passwordHash omitted from update
@@ -63,7 +63,7 @@ async function main(): Promise<void> {
         phone: '0902345678',
       },
       create: {
-        email: 'staff@nexora.local',
+        email: 'staff@nexora.io.vn',
         fullName: 'Kỹ Thuật Viên Nexora',
         passwordHash: DEV_DEFAULT_PASSWORD_HASH,
         role: UserRole.STAFF,
@@ -73,7 +73,7 @@ async function main(): Promise<void> {
     });
 
     customerUser = await prisma.user.upsert({
-      where: { email: 'customer@nexora.local' },
+      where: { email: 'customer@nexora.io.vn' },
       update: {
         fullName: 'Nguyễn Văn An',
         // passwordHash omitted from update
@@ -82,7 +82,7 @@ async function main(): Promise<void> {
         phone: '0903456789',
       },
       create: {
-        email: 'customer@nexora.local',
+        email: 'customer@nexora.io.vn',
         fullName: 'Nguyễn Văn An',
         passwordHash: DEV_DEFAULT_PASSWORD_HASH,
         role: UserRole.CUSTOMER,
@@ -1390,7 +1390,7 @@ async function main(): Promise<void> {
           orderCode: 'NX-2026-0001',
           userId: customerUser.id,
           customerName: 'Nguyễn Văn An',
-          customerEmail: 'customer@nexora.local',
+          customerEmail: 'customer@nexora.io.vn',
           customerPhone: '0903456789',
           shippingAddress: '123 Đường Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
           province: 'TP. Hồ Chí Minh',
@@ -1430,7 +1430,7 @@ async function main(): Promise<void> {
           orderCode: 'NX-2026-0002',
           userId: customerUser.id,
           customerName: 'Nguyễn Văn An',
-          customerEmail: 'customer@nexora.local',
+          customerEmail: 'customer@nexora.io.vn',
           customerPhone: '0903456789',
           shippingAddress: '123 Đường Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
           province: 'TP. Hồ Chí Minh',

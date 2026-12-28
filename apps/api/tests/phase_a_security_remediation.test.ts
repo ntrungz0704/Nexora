@@ -24,7 +24,7 @@ describe('Phase A Security Remediation Suite (RBAC, Order IDOR & Rate Limiting)'
   let customerAOrderCode: string;
   let guestOrderCode: string;
   const guestPhone = '0987654321';
-  const guestEmail = 'guest-idor-test@nexora.local';
+  const guestEmail = 'guest-idor-test@nexora.io.vn';
   const createdOrderCodes: string[] = [];
   const createdUserIds: number[] = [];
 
@@ -44,7 +44,7 @@ describe('Phase A Security Remediation Suite (RBAC, Order IDOR & Rate Limiting)'
     const ts = Date.now();
     const custB = await prisma.user.create({
       data: {
-        email: `phasea-custb-${ts}@nexora.local`,
+        email: `phasea-custb-${ts}@nexora.io.vn`,
         fullName: 'Phase A Customer B',
         phone: '0912000111',
         passwordHash,
@@ -57,7 +57,7 @@ describe('Phase A Security Remediation Suite (RBAC, Order IDOR & Rate Limiting)'
 
     const disposable = await prisma.user.create({
       data: {
-        email: `phasea-target-${ts}@nexora.local`,
+        email: `phasea-target-${ts}@nexora.io.vn`,
         fullName: 'Phase A Role Target',
         phone: '0912000222',
         passwordHash,
@@ -84,21 +84,21 @@ describe('Phase A Security Remediation Suite (RBAC, Order IDOR & Rate Limiting)'
     // Login Admin, Staff, Customer A, Customer B
     const adminRes = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'admin@nexora.local', password: 'password123' });
+      .send({ email: 'admin@nexora.io.vn', password: 'password123' });
     expect(adminRes.status).toBe(200);
     adminToken = adminRes.body.data.token;
     adminUserId = adminRes.body.data.user.id;
 
     const staffRes = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'staff@nexora.local', password: 'password123' });
+      .send({ email: 'staff@nexora.io.vn', password: 'password123' });
     expect(staffRes.status).toBe(200);
     staffToken = staffRes.body.data.token;
     staffUserId = staffRes.body.data.user.id;
 
     const custARes = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'customer@nexora.local', password: 'password123' });
+      .send({ email: 'customer@nexora.io.vn', password: 'password123' });
     expect(custARes.status).toBe(200);
     customerAToken = custARes.body.data.token;
     customerAId = custARes.body.data.user.id;
@@ -121,7 +121,7 @@ describe('Phase A Security Remediation Suite (RBAC, Order IDOR & Rate Limiting)'
       .set('Authorization', `Bearer ${customerAToken}`)
       .send({
         customerName: 'Nguyễn Văn An',
-        customerEmail: 'customer@nexora.local',
+        customerEmail: 'customer@nexora.io.vn',
         customerPhone: '0903456789',
         shippingAddress: '123 Đường Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh',
         customerNotes: 'Ghi chú riêng tư khách hàng A',
@@ -367,7 +367,7 @@ describe('Phase A Security Remediation Suite (RBAC, Order IDOR & Rate Limiting)'
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(res.body.data.orderCode).toBe(customerAOrderCode);
-      expect(res.body.data.customerEmail).toBe('customer@nexora.local');
+      expect(res.body.data.customerEmail).toBe('customer@nexora.io.vn');
       expect(res.body.data.customerPhone).toBe('0903456789');
       expect(res.body.data.passwordHash).toBeUndefined();
     });
@@ -482,7 +482,7 @@ describe('Phase A Security Remediation Suite (RBAC, Order IDOR & Rate Limiting)'
       expect(res.body.data.orderCode).toBe(customerAOrderCode);
       // Full unmasked data for owner
       expect(res.body.data.customerPhone).toBe('0903456789');
-      expect(res.body.data.customerEmail).toBe('customer@nexora.local');
+      expect(res.body.data.customerEmail).toBe('customer@nexora.io.vn');
       expect(res.body.data.shippingAddress).toBe('123 Đường Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh');
       expect(res.body.data.customerNotes).toBe('Ghi chú riêng tư khách hàng A');
     });
@@ -533,13 +533,13 @@ describe('Phase A Security Remediation Suite (RBAC, Order IDOR & Rate Limiting)'
       for (let i = 0; i < 3; i++) {
         const res = await request(limitedApp)
           .post('/api/v1/auth/login')
-          .send({ email: 'nonexistent@nexora.local', password: 'wrongpassword' });
+          .send({ email: 'nonexistent@nexora.io.vn', password: 'wrongpassword' });
         expect(res.status).toBe(401);
       }
 
       const blocked = await request(limitedApp)
         .post('/api/v1/auth/login')
-        .send({ email: 'nonexistent@nexora.local', password: 'wrongpassword' });
+        .send({ email: 'nonexistent@nexora.io.vn', password: 'wrongpassword' });
       expect(blocked.status).toBe(429);
       expect(blocked.body.success).toBe(false);
       expect(blocked.body.error.code).toBe('RATE_LIMIT_EXCEEDED');
@@ -551,13 +551,13 @@ describe('Phase A Security Remediation Suite (RBAC, Order IDOR & Rate Limiting)'
       for (let i = 0; i < 5; i++) {
         const res = await request(prodDefaultApp)
           .post('/api/v1/auth/forgot-password')
-          .send({ email: `no-account-${i}@nexora.local` });
+          .send({ email: `no-account-${i}@nexora.io.vn` });
         expect(res.status).toBe(200);
       }
 
       const sixth = await request(prodDefaultApp)
         .post('/api/v1/auth/forgot-password')
-        .send({ email: 'no-account-6@nexora.local' });
+        .send({ email: 'no-account-6@nexora.io.vn' });
       expect(sixth.status).toBe(429);
       expect(sixth.body.error.code).toBe('RATE_LIMIT_EXCEEDED');
     });
@@ -612,15 +612,15 @@ describe('Phase A Security Remediation Suite (RBAC, Order IDOR & Rate Limiting)'
       const r1 = await request(spoofApp)
         .post('/api/v1/auth/login')
         .set('X-Forwarded-For', '1.1.1.1')
-        .send({ email: 'nobody@nexora.local', password: 'wrongpassword' });
+        .send({ email: 'nobody@nexora.io.vn', password: 'wrongpassword' });
       const r2 = await request(spoofApp)
         .post('/api/v1/auth/login')
         .set('X-Forwarded-For', '2.2.2.2')
-        .send({ email: 'nobody@nexora.local', password: 'wrongpassword' });
+        .send({ email: 'nobody@nexora.io.vn', password: 'wrongpassword' });
       const r3 = await request(spoofApp)
         .post('/api/v1/auth/login')
         .set('X-Forwarded-For', '3.3.3.3')
-        .send({ email: 'nobody@nexora.local', password: 'wrongpassword' });
+        .send({ email: 'nobody@nexora.io.vn', password: 'wrongpassword' });
 
       expect(r1.status).toBe(401);
       expect(r2.status).toBe(401);

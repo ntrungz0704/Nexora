@@ -75,7 +75,7 @@ describe('Commerce, Marketing and AI Integration Endpoints', () => {
       .post('/api/v1/orders')
       .send({
         customerName: 'Trần Văn Test',
-        customerEmail: 'test@nexora.local',
+        customerEmail: 'test@nexora.io.vn',
         customerPhone: '0901234567',
         shippingAddress: '456 Lê Lợi, Quận 1, TP. HCM',
         province: 'TP. Hồ Chí Minh',
@@ -169,7 +169,7 @@ describe('Commerce, Marketing and AI Integration Endpoints', () => {
     // 1. Log in customer
     const loginRes = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'customer@nexora.local', password: 'password123' });
+      .send({ email: 'customer@nexora.io.vn', password: 'password123' });
     expect(loginRes.status).toBe(200);
     const token = loginRes.body.data.token;
 
@@ -220,14 +220,14 @@ describe('Commerce, Marketing and AI Integration Endpoints', () => {
     // 1. Log in Customer A
     const loginA = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'customer@nexora.local', password: 'password123' });
+      .send({ email: 'customer@nexora.io.vn', password: 'password123' });
     expect(loginA.status).toBe(200);
     const tokenA = loginA.body.data.token;
 
     // 2. Log in Customer B (staff account acting as user B)
     const loginB = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'staff@nexora.local', password: 'password123' });
+      .send({ email: 'staff@nexora.io.vn', password: 'password123' });
     expect(loginB.status).toBe(200);
     const tokenB = loginB.body.data.token;
 
@@ -275,7 +275,7 @@ describe('Commerce, Marketing and AI Integration Endpoints', () => {
     // 1. Request forgot password via public HTTP endpoint
     const forgotRes = await request(app)
       .post('/api/v1/auth/forgot-password')
-      .send({ email: 'customer@nexora.local' });
+      .send({ email: 'customer@nexora.io.vn' });
 
     expect(forgotRes.status).toBe(200);
     expect(forgotRes.body.success).toBe(true);
@@ -301,7 +301,7 @@ describe('Commerce, Marketing and AI Integration Endpoints', () => {
     // 4. Login with new password
     const loginNew = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'customer@nexora.local', password: 'newpassword123' });
+      .send({ email: 'customer@nexora.io.vn', password: 'newpassword123' });
 
     expect(loginNew.status).toBe(200);
     expect(loginNew.body.success).toBe(true);
@@ -309,7 +309,7 @@ describe('Commerce, Marketing and AI Integration Endpoints', () => {
     // 5. Revert back to original password using fresh forgot-password
     await request(app)
       .post('/api/v1/auth/forgot-password')
-      .send({ email: 'customer@nexora.local' });
+      .send({ email: 'customer@nexora.io.vn' });
     const revertEmail = EmailService.getLastEmail();
     const revertToken = revertEmail!.html.match(/token=([A-Za-z0-9-_.]+)/)![1];
     await request(app)

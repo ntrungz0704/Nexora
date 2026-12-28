@@ -60,7 +60,7 @@ describe('B-01: OrderService.createOrder Product, Category & Brand Eligibility V
     const ts = Date.now();
     const passwordHash = await bcrypt.hash('Password123!', 10);
 
-    customerEmail = `b01-cust-${ts}@nexora.local`;
+    customerEmail = `b01-cust-${ts}@nexora.io.vn`;
     const customer = await prisma.user.create({
       data: {
         email: customerEmail,

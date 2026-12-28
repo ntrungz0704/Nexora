@@ -15,7 +15,7 @@ describe('Seed Credentials & Re-seed Password Preservation Test Suite', () => {
   });
 
   it('SEED-1: Admin password change is PRESERVED upon re-seeding (never overwritten)', async () => {
-    const adminEmail = 'admin@nexora.local';
+    const adminEmail = 'admin@nexora.io.vn';
 
     // 1. Admin updates password to a custom secure password
     const newCustomPassword = 'MyCustomAdminSecret2026!#';

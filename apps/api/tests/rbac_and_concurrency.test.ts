@@ -42,21 +42,21 @@ describe('RBAC & Concurrency Security Test Suite', () => {
     // 1. Login Customer
     const custRes = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'customer@nexora.local', password: 'password123' });
+      .send({ email: 'customer@nexora.io.vn', password: 'password123' });
     expect(custRes.status).toBe(200);
     customerToken = custRes.body.data.token;
 
     // 2. Login Staff
     const staffRes = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'staff@nexora.local', password: 'password123' });
+      .send({ email: 'staff@nexora.io.vn', password: 'password123' });
     expect(staffRes.status).toBe(200);
     staffToken = staffRes.body.data.token;
 
     // 3. Login Admin
     const adminRes = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'admin@nexora.local', password: 'password123' });
+      .send({ email: 'admin@nexora.io.vn', password: 'password123' });
     expect(adminRes.status).toBe(200);
     adminToken = adminRes.body.data.token;
   });
@@ -124,7 +124,7 @@ describe('RBAC & Concurrency Security Test Suite', () => {
       .post('/api/v1/orders')
       .send({
         customerName: 'Người Mua 1',
-        customerEmail: 'buyer1@nexora.local',
+        customerEmail: 'buyer1@nexora.io.vn',
         customerPhone: '0901111111',
         shippingAddress: 'Địa chỉ 123 Đường Láng',
         paymentMethod: 'COD',
@@ -140,7 +140,7 @@ describe('RBAC & Concurrency Security Test Suite', () => {
       .post('/api/v1/orders')
       .send({
         customerName: 'Người Mua 2',
-        customerEmail: 'buyer2@nexora.local',
+        customerEmail: 'buyer2@nexora.io.vn',
         customerPhone: '0902222222',
         shippingAddress: 'Địa chỉ 456 Đường Giải Phóng',
         paymentMethod: 'COD',
@@ -177,7 +177,7 @@ describe('RBAC & Concurrency Security Test Suite', () => {
         .post('/api/v1/orders')
         .send({
           customerName: 'Người Mua Nhanh A',
-          customerEmail: 'buyerA@nexora.local',
+          customerEmail: 'buyerA@nexora.io.vn',
           customerPhone: '0901111111',
           shippingAddress: '123 Cầu Giấy, Hà Nội',
           paymentMethod: 'COD',
@@ -187,7 +187,7 @@ describe('RBAC & Concurrency Security Test Suite', () => {
         .post('/api/v1/orders')
         .send({
           customerName: 'Người Mua Nhanh B',
-          customerEmail: 'buyerB@nexora.local',
+          customerEmail: 'buyerB@nexora.io.vn',
           customerPhone: '0902222222',
           shippingAddress: '456 Đống Đa, Hà Nội',
           paymentMethod: 'COD',
@@ -216,7 +216,7 @@ describe('RBAC & Concurrency Security Test Suite', () => {
     it('AUTH-P1-1: Plaintext fallback "TechPilotAdmin2026!" is strictly rejected with 401', async () => {
       const res = await request(app)
         .post('/api/v1/auth/login')
-        .send({ email: 'admin@nexora.local', password: 'TechPilotAdmin2026!' });
+        .send({ email: 'admin@nexora.io.vn', password: 'TechPilotAdmin2026!' });
 
       expect(res.status).toBe(401);
       expect(res.body.success).toBe(false);
@@ -226,7 +226,7 @@ describe('RBAC & Concurrency Security Test Suite', () => {
     it('AUTH-P1-2: Plaintext fallback "admin123" is strictly rejected with 401', async () => {
       const res = await request(app)
         .post('/api/v1/auth/login')
-        .send({ email: 'admin@nexora.local', password: 'admin123' });
+        .send({ email: 'admin@nexora.io.vn', password: 'admin123' });
 
       expect(res.status).toBe(401);
       expect(res.body.success).toBe(false);
@@ -236,7 +236,7 @@ describe('RBAC & Concurrency Security Test Suite', () => {
     it('AUTH-P1-3: Plaintext fallback "dev123" is strictly rejected with 401', async () => {
       const res = await request(app)
         .post('/api/v1/auth/login')
-        .send({ email: 'customer@nexora.local', password: 'dev123' });
+        .send({ email: 'customer@nexora.io.vn', password: 'dev123' });
 
       expect(res.status).toBe(401);
       expect(res.body.success).toBe(false);
@@ -246,12 +246,12 @@ describe('RBAC & Concurrency Security Test Suite', () => {
     it('AUTH-P1-4: Legitimate bcrypt hashed credentials succeed with 200', async () => {
       const res = await request(app)
         .post('/api/v1/auth/login')
-        .send({ email: 'admin@nexora.local', password: 'password123' });
+        .send({ email: 'admin@nexora.io.vn', password: 'password123' });
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(res.body.data).toHaveProperty('token');
-      expect(res.body.data.user.email).toBe('admin@nexora.local');
+      expect(res.body.data.user.email).toBe('admin@nexora.io.vn');
     });
   });
 });

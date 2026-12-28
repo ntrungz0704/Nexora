@@ -18,7 +18,7 @@ describe('Auth Password Reset Security & Email Delivery Test Suite', () => {
   it('SEC-RESET-1: POST /forgot-password sends real email via provider and NEVER leaks token in response', async () => {
     const res = await request(app)
       .post('/api/v1/auth/forgot-password')
-      .send({ email: 'customer@nexora.local' });
+      .send({ email: 'customer@nexora.io.vn' });
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
@@ -35,7 +35,7 @@ describe('Auth Password Reset Security & Email Delivery Test Suite', () => {
     expect(sentEmails.length).toBe(1);
 
     const email = sentEmails[0];
-    expect(email.to).toBe('customer@nexora.local');
+    expect(email.to).toBe('customer@nexora.io.vn');
     expect(email.subject).toContain('[Nexora]');
     expect(email.html).toContain('/auth/reset-password?token=');
 
@@ -48,14 +48,14 @@ describe('Auth Password Reset Security & Email Delivery Test Suite', () => {
     const env = getEnv();
     const decoded = jwt.verify(token, env.AUTH_SECRET) as jwt.JwtPayload;
     expect(decoded.purpose).toBe('password_reset');
-    expect(decoded.email).toBe('customer@nexora.local');
+    expect(decoded.email).toBe('customer@nexora.io.vn');
     expect((decoded.exp ?? 0) - (decoded.iat ?? 0)).toBe(15 * 60); // Strictly 15 minutes
   });
 
   it('SEC-RESET-2: POST /forgot-password with non-existent email returns IDENTICAL message without dispatching email', async () => {
     const res = await request(app)
       .post('/api/v1/auth/forgot-password')
-      .send({ email: 'nonexistent-account-xyz@nexora.local' });
+      .send({ email: 'nonexistent-account-xyz@nexora.io.vn' });
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
@@ -74,7 +74,7 @@ describe('Auth Password Reset Security & Email Delivery Test Suite', () => {
 
     const res = await request(app)
       .post('/api/v1/auth/forgot-password')
-      .send({ email: 'customer@nexora.local' });
+      .send({ email: 'customer@nexora.io.vn' });
 
     expect(res.status).toBe(500);
     expect(res.body.success).toBe(false);
@@ -84,7 +84,7 @@ describe('Auth Password Reset Security & Email Delivery Test Suite', () => {
   it('SEC-RESET-3: Rejects standard access token with INVALID_TOKEN_PURPOSE', async () => {
     const env = getEnv();
     const accessToken = jwt.sign(
-      { sub: 1, email: 'customer@nexora.local', role: 'CUSTOMER' },
+      { sub: 1, email: 'customer@nexora.io.vn', role: 'CUSTOMER' },
       env.AUTH_SECRET,
       { expiresIn: '1h' },
     );
@@ -101,7 +101,7 @@ describe('Auth Password Reset Security & Email Delivery Test Suite', () => {
   it('SEC-RESET-4: Rejects token with invalid or tampered purpose claim', async () => {
     const env = getEnv();
     const badPurposeToken = jwt.sign(
-      { sub: 1, email: 'customer@nexora.local', purpose: 'email_verification' },
+      { sub: 1, email: 'customer@nexora.io.vn', purpose: 'email_verification' },
       env.AUTH_SECRET,
       { expiresIn: '15m' },
     );
@@ -118,7 +118,7 @@ describe('Auth Password Reset Security & Email Delivery Test Suite', () => {
   it('SEC-RESET-5: Rejects expired reset token', async () => {
     const env = getEnv();
     const expiredToken = jwt.sign(
-      { sub: 1, email: 'customer@nexora.local', purpose: 'password_reset' },
+      { sub: 1, email: 'customer@nexora.io.vn', purpose: 'password_reset' },
       env.AUTH_SECRET,
       { expiresIn: '-1s' },
     );
@@ -136,7 +136,7 @@ describe('Auth Password Reset Security & Email Delivery Test Suite', () => {
     // 1. Request reset link
     await request(app)
       .post('/api/v1/auth/forgot-password')
-      .send({ email: 'customer@nexora.local' });
+      .send({ email: 'customer@nexora.io.vn' });
 
     const sentEmail = EmailService.getLastEmail();
     expect(sentEmail).toBeDefined();
@@ -155,13 +155,13 @@ describe('Auth Password Reset Security & Email Delivery Test Suite', () => {
     // 3. Login with new password -> Succeeded
     const loginNewRes = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'customer@nexora.local', password: 'BrandNewSecurePass2026!' });
+      .send({ email: 'customer@nexora.io.vn', password: 'BrandNewSecurePass2026!' });
     expect(loginNewRes.status).toBe(200);
 
     // 4. Login with old password -> Rejected
     const loginOldRes = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'customer@nexora.local', password: 'password123' });
+      .send({ email: 'customer@nexora.io.vn', password: 'password123' });
     expect(loginOldRes.status).toBe(401);
 
     // 5. Sequential replay of same token -> Rejected with TOKEN_ALREADY_USED
@@ -175,7 +175,7 @@ describe('Auth Password Reset Security & Email Delivery Test Suite', () => {
     // 6. Restore password to password123 for other tests
     await request(app)
       .post('/api/v1/auth/forgot-password')
-      .send({ email: 'customer@nexora.local' });
+      .send({ email: 'customer@nexora.io.vn' });
     const restoreEmail = EmailService.getLastEmail();
     const restoreToken = restoreEmail!.html.match(/token=([A-Za-z0-9-_.]+)/)![1];
     await request(app)
@@ -187,7 +187,7 @@ describe('Auth Password Reset Security & Email Delivery Test Suite', () => {
     // 1. Request fresh reset token via forgot-password
     await request(app)
       .post('/api/v1/auth/forgot-password')
-      .send({ email: 'customer@nexora.local' });
+      .send({ email: 'customer@nexora.io.vn' });
 
     const sentEmail = EmailService.getLastEmail();
     expect(sentEmail).toBeDefined();
@@ -218,7 +218,7 @@ describe('Auth Password Reset Security & Email Delivery Test Suite', () => {
     // 3. Restore password back to password123
     await request(app)
       .post('/api/v1/auth/forgot-password')
-      .send({ email: 'customer@nexora.local' });
+      .send({ email: 'customer@nexora.io.vn' });
     const cleanupEmail = EmailService.getLastEmail();
     const cleanupToken = cleanupEmail!.html.match(/token=([A-Za-z0-9-_.]+)/)![1];
     await request(app)

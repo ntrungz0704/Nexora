@@ -58,7 +58,7 @@ describe('TASK 4 (B-05): Category & Brand Soft Delete, Descendant Cascade & Hist
 
     const admin = await prisma.user.create({
       data: {
-        email: `t4-admin-${ts}@nexora.local`,
+        email: `t4-admin-${ts}@nexora.io.vn`,
         fullName: 'Task4 Admin',
         passwordHash: pw,
         role: 'ADMIN',
@@ -76,7 +76,7 @@ describe('TASK 4 (B-05): Category & Brand Soft Delete, Descendant Cascade & Hist
 
     const customer = await prisma.user.create({
       data: {
-        email: `t4-cust-${ts}@nexora.local`,
+        email: `t4-cust-${ts}@nexora.io.vn`,
         fullName: 'Task4 Customer',
         phone: '0922333444',
         passwordHash: pw,
@@ -451,7 +451,7 @@ describe('TASK 4 (B-05): Category & Brand Soft Delete, Descendant Cascade & Hist
         .set('Authorization', `Bearer ${customerToken}`)
         .send({
           customerName: 'Task4 Customer',
-          customerEmail: 't4-cust@nexora.local',
+          customerEmail: 't4-cust@nexora.io.vn',
           customerPhone: '0922333444',
           shippingAddress: '789 Pasteur, Q3, TP.HCM',
           paymentMethod: 'COD',

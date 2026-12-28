@@ -57,18 +57,18 @@ describe('Nexora Storefront & Catalog API (Live MySQL 8.4 Integration)', () => {
   it('POST /api/v1/auth/login authenticates with seeded customer credentials', async () => {
     const res = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'customer@nexora.local', password: 'password123' });
+      .send({ email: 'customer@nexora.io.vn', password: 'password123' });
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.data.token).toBeDefined();
-    expect(res.body.data.user.email).toBe('customer@nexora.local');
+    expect(res.body.data.user.email).toBe('customer@nexora.io.vn');
     expect(res.body.data.user.role).toBe('CUSTOMER');
   });
 
   it('POST /api/v1/auth/login rejects invalid password', async () => {
     const res = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'customer@nexora.local', password: 'wrongpassword' });
+      .send({ email: 'customer@nexora.io.vn', password: 'wrongpassword' });
     expect(res.status).toBe(401);
     expect(res.body.success).toBe(false);
     expect(res.body.error.code).toBe('INVALID_CREDENTIALS');
@@ -78,7 +78,7 @@ describe('Nexora Storefront & Catalog API (Live MySQL 8.4 Integration)', () => {
     // Login to get token
     const loginRes = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'customer@nexora.local', password: 'password123' });
+      .send({ email: 'customer@nexora.io.vn', password: 'password123' });
     const token = loginRes.body.data.token;
 
     // Ensure cart has at least 1 item for testing summary

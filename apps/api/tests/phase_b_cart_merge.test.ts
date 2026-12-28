@@ -34,7 +34,7 @@ describe('Phase B Milestone M3: Guest Cart Merge Backend Integration Test Suite'
     const passwordHash = await bcrypt.hash('TestPassword123!', 10);
 
     // 1. Create Test User
-    userEmail = `cart-merge-user-${ts}@nexora.local`;
+    userEmail = `cart-merge-user-${ts}@nexora.io.vn`;
     const user = await prisma.user.create({
       data: {
         email: userEmail,
@@ -550,7 +550,7 @@ describe('Phase B Milestone M3: Guest Cart Merge Backend Integration Test Suite'
       const ts = Date.now();
       const userB = await prisma.user.create({
         data: {
-          email: `cart-merge-user-b-${ts}@nexora.local`,
+          email: `cart-merge-user-b-${ts}@nexora.io.vn`,
           fullName: 'Nguyễn Văn B (Cross User)',
           passwordHash: await bcrypt.hash('TestPassword123!', 10),
           role: 'CUSTOMER',
@@ -721,7 +721,7 @@ describe('Phase B Milestone M3: Guest Cart Merge Backend Integration Test Suite'
     it('MERGE-AUTH-REG: Calling POST /api/v1/auth/register with guestSessionId merges guest cart into new account', async () => {
       const ts = Date.now();
       const guestSessionId = `guest-reg-${ts}`;
-      const newEmail = `cart-reg-${ts}@nexora.local`;
+      const newEmail = `cart-reg-${ts}@nexora.io.vn`;
 
       // Create guest cart with 3 items of prodDupId
       const guestCart = await prisma.cart.create({

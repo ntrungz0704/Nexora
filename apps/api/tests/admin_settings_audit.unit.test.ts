@@ -18,7 +18,7 @@ import { createAdminRouter } from '../src/modules/admin/admin.routes.js';
 
 function signToken(sub: number, role: 'CUSTOMER' | 'STAFF' | 'ADMIN'): string {
   return jwt.sign(
-    { sub, email: `${role.toLowerCase()}@nexora.local`, role },
+    { sub, email: `${role.toLowerCase()}@nexora.io.vn`, role },
     getEnv().AUTH_SECRET,
     {
       expiresIn: '1h',
@@ -249,7 +249,7 @@ describe('AdminService store_settings & audit_logs (unit)', () => {
       {
         id: 42n,
         actorId: 1,
-        actor: { id: 1, email: 'admin@nexora.local', fullName: 'Admin', role: 'ADMIN' },
+        actor: { id: 1, email: 'admin@nexora.io.vn', fullName: 'Admin', role: 'ADMIN' },
         action: 'USER_ROLE_CHANGED',
         entityType: 'USER',
         entityId: '15',
@@ -275,7 +275,7 @@ describe('AdminService store_settings & audit_logs (unit)', () => {
     expect(res.items[0]).toEqual({
       id: '42',
       actorId: 1,
-      actor: { id: 1, email: 'admin@nexora.local', fullName: 'Admin', role: 'ADMIN' },
+      actor: { id: 1, email: 'admin@nexora.io.vn', fullName: 'Admin', role: 'ADMIN' },
       action: 'USER_ROLE_CHANGED',
       entityType: 'USER',
       entityId: '15',
@@ -344,13 +344,13 @@ describe('AdminService store_settings & audit_logs (unit)', () => {
 
     mockDb.user.findUnique.mockResolvedValue({
       id: 22,
-      email: 'cust@nexora.local',
+      email: 'cust@nexora.io.vn',
       role: 'CUSTOMER',
       status: 'ACTIVE',
     });
     mockDb.user.update.mockResolvedValue({
       id: 22,
-      email: 'cust@nexora.local',
+      email: 'cust@nexora.io.vn',
       role: 'CUSTOMER',
       status: 'INACTIVE',
     });
@@ -368,7 +368,7 @@ describe('AdminService store_settings & audit_logs (unit)', () => {
 
     mockDb.user.update.mockResolvedValue({
       id: 22,
-      email: 'cust@nexora.local',
+      email: 'cust@nexora.io.vn',
       role: 'STAFF',
       status: 'ACTIVE',
     });
@@ -402,7 +402,7 @@ describe('Admin settings & audit-logs HTTP RBAC and validation', () => {
       {
         id: '10',
         actorId: 1,
-        actor: { id: 1, email: 'admin@nexora.local', fullName: 'Admin', role: 'ADMIN' as const },
+        actor: { id: 1, email: 'admin@nexora.io.vn', fullName: 'Admin', role: 'ADMIN' as const },
         action: 'STORE_SETTINGS_UPDATED',
         entityType: 'STORE_SETTING',
         entityId: 'store.name',

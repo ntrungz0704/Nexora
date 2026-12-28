@@ -52,7 +52,7 @@ describe('Phase B Milestone M4: Customer Reviews Backend Integration Test Suite'
     // Customer A: has DELIVERED order for prodA
     const userA = await prisma.user.create({
       data: {
-        email: `review-cust-a-${ts}@nexora.local`,
+        email: `review-cust-a-${ts}@nexora.io.vn`,
         fullName: 'Nguyễn Văn Đánh Giá A',
         passwordHash,
         role: 'CUSTOMER',
@@ -68,7 +68,7 @@ describe('Phase B Milestone M4: Customer Reviews Backend Integration Test Suite'
     // Customer B: has DELIVERED order for prodB
     const userB = await prisma.user.create({
       data: {
-        email: `review-cust-b-${ts}@nexora.local`,
+        email: `review-cust-b-${ts}@nexora.io.vn`,
         fullName: 'Trần Thị Nhận Xét B',
         passwordHash,
         role: 'CUSTOMER',
@@ -84,7 +84,7 @@ describe('Phase B Milestone M4: Customer Reviews Backend Integration Test Suite'
     // Customer C: has PENDING order for prodA (not delivered)
     const userC = await prisma.user.create({
       data: {
-        email: `review-cust-c-${ts}@nexora.local`,
+        email: `review-cust-c-${ts}@nexora.io.vn`,
         fullName: 'Lê Văn Chờ Hàng C',
         passwordHash,
         role: 'CUSTOMER',
@@ -100,7 +100,7 @@ describe('Phase B Milestone M4: Customer Reviews Backend Integration Test Suite'
     // Customer D: has CANCELLED order for prodA (cancelled)
     const userD = await prisma.user.create({
       data: {
-        email: `review-cust-d-${ts}@nexora.local`,
+        email: `review-cust-d-${ts}@nexora.io.vn`,
         fullName: 'Phạm Văn Hủy Đơn D',
         passwordHash,
         role: 'CUSTOMER',
@@ -116,7 +116,7 @@ describe('Phase B Milestone M4: Customer Reviews Backend Integration Test Suite'
     // Staff User
     const staff = await prisma.user.create({
       data: {
-        email: `review-staff-${ts}@nexora.local`,
+        email: `review-staff-${ts}@nexora.io.vn`,
         fullName: 'Nhân Viên Hỗ Trợ',
         passwordHash,
         role: 'STAFF',
@@ -133,7 +133,7 @@ describe('Phase B Milestone M4: Customer Reviews Backend Integration Test Suite'
     // Admin User
     const admin = await prisma.user.create({
       data: {
-        email: `review-admin-${ts}@nexora.local`,
+        email: `review-admin-${ts}@nexora.io.vn`,
         fullName: 'Quản Trị Viên Nexora',
         passwordHash,
         role: 'ADMIN',
@@ -207,7 +207,7 @@ describe('Phase B Milestone M4: Customer Reviews Backend Integration Test Suite'
         orderCode: `ORD-DELIV-A-${ts}`,
         userId: userAId,
         customerName: 'Nguyễn Văn Đánh Giá A',
-        customerEmail: `review-cust-a-${ts}@nexora.local`,
+        customerEmail: `review-cust-a-${ts}@nexora.io.vn`,
         customerPhone: '0901112233',
         shippingAddress: '123 Đường Test A',
         subtotal: 5000000,
@@ -234,7 +234,7 @@ describe('Phase B Milestone M4: Customer Reviews Backend Integration Test Suite'
         orderCode: `ORD-DELIV-B-${ts}`,
         userId: userBId,
         customerName: 'Trần Thị Nhận Xét B',
-        customerEmail: `review-cust-b-${ts}@nexora.local`,
+        customerEmail: `review-cust-b-${ts}@nexora.io.vn`,
         customerPhone: '0902223344',
         shippingAddress: '456 Đường Test B',
         subtotal: 1500000,
@@ -261,7 +261,7 @@ describe('Phase B Milestone M4: Customer Reviews Backend Integration Test Suite'
         orderCode: `ORD-PEND-C-${ts}`,
         userId: userCId,
         customerName: 'Lê Văn Chờ Hàng C',
-        customerEmail: `review-cust-c-${ts}@nexora.local`,
+        customerEmail: `review-cust-c-${ts}@nexora.io.vn`,
         customerPhone: '0903334455',
         shippingAddress: '789 Đường Test C',
         subtotal: 5000000,
@@ -288,7 +288,7 @@ describe('Phase B Milestone M4: Customer Reviews Backend Integration Test Suite'
         orderCode: `ORD-CANC-D-${ts}`,
         userId: userDId,
         customerName: 'Phạm Văn Hủy Đơn D',
-        customerEmail: `review-cust-d-${ts}@nexora.local`,
+        customerEmail: `review-cust-d-${ts}@nexora.io.vn`,
         customerPhone: '0904445566',
         shippingAddress: '101 Đường Test D',
         subtotal: 5000000,

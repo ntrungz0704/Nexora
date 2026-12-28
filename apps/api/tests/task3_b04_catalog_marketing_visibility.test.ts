@@ -68,7 +68,7 @@ describe('TASK 3 (B-04): Catalog, Marketing & Storefront Visibility + Historical
 
     const customer = await prisma.user.create({
       data: {
-        email: `t3-customer-${ts}@nexora.local`,
+        email: `t3-customer-${ts}@nexora.io.vn`,
         fullName: 'Task3 Visibility Customer',
         phone: '0911222333',
         passwordHash: await bcrypt.hash('Password123!', 10),
@@ -549,7 +549,7 @@ describe('TASK 3 (B-04): Catalog, Marketing & Storefront Visibility + Historical
         .set('Authorization', `Bearer ${customerToken}`)
         .send({
           customerName: 'Task3 Visibility Customer',
-          customerEmail: `t3-customer@nexora.local`,
+          customerEmail: `t3-customer@nexora.io.vn`,
           customerPhone: '0911222333',
           shippingAddress: '123 Nguyễn Huệ, Q1, TP.HCM',
           paymentMethod: 'COD',

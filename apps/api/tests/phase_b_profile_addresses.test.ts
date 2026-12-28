@@ -40,7 +40,7 @@ describe('Phase B: Profile & Addresses Backend Integration Test Suite', () => {
     // Create Customer A
     const custA = await prisma.user.create({
       data: {
-        email: `phaseb-cust-a-${ts}@nexora.local`,
+        email: `phaseb-cust-a-${ts}@nexora.io.vn`,
         fullName: 'Nguyễn Văn A',
         phone: '0901111111',
         passwordHash,
@@ -54,7 +54,7 @@ describe('Phase B: Profile & Addresses Backend Integration Test Suite', () => {
     // Create Customer B
     const custB = await prisma.user.create({
       data: {
-        email: `phaseb-cust-b-${ts}@nexora.local`,
+        email: `phaseb-cust-b-${ts}@nexora.io.vn`,
         fullName: 'Trần Thị B',
         phone: '0902222222',
         passwordHash,

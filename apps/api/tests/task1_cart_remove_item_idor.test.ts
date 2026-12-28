@@ -47,7 +47,7 @@ describe('TASK 1: CartService.removeItem IDOR Security & Ownership Validation', 
 
     const userA = await prisma.user.create({
       data: {
-        email: `t1-usera-${ts}@nexora.local`,
+        email: `t1-usera-${ts}@nexora.io.vn`,
         fullName: 'Task1 User A',
         passwordHash,
         role: 'CUSTOMER',
@@ -64,7 +64,7 @@ describe('TASK 1: CartService.removeItem IDOR Security & Ownership Validation', 
 
     const userB = await prisma.user.create({
       data: {
-        email: `t1-userb-${ts}@nexora.local`,
+        email: `t1-userb-${ts}@nexora.io.vn`,
         fullName: 'Task1 User B',
         passwordHash,
         role: 'CUSTOMER',
