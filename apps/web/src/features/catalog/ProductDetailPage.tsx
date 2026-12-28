@@ -552,9 +552,9 @@ const ProductDetailContent: React.FC<{ slug?: string }> = ({ slug }) => {
         <div
           style={{
             position: 'fixed',
-            bottom: '92px',
+            top: '132px',
             right: '24px',
-            zIndex: 99999,
+            zIndex: 100010,
             backgroundColor: '#0A5BFF',
             color: '#FFFFFF',
             padding: '12px 20px',
