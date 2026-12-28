@@ -181,7 +181,7 @@ export function AppRoutes() {
         </Routes>
       </Suspense>
       {!isAdmin && <FloatingChatbot />}
-      <ScrollEnhancements />
+      {!isAdmin && <ScrollEnhancements />}
     </>
   );
 }
