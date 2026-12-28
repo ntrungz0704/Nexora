@@ -3866,38 +3866,57 @@ export const AdminDashboardPage: React.FC = () => {
                               </span>
                             </td>
                             <td className="py-2.5 px-3 text-center whitespace-nowrap align-middle">
-                              <button
-                                type="button"
-                                onClick={() => handleToggleBrandStatus(b.id, b.isActive !== false)}
-                                className="text-[11px] font-bold text-emerald-600 inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
-                                title="Bấm để bật/tắt hoạt động"
-                              >
-                                <i
-                                  className={`fa-solid ${
-                                    b.isActive === false
-                                      ? 'fa-square text-gray-300'
-                                      : 'fa-check-square text-blue-600'
-                                  }`}
-                                ></i>
+                              {isReadOnlyAdmin ? (
                                 <span
-                                  className={
+                                  className={`text-[11px] font-bold ${
                                     b.isActive === false
                                       ? 'text-gray-400 admin-text-muted'
                                       : 'text-emerald-600'
-                                  }
+                                  }`}
                                 >
                                   {b.isActive === false ? 'Tạm ẩn' : 'Đang hoạt động'}
                                 </span>
-                              </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleBrandStatus(b.id, b.isActive !== false)}
+                                  className="text-[11px] font-bold text-emerald-600 inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                                  title="Bấm để bật/tắt hoạt động"
+                                >
+                                  <i
+                                    className={`fa-solid ${
+                                      b.isActive === false
+                                        ? 'fa-square text-gray-300'
+                                        : 'fa-check-square text-blue-600'
+                                    }`}
+                                  ></i>
+                                  <span
+                                    className={
+                                      b.isActive === false
+                                        ? 'text-gray-400 admin-text-muted'
+                                        : 'text-emerald-600'
+                                    }
+                                  >
+                                    {b.isActive === false ? 'Tạm ẩn' : 'Đang hoạt động'}
+                                  </span>
+                                </button>
+                              )}
                             </td>
                             <td className="py-2.5 px-3 text-right whitespace-nowrap align-middle">
-                              <button
-                                onClick={() => handleOpenEditBrand(b)}
-                                className="px-2.5 py-1 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-1 border border-gray-200 cursor-pointer admin-input-control"
-                              >
-                                <i className="fa-regular fa-pen-to-square"></i>
-                                <span>Sửa</span>
-                              </button>
+                              {isReadOnlyAdmin ? (
+                                <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-semibold inline-flex items-center gap-1">
+                                  <i className="fa-regular fa-eye"></i>
+                                  <span>Chỉ xem</span>
+                                </span>
+                              ) : (
+                                <button
+                                  onClick={() => handleOpenEditBrand(b)}
+                                  className="px-2.5 py-1 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-1 border border-gray-200 cursor-pointer admin-input-control"
+                                >
+                                  <i className="fa-regular fa-pen-to-square"></i>
+                                  <span>Sửa</span>
+                                </button>
+                              )}
                             </td>
                           </tr>
                         ))}
@@ -4292,28 +4311,43 @@ export const AdminDashboardPage: React.FC = () => {
                               </div>
                             </td>
                             <td className="py-3.5 px-3 text-center">
-                              <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                                <input
-                                  type="checkbox"
-                                  checked={cp.isActive}
-                                  onChange={() => handleToggleCoupon(cp.id)}
-                                  className="w-3.5 h-3.5 rounded text-blue-600 focus:ring-blue-500 border-gray-300"
-                                />
+                              {isReadOnlyAdmin ? (
                                 <span
                                   className={`text-[11px] font-bold ${cp.isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400 admin-text-muted'}`}
                                 >
                                   {cp.isActive ? 'Hoạt động' : 'Tạm tắt'}
                                 </span>
-                              </label>
+                              ) : (
+                                <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                                  <input
+                                    type="checkbox"
+                                    checked={cp.isActive}
+                                    onChange={() => handleToggleCoupon(cp.id)}
+                                    className="w-3.5 h-3.5 rounded text-blue-600 focus:ring-blue-500 border-gray-300"
+                                  />
+                                  <span
+                                    className={`text-[11px] font-bold ${cp.isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400 admin-text-muted'}`}
+                                  >
+                                    {cp.isActive ? 'Hoạt động' : 'Tạm tắt'}
+                                  </span>
+                                </label>
+                              )}
                             </td>
                             <td className="py-3.5 px-3 text-right">
-                              <button
-                                onClick={() => handleOpenEditCoupon(cp)}
-                                className="px-2.5 py-1 bg-white dark:bg-transparent border border-gray-200 dark:border-slate-700 hover:bg-gray-50 text-gray-700 dark:text-slate-200 rounded-lg text-xs font-medium transition-colors inline-flex items-center gap-1 cursor-pointer admin-btn-outline"
-                              >
-                                <i className="fa-regular fa-pen-to-square"></i>
-                                <span>Sửa</span>
-                              </button>
+                              {isReadOnlyAdmin ? (
+                                <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-semibold inline-flex items-center gap-1">
+                                  <i className="fa-regular fa-eye"></i>
+                                  <span>Chỉ xem</span>
+                                </span>
+                              ) : (
+                                <button
+                                  onClick={() => handleOpenEditCoupon(cp)}
+                                  className="px-2.5 py-1 bg-white dark:bg-transparent border border-gray-200 dark:border-slate-700 hover:bg-gray-50 text-gray-700 dark:text-slate-200 rounded-lg text-xs font-medium transition-colors inline-flex items-center gap-1 cursor-pointer admin-btn-outline"
+                                >
+                                  <i className="fa-regular fa-pen-to-square"></i>
+                                  <span>Sửa</span>
+                                </button>
+                              )}
                             </td>
                           </tr>
                         ))}
@@ -4633,24 +4667,33 @@ export const AdminDashboardPage: React.FC = () => {
                               </td>
                               <td className="py-3.5 px-3 text-right">
                                 <div className="flex items-center justify-end gap-2">
-                                  <label
-                                    className="inline-flex items-center cursor-pointer"
-                                    title="Bật / Tắt chiến dịch"
-                                  >
-                                    <input
-                                      type="checkbox"
-                                      checked={fs.isActive}
-                                      onChange={() => handleToggleFlashSale(fs.id)}
-                                      className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-gray-300"
-                                    />
-                                  </label>
-                                  <button
-                                    onClick={() => handleOpenEditFlashSale(fs)}
-                                    className="px-3 py-1 bg-white dark:bg-transparent hover:bg-gray-50 text-gray-700 dark:text-slate-200 border border-[#E5E7EB] dark:border-[#334155] rounded-lg text-xs font-semibold inline-flex items-center gap-1 cursor-pointer admin-btn-outline"
-                                  >
-                                    <i className="fa-regular fa-pen-to-square"></i>
-                                    <span>Sửa</span>
-                                  </button>
+                                  {isReadOnlyAdmin ? (
+                                    <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-semibold inline-flex items-center gap-1">
+                                      <i className="fa-regular fa-eye"></i>
+                                      <span>Chỉ xem</span>
+                                    </span>
+                                  ) : (
+                                    <>
+                                      <label
+                                        className="inline-flex items-center cursor-pointer"
+                                        title="Bật / Tắt chiến dịch"
+                                      >
+                                        <input
+                                          type="checkbox"
+                                          checked={fs.isActive}
+                                          onChange={() => handleToggleFlashSale(fs.id)}
+                                          className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-gray-300"
+                                        />
+                                      </label>
+                                      <button
+                                        onClick={() => handleOpenEditFlashSale(fs)}
+                                        className="px-3 py-1 bg-white dark:bg-transparent hover:bg-gray-50 text-gray-700 dark:text-slate-200 border border-[#E5E7EB] dark:border-[#334155] rounded-lg text-xs font-semibold inline-flex items-center gap-1 cursor-pointer admin-btn-outline"
+                                      >
+                                        <i className="fa-regular fa-pen-to-square"></i>
+                                        <span>Sửa</span>
+                                      </button>
+                                    </>
+                                  )}
                                 </div>
                               </td>
                             </tr>
@@ -4756,13 +4799,7 @@ export const AdminDashboardPage: React.FC = () => {
                           {bn.linkUrl || '#'}
                         </td>
                         <td className="py-3.5 px-3 text-center">
-                          <label className="inline-flex flex-col items-center gap-1 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={bn.isActive}
-                              onChange={() => handleToggleBanner(bn.id)}
-                              className="w-3.5 h-3.5 rounded text-[#0A5BFF] focus:ring-[#0A5BFF] border-gray-300"
-                            />
+                          {isReadOnlyAdmin ? (
                             <span
                               className={`text-[11px] font-bold ${
                                 bn.isActive
@@ -4772,16 +4809,41 @@ export const AdminDashboardPage: React.FC = () => {
                             >
                               {bn.isActive ? 'Hiển thị' : 'Ẩn'}
                             </span>
-                          </label>
+                          ) : (
+                            <label className="inline-flex flex-col items-center gap-1 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={bn.isActive}
+                                onChange={() => handleToggleBanner(bn.id)}
+                                className="w-3.5 h-3.5 rounded text-[#0A5BFF] focus:ring-[#0A5BFF] border-gray-300"
+                              />
+                              <span
+                                className={`text-[11px] font-bold ${
+                                  bn.isActive
+                                    ? 'text-emerald-600 dark:text-emerald-400'
+                                    : 'text-[#9CA3AF]'
+                                }`}
+                              >
+                                {bn.isActive ? 'Hiển thị' : 'Ẩn'}
+                              </span>
+                            </label>
+                          )}
                         </td>
                         <td className="py-3.5 px-3 text-right">
-                          <button
-                            onClick={() => handleOpenEditBanner(bn)}
-                            className="px-3 py-1 bg-white dark:bg-transparent hover:bg-gray-50 text-gray-700 dark:text-slate-200 border border-[#E5E7EB] dark:border-[#334155] rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 admin-btn-outline"
-                          >
-                            <i className="fa-regular fa-pen-to-square"></i>
-                            <span>Sửa</span>
-                          </button>
+                          {isReadOnlyAdmin ? (
+                            <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-semibold inline-flex items-center gap-1">
+                              <i className="fa-regular fa-eye"></i>
+                              <span>Chỉ xem</span>
+                            </span>
+                          ) : (
+                            <button
+                              onClick={() => handleOpenEditBanner(bn)}
+                              className="px-3 py-1 bg-white dark:bg-transparent hover:bg-gray-50 text-gray-700 dark:text-slate-200 border border-[#E5E7EB] dark:border-[#334155] rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 admin-btn-outline"
+                            >
+                              <i className="fa-regular fa-pen-to-square"></i>
+                              <span>Sửa</span>
+                            </button>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -4937,13 +4999,7 @@ export const AdminDashboardPage: React.FC = () => {
                           {(post.views ?? 0).toLocaleString('vi-VN')}
                         </td>
                         <td className="py-3.5 px-3 text-center">
-                          <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={post.isPublished}
-                              onChange={() => handleTogglePost(post.id)}
-                              className="w-3.5 h-3.5 rounded text-[#0A5BFF] focus:ring-[#0A5BFF] border-gray-300"
-                            />
+                          {isReadOnlyAdmin ? (
                             <span
                               className={`text-[11px] font-bold ${
                                 post.isPublished
@@ -4953,7 +5009,25 @@ export const AdminDashboardPage: React.FC = () => {
                             >
                               {post.isPublished ? 'Đã đăng' : 'Bản nháp'}
                             </span>
-                          </label>
+                          ) : (
+                            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={post.isPublished}
+                                onChange={() => handleTogglePost(post.id)}
+                                className="w-3.5 h-3.5 rounded text-[#0A5BFF] focus:ring-[#0A5BFF] border-gray-300"
+                              />
+                              <span
+                                className={`text-[11px] font-bold ${
+                                  post.isPublished
+                                    ? 'text-emerald-600 dark:text-emerald-400'
+                                    : 'text-[#9CA3AF]'
+                                }`}
+                              >
+                                {post.isPublished ? 'Đã đăng' : 'Bản nháp'}
+                              </span>
+                            </label>
+                          )}
                         </td>
                         <td className="py-3.5 px-3 text-[#6B7280] dark:text-[#94A3B8] text-[11px]">
                           {post.publishedAt
@@ -4961,13 +5035,20 @@ export const AdminDashboardPage: React.FC = () => {
                             : '—'}
                         </td>
                         <td className="py-3.5 px-3 text-right">
-                          <button
-                            onClick={() => handleOpenEditPost(post)}
-                            className="px-2.5 py-1 bg-white dark:bg-transparent border border-[#E5E7EB] dark:border-[#334155] hover:bg-gray-50 text-gray-700 dark:text-slate-200 rounded-lg text-xs font-medium transition-colors inline-flex items-center gap-1 admin-btn-outline"
-                          >
-                            <i className="fa-regular fa-pen-to-square"></i>
-                            <span>Sửa</span>
-                          </button>
+                          {isReadOnlyAdmin ? (
+                            <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-semibold inline-flex items-center gap-1">
+                              <i className="fa-regular fa-eye"></i>
+                              <span>Chỉ xem</span>
+                            </span>
+                          ) : (
+                            <button
+                              onClick={() => handleOpenEditPost(post)}
+                              className="px-2.5 py-1 bg-white dark:bg-transparent border border-[#E5E7EB] dark:border-[#334155] hover:bg-gray-50 text-gray-700 dark:text-slate-200 rounded-lg text-xs font-medium transition-colors inline-flex items-center gap-1 admin-btn-outline"
+                            >
+                              <i className="fa-regular fa-pen-to-square"></i>
+                              <span>Sửa</span>
+                            </button>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -5634,23 +5715,31 @@ export const AdminDashboardPage: React.FC = () => {
                         hoàn lại tồn kho.
                       </div>
 
-                      <button
-                        type="button"
-                        disabled={isUpdatingOrder}
-                        onClick={() =>
-                          handleUpdateOrderStatus(
-                            selectedOrder.id,
-                            orderNextStatus,
-                            orderNextPaymentStatus,
-                          )
-                        }
-                        className="w-full py-2.5 bg-[#0A5BFF] hover:bg-[#084AD1] disabled:opacity-60 text-white rounded-xl text-xs font-bold shadow-md flex items-center justify-center gap-2 transition-colors"
-                      >
-                        <i
-                          className={`fa-solid ${isUpdatingOrder ? 'fa-spinner fa-spin' : 'fa-floppy-disk'}`}
-                        ></i>
-                        <span>{isUpdatingOrder ? 'Đang cập nhật...' : 'Cập nhật trạng thái'}</span>
-                      </button>
+                      {!isReadOnlyAdmin && (
+                        <button
+                          type="button"
+                          disabled={isUpdatingOrder}
+                          onClick={() =>
+                            handleUpdateOrderStatus(
+                              selectedOrder.id,
+                              orderNextStatus,
+                              orderNextPaymentStatus,
+                            )
+                          }
+                          className="w-full py-2.5 bg-[#0A5BFF] hover:bg-[#084AD1] disabled:opacity-60 text-white rounded-xl text-xs font-bold shadow-md flex items-center justify-center gap-2 transition-colors"
+                        >
+                          <i
+                            className={`fa-solid ${isUpdatingOrder ? 'fa-spinner fa-spin' : 'fa-floppy-disk'}`}
+                          ></i>
+                          <span>{isUpdatingOrder ? 'Đang cập nhật...' : 'Cập nhật trạng thái'}</span>
+                        </button>
+                      )}
+                      {isReadOnlyAdmin && (
+                        <div className="w-full py-2.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+                          <i className="fa-regular fa-eye"></i>
+                          <span>Chế độ chỉ xem (STAFF xử lý đơn hàng)</span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
