@@ -5687,8 +5687,9 @@ export const AdminDashboardPage: React.FC = () => {
                         </label>
                         <select
                           value={orderNextStatus}
+                          disabled={isReadOnlyAdmin}
                           onChange={(e) => setOrderNextStatus(e.target.value)}
-                          className="w-full px-3 py-2.5 border border-[#E5E7EB] dark:border-[#334155] rounded-xl text-xs font-bold bg-white dark:bg-[#1E293B] text-[#1F2937] dark:text-[#F8FAFC] admin-input-control"
+                          className="w-full px-3 py-2.5 border border-[#E5E7EB] dark:border-[#334155] rounded-xl text-xs font-bold bg-white dark:bg-[#1E293B] text-[#1F2937] dark:text-[#F8FAFC] disabled:opacity-75 disabled:cursor-not-allowed disabled:bg-slate-100 dark:disabled:bg-slate-800/60 admin-input-control"
                         >
                           <option value="PENDING">Chờ xác nhận (Pending)</option>
                           <option value="CONFIRMED">Đã xác nhận (Confirmed)</option>
@@ -5705,8 +5706,9 @@ export const AdminDashboardPage: React.FC = () => {
                         </label>
                         <select
                           value={orderNextPaymentStatus}
+                          disabled={isReadOnlyAdmin}
                           onChange={(e) => setOrderNextPaymentStatus(e.target.value)}
-                          className="w-full px-3 py-2.5 border border-[#E5E7EB] dark:border-[#334155] rounded-xl text-xs font-bold bg-white dark:bg-[#1E293B] text-[#1F2937] dark:text-[#F8FAFC] admin-input-control"
+                          className="w-full px-3 py-2.5 border border-[#E5E7EB] dark:border-[#334155] rounded-xl text-xs font-bold bg-white dark:bg-[#1E293B] text-[#1F2937] dark:text-[#F8FAFC] disabled:opacity-75 disabled:cursor-not-allowed disabled:bg-slate-100 dark:disabled:bg-slate-800/60 admin-input-control"
                         >
                           <option value="PENDING">Chưa thanh toán (PENDING)</option>
                           <option value="PAID">Đã thanh toán (PAID)</option>
