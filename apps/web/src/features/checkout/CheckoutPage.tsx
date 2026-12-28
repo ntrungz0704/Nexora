@@ -25,8 +25,8 @@ export const CheckoutPage: React.FC = () => {
   const [fullName, setFullName] = useState(currentUser?.fullName || '');
   const [phone, setPhone] = useState(currentUser?.phone || '');
   const [email, setEmail] = useState(currentUser?.email || '');
-  const [city, setCity] = useState('TP. Hồ Chí Minh');
-  const [district, setDistrict] = useState('Quận 1');
+  const [city, setCity] = useState('');
+  const [district, setDistrict] = useState('');
   const [address, setAddress] = useState('');
   const [notes, setNotes] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'COD' | 'VNPAY' | 'VIETQR'>('COD');
@@ -127,7 +127,7 @@ export const CheckoutPage: React.FC = () => {
       );
       return;
     }
-    if (!fullName.trim() || !phone.trim() || !address.trim()) {
+    if (!fullName.trim() || !phone.trim() || !city.trim() || !district.trim() || !address.trim()) {
       setErrorMsg('Vui lòng điền đầy đủ họ tên, số điện thoại và địa chỉ giao hàng.');
       return;
     }
