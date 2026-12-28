@@ -227,11 +227,13 @@ npm run build         # Biên dịch mã nguồn production cho toàn bộ hệ 
 
 ## 6. Quy định Bắt buộc về Quy trình Git & Commit Messages
 
-1. **Ngôn ngữ commit:** Toàn bộ thông điệp commit Git bắt buộc phải viết bằng **tiếng Việt không dấu** theo định dạng Conventional Commits.
-   - Ví dụ: `feat(auth): khoi tao module dang nhap va phan quyen rbac`
-   - Ví dụ: `fix(order): sua loi tinh tien giam gia don hang`
-   - Ví dụ: `docs(readme): cap nhat tai lieu tieng viet cho du an`
+1. **Ngôn ngữ commit:** Toàn bộ thông điệp commit Git bắt buộc phải viết bằng **tiếng Việt không dấu** theo định dạng chuẩn để dễ kiểm tra đóng góp từng thành viên khi chấm ĐATN:
+   - **Bắt buộc ghi rõ tiền tố phân hệ (`fe:` / `be:` / `docs:` / `test:` / `fix:` / `style:`):**
+     - `fe(auth): them dang nhap bang google oauth tren trang login`
+     - `be(auth): them endpoint xac thuc google id token va cap jwt`
+     - `fix(order): sua loi tinh tien giam gia don hang`
+     - `docs(readme): cap nhat quy tac commit fe be cho nhom`
 2. **Quy tắc làm việc trên nhánh:**
-   - Các thành viên làm việc độc lập trên nhánh cá nhân của mình (`trung`, `hieu`, `kim`, `dinh`, `phuc`).
+   - Mỗi thành viên bắt buộc commit đúng trên nhánh cá nhân của mình (`trung`, `hieu`, `kim`, `dinh`, `phuc`) trước khi merge vào `main`.
    - Mọi thay đổi đưa vào nhánh `main` phải thông qua Pull Request, vượt qua quy trình kiểm thử tự động của GitHub Actions (`Nexora CI`).
    - Tuyệt đối không force push (`git push -f`) lên nhánh `main`.
