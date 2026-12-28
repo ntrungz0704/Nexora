@@ -87,7 +87,7 @@ export class EmailService {
       throw new Error('EMAIL_TRANSPORTER_UNAVAILABLE: Không thể khởi tạo email transporter.');
     }
 
-    const from = process.env.SMTP_FROM || 'Nexora Support <no-reply@nexora.local>';
+    const from = process.env.SMTP_FROM || 'Nexora Support <no-reply@nexora.io.vn>';
     const info = await this.transporter.sendMail({
       from,
       to: options.to,
@@ -114,7 +114,7 @@ export class EmailService {
   private async sendViaResend(
     options: SendEmailOptions,
   ): Promise<{ success: boolean; messageId: string }> {
-    const from = process.env.SMTP_FROM || 'Nexora Support <no-reply@nexora.local>';
+    const from = process.env.SMTP_FROM || 'Nexora Support <no-reply@nexora.io.vn>';
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {

@@ -136,6 +136,23 @@ export class AuthService {
         },
       });
       await this.prisma.cart.create({ data: { userId: user.id } });
+      if (this.emailService.isConfigured()) {
+        this.emailService
+          .sendEmail({
+            to: user.email,
+            subject: 'Chào mừng bạn đến với Nexora!',
+            html: `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;border:1px solid #e5e7eb;border-radius:12px;">
+              <h2 style="color:#0a5bff;margin-top:0;">Chào mừng ${escapeHtml(user.fullName)} đến với Nexora!</h2>
+              <p>Tài khoản của bạn đã được tạo thành công qua <strong>Đăng nhập bằng Google</strong>.</p>
+              <p>Bạn có thể bắt đầu mua sắm, tự xây dựng cấu hình PC và theo dõi đơn hàng ngay tại Nexora.</p>
+              <p style="color:#64748b;font-size:12px;margin-top:24px;">Trân trọng,<br/>Đội ngũ Nexora — Smart Tech. Better Life.</p>
+            </div>`,
+            text: `Chào mừng ${user.fullName} đến với Nexora! Tài khoản của bạn đã được tạo thành công qua Google.`,
+          })
+          .catch(() => {
+            // Non-blocking welcome email failure
+          });
+      }
     } else if (user.status !== 'ACTIVE') {
       throw new AppError(403, 'ACCOUNT_INACTIVE', 'Tài khoản của bạn đã bị tạm khóa.');
     }
