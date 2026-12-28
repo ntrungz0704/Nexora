@@ -254,7 +254,10 @@ export const ProductCatalogSection: React.FC<ProductCatalogSectionProps> = ({
     }
     if (activeTab === 'pc') {
       return products.filter(
-        (p) => p.category?.slug.includes('pc') || p.name.toLowerCase().includes('pc'),
+        (p) =>
+          ['pc', 'pc-nexora', 'pc-gaming', 'pc-techpilot'].includes(
+            (p.category?.slug || '').toLowerCase(),
+          ) || /\bpc\b/i.test(p.name),
       );
     }
     if (activeTab === 'components') {
@@ -272,7 +275,9 @@ export const ProductCatalogSection: React.FC<ProductCatalogSectionProps> = ({
             'main-cpu-vga',
             'case-nguon-tan',
             'o-cung',
-          ].includes(p.category?.slug || '') ||
+            'tan-nhiet',
+            'nguon',
+          ].includes((p.category?.slug || '').toLowerCase()) ||
           p.name.toLowerCase().includes('rtx') ||
           p.name.toLowerCase().includes('cpu') ||
           p.name.toLowerCase().includes('ram'),
@@ -296,9 +301,12 @@ export const ProductCatalogSection: React.FC<ProductCatalogSectionProps> = ({
             'headset',
             'speaker',
             'ban-phim',
+            'chuot',
             'chuot-lot-chuot',
             'tai-nghe',
-          ].includes(p.category?.slug || '') ||
+            'ghe',
+            'loa',
+          ].includes((p.category?.slug || '').toLowerCase()) ||
           p.name.toLowerCase().includes('chuột') ||
           p.name.toLowerCase().includes('bàn phím'),
       );
@@ -543,16 +551,11 @@ export const ProductCatalogSection: React.FC<ProductCatalogSectionProps> = ({
           </div>
         </div>
 
-        <div className="products-grid">
-          {bestSellerList.map((p) => (
-            <ProductCard
-              key={p.id}
-              product={p}
-              onAddToCart={onAddToCart}
-              onToggleWishlist={onToggleWishlist}
-            />
-          ))}
-        </div>
+        <ProductSliderRow
+          products={bestSellerList}
+          onAddToCart={onAddToCart}
+          onToggleWishlist={onToggleWishlist}
+        />
       </section>
 
       {/* ===== SẢN PHẨM MỚI VỀ (NEW ARRIVALS) ===== */}
