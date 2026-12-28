@@ -6,6 +6,28 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* Crisp button hover feedback without changing width, height, or layout */
+button:not(:disabled),
+a.nx-btn,
+.product-card__actions a,
+.product-card__actions button {
+  transition: opacity 0.15s ease, filter 0.15s ease;
+}
+
+button:not(:disabled):hover,
+a.nx-btn:hover,
+.product-card__actions a:hover,
+.product-card__actions button:hover {
+  opacity: 0.86;
+}
+
+button:not(:disabled):active,
+a.nx-btn:active,
+.product-card__actions a:active,
+.product-card__actions button:active {
+  opacity: 0.72;
+}
+
 /* =======================================================
    NEXORA MASCOT FLOATING AI CHATBOT LAUNCHER
    ======================================================= */
