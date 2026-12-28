@@ -281,6 +281,7 @@ export const AdminDashboardPage: React.FC = () => {
   const [isAdminLoggingIn, setIsAdminLoggingIn] = useState(false);
 
   const isStaffOrAdmin = currentUser?.role === 'ADMIN' || currentUser?.role === 'STAFF';
+  const isReadOnlyAdmin = currentUser?.role === 'ADMIN';
 
   const [isDarkMode, setIsDarkMode] = useState(() =>
     typeof document !== 'undefined'
@@ -1981,10 +1982,27 @@ export const AdminDashboardPage: React.FC = () => {
       <main className="flex-1 min-w-0 flex flex-col min-h-screen bg-[#F9FAFB] dark:bg-[#0B0F19]">
         {/* Full-Width Sticky 70px Top Header — Exact TechPilot Parity */}
         <header className="sticky top-0 z-20 h-[70px] shrink-0 bg-white dark:bg-[#111827] border-b border-[#E5E7EB] dark:border-[#1E293B] px-6 lg:px-8 flex items-center justify-between gap-4 admin-header-bar">
-          <div className="min-w-0">
+          <div className="min-w-0 flex items-center gap-2.5">
             <h1 className="text-[15px] font-bold text-[#1F2937] dark:text-[#F9FAFB] truncate admin-text-title">
               Xin chào, {currentUser?.fullName || 'Quản trị viên'}
             </h1>
+            {isReadOnlyAdmin ? (
+              <span
+                className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800"
+                title="Chủ cửa hàng chỉ có quyền xem báo cáo và dữ liệu, không thêm/sửa/xóa hoặc xử lý nghiệp vụ"
+              >
+                <i className="fa-solid fa-eye text-[10px]"></i>
+                ADMIN • CHỈ XEM
+              </span>
+            ) : (
+              <span
+                className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800"
+                title="Nhân viên thực hiện nghiệp vụ vận hành cửa hàng"
+              >
+                <i className="fa-solid fa-user-gear text-[10px]"></i>
+                STAFF • VẬN HÀNH
+              </span>
+            )}
           </div>
 
           {/* Center Global Search Pill */}

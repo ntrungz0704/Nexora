@@ -111,9 +111,9 @@ export const StorefrontHome: React.FC = () => {
         <div
           style={{
             position: 'fixed',
-            bottom: '24px',
+            top: '132px',
             right: '24px',
-            zIndex: 9999,
+            zIndex: 100010,
             backgroundColor: '#0A5BFF',
             color: '#FFFFFF',
             padding: '12px 20px',
