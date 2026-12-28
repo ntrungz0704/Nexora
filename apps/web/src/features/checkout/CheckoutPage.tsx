@@ -39,6 +39,7 @@ export const CheckoutPage: React.FC = () => {
     null,
   );
   const [isCheckingCoupon, setIsCheckingCoupon] = useState(false);
+  const [isCouponPickerOpen, setIsCouponPickerOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -700,20 +701,44 @@ export const CheckoutPage: React.FC = () => {
                         gap: '8px',
                       }}
                     >
-                      <div
+                      <button
+                        type="button"
+                        onClick={() => setIsCouponPickerOpen((open) => !open)}
                         style={{
-                          fontSize: '11px',
+                          fontSize: '12px',
                           fontWeight: 700,
-                          color: 'var(--text-secondary, #6B7280)',
+                          color: '#0A5BFF',
+                          backgroundColor: 'rgba(10, 91, 255, 0.06)',
+                          border: '1px solid rgba(10, 91, 255, 0.25)',
+                          borderRadius: '10px',
+                          padding: '9px 12px',
                           display: 'flex',
                           alignItems: 'center',
-                          gap: '6px',
+                          justifyContent: 'space-between',
+                          cursor: 'pointer',
+                          width: '100%',
                         }}
                       >
-                        <i className="fa-solid fa-gift" style={{ color: '#F59E0B' }}></i>
-                        <span>Mã ưu đãi có sẵn (Bấm để chọn nhanh):</span>
-                      </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <i className="fa-solid fa-ticket" style={{ color: '#0A5BFF' }}></i>
+                          <span>Chọn mã ưu đãi ({availableCoupons.length} mã)</span>
+                        </span>
+                        <i
+                          className={`fa-solid ${isCouponPickerOpen ? 'fa-chevron-up' : 'fa-chevron-down'}`}
+                          style={{ fontSize: '11px' }}
+                        ></i>
+                      </button>
+                      {isCouponPickerOpen && (
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '8px',
+                          maxHeight: '260px',
+                          overflowY: 'auto',
+                          paddingRight: '4px',
+                        }}
+                      >
                         {availableCoupons.map((cp) => {
                           const isCurrentActive = appliedCoupon?.code === cp.code;
                           const isEligible = rawTotal >= Number(cp.minOrderValue);
@@ -826,6 +851,7 @@ export const CheckoutPage: React.FC = () => {
                           );
                         })}
                       </div>
+                      )}
                     </div>
                   )}
                 </div>
