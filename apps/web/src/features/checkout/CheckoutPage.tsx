@@ -16,10 +16,9 @@ export const CheckoutPage: React.FC = () => {
 
   const isInternalAccount = currentUser?.role === 'ADMIN' || currentUser?.role === 'STAFF';
 
+  // Guest checkout is allowed — only ADMIN/STAFF internal accounts are blocked from ordering.
   useEffect(() => {
-    if (!currentUser) {
-      navigate('/auth/login?redirect=/checkout', { replace: true });
-    }
+    // intentionally no forced login redirect for guests
   }, [currentUser, navigate]);
 
   // Form states
