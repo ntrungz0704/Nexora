@@ -26,6 +26,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
+    "db:seed:full": "tsx prisma/seed_nexora_full.ts",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down"
   },
