@@ -40,8 +40,36 @@ export const CheckoutPage: React.FC = () => {
   );
   const [isCheckingCoupon, setIsCheckingCoupon] = useState(false);
   const [isCouponPickerOpen, setIsCouponPickerOpen] = useState(false);
+  const [selectedAddressId, setSelectedAddressId] = useState<string>('new');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+
+  const { data: savedAddresses = [] } = useQuery<
+    Array<{
+      id: number;
+      recipientName: string;
+      phone: string;
+      streetAddress: string;
+      ward?: string | null;
+      district?: string | null;
+      province?: string | null;
+      isDefault?: boolean;
+    }>
+  >({
+    queryKey: ['profile-addresses'],
+    enabled: currentUser?.role === 'CUSTOMER',
+    queryFn: async () => {
+      const apiUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api/v1';
+      const token = authService.getToken();
+      if (!token) return [];
+      const res = await fetch(`${apiUrl}/profile/addresses`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return [];
+      const json = await res.json();
+      return json?.data?.addresses || json?.data || [];
+    },
+  });
 
   const { data: categories = [] } = useQuery({
     queryKey: ['categories'],
@@ -299,6 +327,42 @@ export const CheckoutPage: React.FC = () => {
                     <i className="fa-solid fa-location-dot" style={{ color: '#0A5BFF' }}></i>
                     1. Địa chỉ nhận hàng
                   </h3>
+
+                  {currentUser?.role === 'CUSTOMER' && savedAddresses.length > 0 && (
+                    <div className="auth-field" style={{ marginBottom: '14px' }}>
+                      <label className="auth-label">Chọn từ sổ địa chỉ</label>
+                      <select
+                        className="auth-input"
+                        value={selectedAddressId}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setSelectedAddressId(val);
+                          if (val === 'new') {
+                            setCity('');
+                            setDistrict('');
+                            setAddress('');
+                            return;
+                          }
+                          const picked = savedAddresses.find((a) => String(a.id) === val);
+                          if (picked) {
+                            setFullName(picked.recipientName || fullName);
+                            setPhone((picked.phone || '').replace(/\D/g, '').slice(0, 11));
+                            setCity(picked.province || '');
+                            setDistrict(picked.ward || picked.district || '');
+                            setAddress(picked.streetAddress || '');
+                          }
+                        }}
+                      >
+                        <option value="new">Nhập địa chỉ khác</option>
+                        {savedAddresses.map((a) => (
+                          <option key={a.id} value={String(a.id)}>
+                            {a.recipientName} — {a.streetAddress}
+                            {a.isDefault ? ' (Mặc định)' : ''}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                     <div className="auth-field">
