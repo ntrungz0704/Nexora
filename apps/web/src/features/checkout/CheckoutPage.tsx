@@ -41,6 +41,7 @@ export const CheckoutPage: React.FC = () => {
   const [isCheckingCoupon, setIsCheckingCoupon] = useState(false);
   const [isCouponPickerOpen, setIsCouponPickerOpen] = useState(false);
   const [selectedAddressId, setSelectedAddressId] = useState<string>('new');
+  const [saveToAddressBook, setSaveToAddressBook] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -328,9 +329,26 @@ export const CheckoutPage: React.FC = () => {
                     1. Địa chỉ nhận hàng
                   </h3>
 
-                  {currentUser?.role === 'CUSTOMER' && savedAddresses.length > 0 && (
+                  {currentUser?.role === 'CUSTOMER' && (
                     <div className="auth-field" style={{ marginBottom: '14px' }}>
-                      <label className="auth-label">Chọn từ sổ địa chỉ</label>
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          marginBottom: '6px',
+                        }}
+                      >
+                        <label className="auth-label" style={{ margin: 0 }}>
+                          Chọn từ sổ địa chỉ
+                        </label>
+                        <Link
+                          to="/profile/addresses"
+                          style={{ fontSize: '12px', fontWeight: 700, color: '#0A5BFF' }}
+                        >
+                          Quản lý sổ địa chỉ
+                        </Link>
+                      </div>
                       <select
                         className="auth-input"
                         value={selectedAddressId}
@@ -353,7 +371,11 @@ export const CheckoutPage: React.FC = () => {
                           }
                         }}
                       >
-                        <option value="new">Nhập địa chỉ khác</option>
+                        <option value="new">
+                          {savedAddresses.length === 0
+                            ? 'Chưa có địa chỉ đã lưu — Nhập địa chỉ mới'
+                            : 'Nhập địa chỉ khác'}
+                        </option>
                         {savedAddresses.map((a) => (
                           <option key={a.id} value={String(a.id)}>
                             {a.recipientName} — {a.streetAddress}
@@ -461,6 +483,37 @@ export const CheckoutPage: React.FC = () => {
                       onChange={(e) => setNotes(e.target.value)}
                     />
                   </div>
+
+                  {currentUser?.role === 'CUSTOMER' && selectedAddressId === 'new' && (
+                    <label
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '10px',
+                        marginTop: '14px',
+                        padding: '12px 14px',
+                        backgroundColor: '#F8FAFC',
+                        border: '1px solid #E2E8F0',
+                        borderRadius: '12px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={saveToAddressBook}
+                        onChange={(e) => setSaveToAddressBook(e.target.checked)}
+                        style={{ width: '16px', height: '16px', accentColor: '#0A5BFF' }}
+                      />
+                      <div>
+                        <div style={{ fontSize: '13px', fontWeight: 700, color: '#0F172A' }}>
+                          Lưu thông tin giao hàng vào sổ địa chỉ
+                        </div>
+                        <div style={{ fontSize: '11.5px', color: '#64748B' }}>
+                          Dùng lại nhanh chóng cho lần mua hàng tiếp theo.
+                        </div>
+                      </div>
+                    </label>
+                  )}
                 </div>
 
                 {/* 2. Payment Method */}
