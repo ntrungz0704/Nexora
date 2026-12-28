@@ -27,18 +27,6 @@ export const StorefrontFooter: React.FC<{ hideFeatures?: boolean }> = ({
                 alt="Nexora Logo"
                 style={{ height: '38px', objectFit: 'contain', display: 'block' }}
               />
-              <div className="logo-brand-info">
-                <span
-                  className="logo-brand-tagline"
-                  style={{
-                    color: 'rgba(255,255,255,0.65)',
-                    fontSize: '11px',
-                    letterSpacing: '0.05em',
-                  }}
-                >
-                  TECHNOLOGY FOR A BETTER TOMORROW
-                </span>
-              </div>
             </Link>
             <p>
               Nexora - Hệ thống bán lẻ máy tính, laptop và gaming gear chính hãng hàng đầu Việt Nam.
@@ -60,22 +48,22 @@ export const StorefrontFooter: React.FC<{ hideFeatures?: boolean }> = ({
             </div>
           </div>
 
-          <div className="footer-col">
+            <div className="footer-col footer-links-underline">
             <h4>Về chúng tôi</h4>
-            <Link to="/about">Giới thiệu Nexora</Link>
-            <Link to="/careers">Tuyển dụng nhân viên</Link>
-            <Link to="/contact">Liên hệ hợp tác</Link>
-            <Link to="/stores">Hệ thống cửa hàng</Link>
-            <Link to="/privacy">Chính sách bảo mật</Link>
+            <Link to="/about" className="hover:underline">Giới thiệu Nexora</Link>
+            <Link to="/careers" className="hover:underline">Tuyển dụng nhân viên</Link>
+            <Link to="/contact" className="hover:underline">Liên hệ hợp tác</Link>
+            <Link to="/stores" className="hover:underline">Hệ thống cửa hàng</Link>
+            <Link to="/privacy" className="hover:underline">Chính sách bảo mật</Link>
           </div>
 
-          <div className="footer-col">
+          <div className="footer-col footer-links-underline">
             <h4>Hỗ trợ khách hàng</h4>
-            <Link to="/guide">Hướng dẫn mua hàng online</Link>
-            <Link to="/returns">Chính sách đổi trả sản phẩm</Link>
-            <Link to="/warranty">Chính sách bảo hành sửa chữa</Link>
-            <Link to="/order-tracking">Tra cứu hóa đơn điện tử</Link>
-            <Link to="/support">Gửi yêu cầu hỗ trợ kỹ thuật</Link>
+            <Link to="/guide" className="hover:underline">Hướng dẫn mua hàng online</Link>
+            <Link to="/returns" className="hover:underline">Chính sách đổi trả sản phẩm</Link>
+            <Link to="/warranty" className="hover:underline">Chính sách bảo hành sửa chữa</Link>
+            <Link to="/order-tracking" className="hover:underline">Tra cứu hóa đơn điện tử</Link>
+            <Link to="/support" className="hover:underline">Gửi yêu cầu hỗ trợ kỹ thuật</Link>
           </div>
 
           <div className="footer-col">
