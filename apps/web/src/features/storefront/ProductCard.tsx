@@ -323,47 +323,60 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         )}
       </div>
 
-      {/* Always-visible Add to Cart & Buy Now Buttons */}
+      {/* Always-visible Add to Cart & Buy Now Buttons (equal height, zero hover shift) */}
       <div
-        className="product-card__add-form"
         style={{
-          position: 'static',
-          opacity: 1,
-          visibility: 'visible',
-          transform: 'none',
           display: 'grid',
           gridTemplateColumns: isOutOfStock ? '1fr' : '1fr 1fr',
           gap: '8px',
           marginTop: '10px',
-          padding: 0,
+          alignItems: 'stretch',
         }}
       >
         <button
           type="button"
           disabled={isOutOfStock}
-          className={`product-card__add ${isOutOfStock ? 'product-card__add--disabled' : ''}`}
           style={
             isOutOfStock
               ? {
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '6px',
+                  height: '38px',
+                  width: '100%',
                   backgroundColor: '#94A3B8',
-                  borderColor: '#94A3B8',
+                  border: '1px solid #94A3B8',
                   cursor: 'not-allowed',
                   color: '#FFFFFF',
                   fontSize: '12px',
-                  padding: '8px 6px',
+                  fontWeight: 700,
                   borderRadius: '8px',
                   whiteSpace: 'nowrap',
+                  margin: 0,
+                  padding: '0 8px',
+                  transform: 'none',
+                  boxSizing: 'border-box',
                 }
               : {
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '6px',
+                  height: '38px',
+                  width: '100%',
                   backgroundColor: '#EFF6FF',
                   color: '#0A5BFF',
                   border: '1px solid #BFDBFE',
                   fontSize: '12px',
                   fontWeight: 700,
-                  padding: '8px 6px',
                   borderRadius: '8px',
                   whiteSpace: 'nowrap',
                   cursor: 'pointer',
+                  margin: 0,
+                  padding: '0 8px',
+                  transform: 'none',
+                  boxSizing: 'border-box',
                 }
           }
           onClick={(e) => {
@@ -373,24 +386,33 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             }
           }}
         >
-          <i className={isOutOfStock ? 'fa-solid fa-ban' : 'fa-solid fa-cart-plus'}></i>{' '}
-          {isOutOfStock ? 'Tạm hết hàng' : 'Thêm giỏ'}
+          <i className={isOutOfStock ? 'fa-solid fa-ban' : 'fa-solid fa-cart-plus'}></i>
+          <span>{isOutOfStock ? 'Tạm hết hàng' : 'Thêm giỏ'}</span>
         </button>
         {!isOutOfStock && (
           <Link
-            to={`/product/detail/${product.slug}`}
+            to="/checkout"
+            onClick={() => {
+              onAddToCart(product);
+            }}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
+              height: '38px',
+              width: '100%',
               backgroundColor: '#0A5BFF',
               color: '#FFFFFF',
+              border: '1px solid #0A5BFF',
               fontSize: '12px',
               fontWeight: 700,
-              padding: '8px 6px',
               borderRadius: '8px',
               textDecoration: 'none',
               whiteSpace: 'nowrap',
+              margin: 0,
+              padding: '0 8px',
+              transform: 'none',
+              boxSizing: 'border-box',
             }}
           >
             Mua ngay
