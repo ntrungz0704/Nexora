@@ -35,6 +35,38 @@ function clearSensitiveSessionStorage(): void {
 }
 
 export const authService = {
+  async loginWithGoogle(idToken: string): Promise<AuthSession> {
+    const previousUserId = this.getCurrentUser()?.id ?? null;
+    const existingGuestSessionId = cartService.getExistingGuestSessionId();
+    const guestSessionId = existingGuestSessionId || undefined;
+
+    const res = await apiClient.post<ApiSuccessEnvelope<AuthSession>>('/auth/google', {
+      idToken,
+      ...(guestSessionId ? { guestSessionId } : {}),
+    });
+    const session = res.data.data;
+
+    localStorage.setItem('nexora_token', session.token);
+    localStorage.setItem('nexora_user', JSON.stringify(session.user));
+    if (previousUserId !== null && previousUserId !== session.user.id) {
+      clearSensitiveSessionStorage();
+    }
+    cartService.resetPassiveMergeGuard();
+    if (guestSessionId) {
+      const validMergeResult = validateMergeResult(session.cartMerge);
+      if (validMergeResult) {
+        cartService.clearGuestSession();
+        session.cartMerge = validMergeResult;
+      }
+    }
+    emitAuthSessionChange({
+      type: 'LOGIN',
+      previousUserId,
+      nextUserId: session.user.id,
+    });
+    return session;
+  },
+
   async login(input: LoginInput): Promise<AuthSession> {
     const previousUserId = this.getCurrentUser()?.id ?? null;
     const existingGuestSessionId = cartService.getExistingGuestSessionId();

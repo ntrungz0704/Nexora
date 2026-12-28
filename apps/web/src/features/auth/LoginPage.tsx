@@ -5,7 +5,7 @@ import { StorefrontHeader } from '../storefront/StorefrontHeader';
 import { StorefrontFooter } from '../storefront/StorefrontFooter';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { storefrontService } from '../../services/storefrontService';
-import { GoogleAuthUnavailableButton } from './GoogleAuthUnavailableButton';
+import { GoogleLoginButton } from './GoogleLoginButton';
 
 export const LoginPage: React.FC = () => {
   const queryClient = useQueryClient();
@@ -146,8 +146,36 @@ export const LoginPage: React.FC = () => {
               <span>hoặc đăng nhập bằng</span>
             </div>
 
-            {/* Google Login (Disabled - Deferred) */}
-            <GoogleAuthUnavailableButton />
+            {/* Google Login (OAuth 2.0) */}
+            <GoogleLoginButton
+              onCredential={async (idToken) => {
+                setErrorMsg('');
+                setIsLoading(true);
+                try {
+                  const session = await authService.loginWithGoogle(idToken);
+                  queryClient.invalidateQueries({ queryKey: ['cart'] });
+                  const redirect = searchParams.get('redirect');
+                  if (session.user.role === 'ADMIN' || session.user.role === 'STAFF') {
+                    navigate(redirect && redirect.startsWith('/admin') ? redirect : '/admin');
+                  } else if (redirect && !redirect.startsWith('/auth')) {
+                    navigate(redirect);
+                  } else {
+                    navigate('/');
+                  }
+                } catch (err: unknown) {
+                  const errorResponse = err as {
+                    response?: { data?: { error?: { message?: string } } };
+                  };
+                  setErrorMsg(
+                    errorResponse.response?.data?.error?.message ||
+                      'Đăng nhập bằng Google thất bại. Vui lòng thử lại.',
+                  );
+                } finally {
+                  setIsLoading(false);
+                }
+              }}
+              onError={(msg) => setErrorMsg(msg)}
+            />
 
             {/* Register link */}
             <p className="auth-footer-text">
