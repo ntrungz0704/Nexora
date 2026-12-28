@@ -94,7 +94,7 @@ export const CheckoutSuccessPage: React.FC = () => {
         <div
           className="container"
           style={{
-            maxWidth: '640px',
+            maxWidth: isVietQrPending ? '960px' : '640px',
             margin: '0 auto',
             backgroundColor: 'var(--surface-card, #FFFFFF)',
             borderRadius: '20px',
@@ -150,6 +150,15 @@ export const CheckoutSuccessPage: React.FC = () => {
             )}
           </p>
 
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: isVietQrPending ? 'repeat(auto-fit, minmax(300px, 1fr))' : '1fr',
+              gap: '20px',
+              alignItems: 'start',
+              marginBottom: '24px',
+            }}
+          >
           {/* Real VietQR Payment Block (SePay / VietinBank) */}
           {orderInfo?.paymentMethod === 'VIETQR' && (
             <div
@@ -158,7 +167,7 @@ export const CheckoutSuccessPage: React.FC = () => {
                 border: '1.5px solid #BFDBFE',
                 borderRadius: '16px',
                 padding: '20px',
-                marginBottom: '24px',
+                marginBottom: '0px',
                 textAlign: 'center',
               }}
             >
@@ -219,7 +228,7 @@ export const CheckoutSuccessPage: React.FC = () => {
               border: '1px solid var(--border, #E2E8F0)',
               padding: '20px',
               textAlign: 'left',
-              marginBottom: '28px',
+              marginBottom: '0px',
             }}
           >
             <div
@@ -296,6 +305,7 @@ export const CheckoutSuccessPage: React.FC = () => {
                 {formatPrice(orderInfo?.totalAmount || 34500000)}
               </strong>
             </div>
+          </div>
           </div>
 
           {/* Timeline */}
