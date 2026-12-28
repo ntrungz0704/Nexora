@@ -21,6 +21,18 @@ export class AuthController {
     }
   };
 
+  googleLogin = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const idToken = String(req.body?.idToken || '').trim();
+      const guestSessionId =
+        req.body?.guestSessionId || (req.headers['x-guest-session-id'] as string) || undefined;
+      const result = await this.service.loginWithGoogle(idToken, guestSessionId);
+      sendSuccess(res, result);
+    } catch (error) {
+      next(error);
+    }
+  };
+
   register = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const guestSessionId =

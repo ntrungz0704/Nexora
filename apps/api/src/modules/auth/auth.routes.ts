@@ -8,6 +8,7 @@ export function createAuthRouter(rateLimiters: AppRateLimiters = createRateLimit
   const controller = new AuthController();
 
   router.post('/login', rateLimiters.authLoginRegister, controller.login);
+  router.post('/google', rateLimiters.authLoginRegister, controller.googleLogin);
   router.post('/register', rateLimiters.authLoginRegister, controller.register);
   router.post('/forgot-password', rateLimiters.passwordResetRequest, controller.forgotPassword);
   router.post('/reset-password', rateLimiters.passwordResetConfirm, controller.resetPassword);

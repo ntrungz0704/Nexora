@@ -92,6 +92,79 @@ export class AuthService {
     };
   }
 
+  async loginWithGoogle(idToken: string, guestSessionId?: string): Promise<AuthResult> {
+    if (!idToken) {
+      throw new AppError(400, 'MISSING_GOOGLE_TOKEN', 'Thiếu mã xác thực Google (idToken).');
+    }
+
+    const googleClientId = process.env.GOOGLE_CLIENT_ID;
+    const verifyRes = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`,
+    );
+    if (!verifyRes.ok) {
+      throw new AppError(401, 'INVALID_GOOGLE_TOKEN', 'Mã xác thực Google không hợp lệ hoặc đã hết hạn.');
+    }
+
+    const payload = (await verifyRes.json()) as {
+      aud?: string;
+      email?: string;
+      email_verified?: string;
+      name?: string;
+      picture?: string;
+    };
+
+    if (googleClientId && payload.aud !== googleClientId) {
+      throw new AppError(401, 'GOOGLE_AUDIENCE_MISMATCH', 'Token Google không khớp với ứng dụng Nexora.');
+    }
+
+    if (!payload.email || payload.email_verified !== 'true') {
+      throw new AppError(401, 'GOOGLE_EMAIL_UNVERIFIED', 'Tài khoản Google chưa xác minh email.');
+    }
+
+    const email = payload.email.toLowerCase();
+    let user = await this.prisma.user.findUnique({ where: { email } });
+
+    if (!user) {
+      user = await this.prisma.user.create({
+        data: {
+          email,
+          fullName: payload.name || email.split('@')[0] || 'Khách hàng Nexora',
+          avatarUrl: payload.picture || null,
+          passwordHash: null,
+          role: 'CUSTOMER',
+          status: 'ACTIVE',
+        },
+      });
+      await this.prisma.cart.create({ data: { userId: user.id } });
+    } else if (user.status !== 'ACTIVE') {
+      throw new AppError(403, 'ACCOUNT_INACTIVE', 'Tài khoản của bạn đã bị tạm khóa.');
+    }
+
+    const token = this.generateToken(user);
+
+    let cartMerge: MergeCartResultDto | undefined;
+    if (guestSessionId && guestSessionId.trim()) {
+      try {
+        cartMerge = await this.cartService.mergeGuestCartToUser(guestSessionId, user.id);
+      } catch {
+        // Non-blocking merge error during Google login
+      }
+    }
+
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        fullName: user.fullName,
+        phone: user.phone,
+        avatarUrl: user.avatarUrl,
+        role: user.role as NexoraRole,
+      },
+      token,
+      ...(cartMerge ? { cartMerge } : {}),
+    };
+  }
+
   async register(input: RegisterInput): Promise<AuthResult> {
     const existing = await this.prisma.user.findUnique({
       where: { email: input.email.toLowerCase() },
