@@ -3087,13 +3087,15 @@ export const AdminDashboardPage: React.FC = () => {
                         <i className="fa-regular fa-clock text-[#0A5BFF]"></i>
                         <span>Lịch sử Nhập/Xuất kho</span>
                       </button>
-                      <button
-                        onClick={() => setIsAddProductOpen(true)}
-                        className="px-4 py-2 bg-[#0A5BFF] hover:bg-[#084AD1] text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
-                      >
-                        <i className="fa-solid fa-plus"></i>
-                        <span>Thêm sản phẩm mới</span>
-                      </button>
+                      {!isReadOnlyAdmin && (
+                        <button
+                          onClick={() => setIsAddProductOpen(true)}
+                          className="px-4 py-2 bg-[#0A5BFF] hover:bg-[#084AD1] text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
+                        >
+                          <i className="fa-solid fa-plus"></i>
+                          <span>Thêm sản phẩm mới</span>
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -3300,43 +3302,48 @@ export const AdminDashboardPage: React.FC = () => {
                                 >
                                   {p.stockQuantity} chiếc
                                 </span>
-                                <button
-                                  onClick={() => {
-                                    setAdjustProductId(String(p.id));
-                                    setAdjustType('IMPORT');
-                                    setAdjustQuantity('1');
-                                    setAdjustNote('');
-                                    setIsAdjustStockOpen(true);
-                                  }}
-                                  className="px-2 py-0.5 rounded-md border border-[#0A5BFF]/40 text-[10px] text-[#0A5BFF] dark:text-[#60A5FA] hover:bg-blue-50 dark:hover:bg-blue-500/15 font-semibold flex items-center gap-1"
-                                >
-                                  <i className="fa-solid fa-boxes-packing text-[9px]"></i>
-                                  <span>Nhập/Xuất</span>
-                                </button>
+                                {!isReadOnlyAdmin && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setAdjustProductId(String(p.id));
+                                      setAdjustType('IMPORT');
+                                      setAdjustQuantity('1');
+                                      setAdjustNote('');
+                                      setIsAdjustStockOpen(true);
+                                    }}
+                                    className="px-2 py-0.5 rounded-md border border-[#0A5BFF]/40 text-[10px] text-[#0A5BFF] dark:text-[#60A5FA] hover:bg-blue-50 dark:hover:bg-blue-500/15 font-semibold flex items-center gap-1"
+                                  >
+                                    <i className="fa-solid fa-boxes-packing text-[9px]"></i>
+                                    <span>Nhập/Xuất</span>
+                                  </button>
+                                )}
                               </div>
                             </td>
                             <td className="py-3.5 px-3 text-center">
                               <div className="flex flex-col items-center justify-center gap-0.5">
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleToggleProductStatus(p.id, p.status || 'ACTIVE')
-                                  }
-                                  className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                                    p.status === 'INACTIVE' || p.status === 'OUT_OF_STOCK'
-                                      ? 'bg-gray-300 dark:bg-slate-600'
-                                      : 'bg-[#10B981]'
-                                  }`}
-                                  title="Bấm để bật/tắt bán"
-                                >
-                                  <span
-                                    className={`inline-block h-4 w-4 rounded-full bg-white shadow transform ring-0 transition duration-200 ease-in-out ${
+                                {!isReadOnlyAdmin && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleToggleProductStatus(p.id, p.status || 'ACTIVE')
+                                    }
+                                    className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
                                       p.status === 'INACTIVE' || p.status === 'OUT_OF_STOCK'
-                                        ? 'translate-x-0'
-                                        : 'translate-x-4'
+                                        ? 'bg-gray-300 dark:bg-slate-600'
+                                        : 'bg-[#10B981]'
                                     }`}
-                                  ></span>
-                                </button>
+                                    title="Bấm để bật/tắt bán"
+                                  >
+                                    <span
+                                      className={`inline-block h-4 w-4 rounded-full bg-white shadow transform ring-0 transition duration-200 ease-in-out ${
+                                        p.status === 'INACTIVE' || p.status === 'OUT_OF_STOCK'
+                                          ? 'translate-x-0'
+                                          : 'translate-x-4'
+                                      }`}
+                                    ></span>
+                                  </button>
+                                )}
                                 <span
                                   className={`text-[10px] font-bold ${
                                     p.status === 'INACTIVE'
@@ -3355,13 +3362,20 @@ export const AdminDashboardPage: React.FC = () => {
                               </div>
                             </td>
                             <td className="py-3.5 px-3 text-right">
-                              <button
-                                onClick={() => handleOpenEditProduct(p)}
-                                className="px-3 py-1 bg-white dark:bg-transparent hover:bg-gray-50 text-gray-700 dark:text-slate-200 border border-[#E5E7EB] dark:border-[#334155] rounded-lg text-xs font-semibold inline-flex items-center gap-1 admin-btn-outline"
-                              >
-                                <i className="fa-regular fa-pen-to-square"></i>
-                                <span>Sửa</span>
-                              </button>
+                              {isReadOnlyAdmin ? (
+                                <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-semibold inline-flex items-center gap-1">
+                                  <i className="fa-regular fa-eye"></i>
+                                  <span>Chỉ xem</span>
+                                </span>
+                              ) : (
+                                <button
+                                  onClick={() => handleOpenEditProduct(p)}
+                                  className="px-3 py-1 bg-white dark:bg-transparent hover:bg-gray-50 text-gray-700 dark:text-slate-200 border border-[#E5E7EB] dark:border-[#334155] rounded-lg text-xs font-semibold inline-flex items-center gap-1 admin-btn-outline"
+                                >
+                                  <i className="fa-regular fa-pen-to-square"></i>
+                                  <span>Sửa</span>
+                                </button>
+                              )}
                             </td>
                           </tr>
                         ))}
