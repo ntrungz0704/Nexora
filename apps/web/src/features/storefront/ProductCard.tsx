@@ -323,8 +323,21 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         )}
       </div>
 
-      {/* Hover Add to Cart Button */}
-      <div className="product-card__add-form">
+      {/* Always-visible Add to Cart & Buy Now Buttons */}
+      <div
+        className="product-card__add-form"
+        style={{
+          position: 'static',
+          opacity: 1,
+          visibility: 'visible',
+          transform: 'none',
+          display: 'grid',
+          gridTemplateColumns: isOutOfStock ? '1fr' : '1fr 1fr',
+          gap: '8px',
+          marginTop: '10px',
+          padding: 0,
+        }}
+      >
         <button
           type="button"
           disabled={isOutOfStock}
@@ -336,8 +349,22 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   borderColor: '#94A3B8',
                   cursor: 'not-allowed',
                   color: '#FFFFFF',
+                  fontSize: '12px',
+                  padding: '8px 6px',
+                  borderRadius: '8px',
+                  whiteSpace: 'nowrap',
                 }
-              : undefined
+              : {
+                  backgroundColor: '#EFF6FF',
+                  color: '#0A5BFF',
+                  border: '1px solid #BFDBFE',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  padding: '8px 6px',
+                  borderRadius: '8px',
+                  whiteSpace: 'nowrap',
+                  cursor: 'pointer',
+                }
           }
           onClick={(e) => {
             e.preventDefault();
@@ -347,8 +374,28 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           }}
         >
           <i className={isOutOfStock ? 'fa-solid fa-ban' : 'fa-solid fa-cart-plus'}></i>{' '}
-          {isOutOfStock ? 'Tạm hết hàng' : 'Thêm vào giỏ'}
+          {isOutOfStock ? 'Tạm hết hàng' : 'Thêm giỏ'}
         </button>
+        {!isOutOfStock && (
+          <Link
+            to={`/product/detail/${product.slug}`}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: '#0A5BFF',
+              color: '#FFFFFF',
+              fontSize: '12px',
+              fontWeight: 700,
+              padding: '8px 6px',
+              borderRadius: '8px',
+              textDecoration: 'none',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Mua ngay
+          </Link>
+        )}
       </div>
     </div>
   );

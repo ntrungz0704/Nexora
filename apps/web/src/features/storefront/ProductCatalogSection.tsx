@@ -844,7 +844,7 @@ export const ProductCatalogSection: React.FC<ProductCatalogSectionProps> = ({
                 Khám phá ngay <i className="fa-solid fa-arrow-right"></i>
               </Link>
             </div>
-            {appleProducts.map((p) => (
+            {appleProducts.slice(0, 2).map((p) => (
               <ProductCard
                 key={p.id}
                 product={p}
