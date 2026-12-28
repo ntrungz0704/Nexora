@@ -34,6 +34,7 @@ import { NotFoundPage } from '../features/errors/NotFoundPage';
 import { MainLayout } from '../layouts/MainLayout';
 import { FloatingChatbot } from '../features/ai/FloatingChatbot';
 import { ScrollEnhancements } from '../components/ScrollEnhancements';
+import { LiveChatWidget } from '../components/LiveChatWidget';
 
 function ArchitectureInfoPage() {
   return (
@@ -181,6 +182,7 @@ export function AppRoutes() {
         </Routes>
       </Suspense>
       {!isAdmin && <FloatingChatbot />}
+      {!isAdmin && <LiveChatWidget />}
       {!isAdmin && <ScrollEnhancements />}
     </>
   );
