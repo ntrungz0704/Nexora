@@ -2700,13 +2700,18 @@ export const AdminDashboardPage: React.FC = () => {
                           <div
                             key={p.id}
                             onClick={() => {
+                              if (isReadOnlyAdmin) return;
                               setAdjustProductId(String(p.id));
                               setAdjustType('IMPORT');
                               setAdjustQuantity('10');
                               setIsAdjustStockOpen(true);
                             }}
-                            className="py-2.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#F9FAFB] dark:hover:bg-[#1E293B]/50 px-2 -mx-2 rounded-xl transition-colors"
-                            title="Bấm để nhập thêm tồn kho nhanh"
+                            className={`py-2.5 flex items-center justify-between gap-3 ${isReadOnlyAdmin ? 'cursor-default' : 'cursor-pointer'} hover:bg-[#F9FAFB] dark:hover:bg-[#1E293B]/50 px-2 -mx-2 rounded-xl transition-colors`}
+                            title={
+                              isReadOnlyAdmin
+                                ? 'Chế độ chỉ xem (STAFF nhập thêm tồn kho)'
+                                : 'Bấm để nhập thêm tồn kho nhanh'
+                            }
                           >
                             <div className="flex items-center gap-3 min-w-0">
                               <img
@@ -3955,18 +3960,20 @@ export const AdminDashboardPage: React.FC = () => {
                     <i className="fa-solid fa-arrow-left text-xs"></i>
                     <span>Quay lại Sản phẩm</span>
                   </button>
-                  <button
-                    onClick={() => {
-                      setAdjustType('IMPORT');
-                      setAdjustQuantity('1');
-                      setAdjustNote('');
-                      setIsAdjustStockOpen(true);
-                    }}
-                    className="px-4 py-2 bg-[#0A5BFF] hover:bg-[#084AD1] text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
-                  >
-                    <i className="fa-solid fa-boxes-packing"></i>
-                    <span>Điều chỉnh tồn kho</span>
-                  </button>
+                  {!isReadOnlyAdmin && (
+                    <button
+                      onClick={() => {
+                        setAdjustType('IMPORT');
+                        setAdjustQuantity('1');
+                        setAdjustNote('');
+                        setIsAdjustStockOpen(true);
+                      }}
+                      className="px-4 py-2 bg-[#0A5BFF] hover:bg-[#084AD1] text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
+                    >
+                      <i className="fa-solid fa-boxes-packing"></i>
+                      <span>Điều chỉnh tồn kho</span>
+                    </button>
+                  )}
                 </div>
               </div>
               <div className="overflow-x-auto">
