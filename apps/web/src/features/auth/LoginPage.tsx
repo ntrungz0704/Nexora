@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { authService } from '../../services/authService';
 import { StorefrontHeader } from '../storefront/StorefrontHeader';
 import { StorefrontFooter } from '../storefront/StorefrontFooter';
@@ -16,6 +16,20 @@ export const LoginPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+
+  const existingUser = authService.getCurrentUser();
+  if (existingUser) {
+    const redirect = searchParams.get('redirect');
+    if (existingUser.role === 'ADMIN' || existingUser.role === 'STAFF') {
+      return (
+        <Navigate to={redirect && redirect.startsWith('/admin') ? redirect : '/admin'} replace />
+      );
+    }
+    if (redirect && !redirect.startsWith('/auth')) {
+      return <Navigate to={redirect} replace />;
+    }
+    return <Navigate to="/" replace />;
+  }
 
   const { data: categories = [] } = useQuery({
     queryKey: ['categories'],
