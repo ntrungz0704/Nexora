@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { StorefrontHeader } from '../storefront/StorefrontHeader';
 import { StorefrontFooter } from '../storefront/StorefrontFooter';
@@ -37,6 +37,43 @@ export const CheckoutSuccessPage: React.FC = () => {
     queryFn: () => storefrontService.getCategories(),
   });
 
+  const [isPaid, setIsPaid] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(15 * 60);
+
+  const isVietQrPending = orderInfo?.paymentMethod === 'VIETQR' && !isPaid;
+
+  useEffect(() => {
+    if (!isVietQrPending) return;
+    const timer = setInterval(() => {
+      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [isVietQrPending]);
+
+  useEffect(() => {
+    if (!isVietQrPending || !orderInfo?.orderCode) return;
+    const apiUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api/v1';
+    const poll = setInterval(async () => {
+      try {
+        const res = await fetch(
+          `${apiUrl}/orders/track?code=${encodeURIComponent(orderInfo.orderCode)}`,
+        );
+        if (!res.ok) return;
+        const json = await res.json();
+        const paymentStatus = json?.data?.order?.paymentStatus || json?.data?.paymentStatus;
+        if (paymentStatus === 'PAID') {
+          setIsPaid(true);
+        }
+      } catch {
+        // ignore transient poll errors
+      }
+    }, 3000);
+    return () => clearInterval(poll);
+  }, [isVietQrPending, orderInfo?.orderCode]);
+
+  const mm = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+  const ss = String(secondsLeft % 60).padStart(2, '0');
+
   const formatPrice = (val: number) => {
     return val.toLocaleString('vi-VN') + 'đ';
   };
@@ -67,20 +104,23 @@ export const CheckoutSuccessPage: React.FC = () => {
             boxShadow: '0 10px 30px rgba(0,0,0,0.05)',
           }}
         >
-          {/* Green Check Icon */}
+          {/* Status Icon */}
           <div
             style={{
               width: '72px',
               height: '72px',
               borderRadius: '50%',
-              backgroundColor: '#DCFCE7',
+              backgroundColor: isVietQrPending ? '#FEF3C7' : '#DCFCE7',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               margin: '0 auto 20px auto',
             }}
           >
-            <i className="fa-solid fa-check" style={{ color: '#16A34A', fontSize: '32px' }}></i>
+            <i
+              className={`fa-solid ${isVietQrPending ? 'fa-clock' : 'fa-check'}`}
+              style={{ color: isVietQrPending ? '#D97706' : '#16A34A', fontSize: '32px' }}
+            ></i>
           </div>
 
           <h1
@@ -91,11 +131,23 @@ export const CheckoutSuccessPage: React.FC = () => {
               marginBottom: '8px',
             }}
           >
-            Đặt hàng thành công!
+            {isVietQrPending ? 'Chờ thanh toán VietQR' : 'Đặt hàng thành công!'}
           </h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginBottom: '28px' }}>
-            Cảm ơn bạn đã tin tưởng mua sắm tại <strong>Nexora</strong>. Đơn hàng của bạn đã được
-            tiếp nhận và đang được đóng gói.
+          <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginBottom: '20px' }}>
+            {isVietQrPending ? (
+              <>
+                Vui lòng quét mã QR bên dưới trong{' '}
+                <strong style={{ color: '#DC2626' }}>
+                  {mm}:{ss}
+                </strong>
+                . Hệ thống đang tự động chờ ngân hàng xác nhận...
+              </>
+            ) : (
+              <>
+                Cảm ơn bạn đã tin tưởng mua sắm tại <strong>Nexora</strong>. Đơn hàng của bạn đã
+                được tiếp nhận và đang được đóng gói.
+              </>
+            )}
           </p>
 
           {/* Real VietQR Payment Block (SePay / VietinBank) */}
