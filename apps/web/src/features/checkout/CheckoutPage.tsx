@@ -130,6 +130,11 @@ export const CheckoutPage: React.FC = () => {
       setErrorMsg('Vui lòng điền đầy đủ họ tên, số điện thoại và địa chỉ giao hàng.');
       return;
     }
+    const cleanPhone = phone.replace(/\D/g, '');
+    if (!/^0\d{9,10}$/.test(cleanPhone)) {
+      setErrorMsg('Số điện thoại không hợp lệ (bắt đầu bằng 0 và gồm 10–11 chữ số).');
+      return;
+    }
 
     setIsSubmitting(true);
     setErrorMsg('');
@@ -314,7 +319,9 @@ export const CheckoutPage: React.FC = () => {
                         placeholder="0901234567"
                         required
                         value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
+                        maxLength={11}
+                        inputMode="numeric"
+                        onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 11))}
                       />
                     </div>
                   </div>
