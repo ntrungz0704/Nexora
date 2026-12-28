@@ -60,7 +60,11 @@ export const LiveChatWidget: React.FC = () => {
         });
         const data = await res.json();
         if (!res.ok) {
-          if (active) setError(data?.error?.message || 'Live Chat đang khởi tạo hệ thống dữ liệu.');
+          if (active) {
+            setError(
+              'Hệ thống Live Chat đang được kích hoạt. Trong lúc chờ, vui lòng gọi Hotline 1800 2097 hoặc dùng Chatbot AI nhé!',
+            );
+          }
           return;
         }
         const convId = data?.data?.conversation?.id;
@@ -124,15 +128,15 @@ export const LiveChatWidget: React.FC = () => {
         title="Chat hỗ trợ trực tiếp với nhân viên Nexora"
         style={{
           position: 'fixed',
-          bottom: '154px',
+          bottom: '146px',
           right: '28px',
           width: '44px',
           height: '44px',
           borderRadius: '50%',
           backgroundColor: '#10B981',
           color: '#FFFFFF',
-          border: '2px solid rgba(255,255,255,0.9)',
-          boxShadow: '0 6px 20px rgba(16, 185, 129, 0.38)',
+          border: '1.5px solid rgba(255,255,255,0.85)',
+          boxShadow: '0 6px 18px rgba(16, 185, 129, 0.32)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
