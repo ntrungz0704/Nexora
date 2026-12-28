@@ -268,6 +268,107 @@ export class PaymentService {
     };
   }
 
+  /**
+   * Xác thực và xử lý webhook từ SePay (VietQR thật)
+   * Header: Authorization: Apikey <SEPAY_WEBHOOK_API_KEY>
+   */
+  async verifySepayWebhook(
+    payload: {
+      id?: number | string;
+      gateway?: string;
+      transferType?: string;
+      transferAmount?: number | string;
+      content?: string;
+      description?: string;
+      referenceCode?: string;
+    },
+    authHeader?: string,
+  ): Promise<{
+    success: boolean;
+    orderCode?: string;
+    alreadyPaid?: boolean;
+    message: string;
+  }> {
+    const expectedKey = process.env.SEPAY_WEBHOOK_API_KEY?.trim();
+    if (!expectedKey) {
+      throw new AppError(
+        500,
+        'PAYMENT_CONFIG_ERROR',
+        'SEPAY_WEBHOOK_API_KEY chưa được cấu hình trong biến môi trường.',
+      );
+    }
+
+    const token = authHeader?.replace(/^Apikey\s+/i, '').trim() || '';
+    const tokenBuf = Buffer.from(token);
+    const expectedBuf = Buffer.from(expectedKey);
+    const isValidKey =
+      tokenBuf.length === expectedBuf.length && crypto.timingSafeEqual(tokenBuf, expectedBuf);
+
+    if (!isValidKey) {
+      throw new AppError(401, 'INVALID_WEBHOOK_KEY', 'API Key của webhook SePay không hợp lệ.');
+    }
+
+    if (payload.transferType && payload.transferType.toLowerCase() !== 'in') {
+      return { success: true, message: 'Bỏ qua giao dịch tiền ra.' };
+    }
+
+    const text = `${payload.content || ''} ${payload.description || ''}`.toUpperCase();
+    const match = text.match(/NX-?\d{4}-?\d+/);
+    if (!match) {
+      return { success: true, message: 'Không tìm thấy mã đơn hàng Nexora trong nội dung chuyển khoản.' };
+    }
+
+    let orderCode = match[0];
+    // Chuẩn hóa NX20260001 -> NX-2026-0001 nếu app ngân hàng tự bỏ dấu gạch ngang
+    const compactMatch = orderCode.match(/^NX(\d{4})(\d+)$/);
+    if (compactMatch) {
+      orderCode = `NX-${compactMatch[1]}-${compactMatch[2]}`;
+    }
+
+    const order = await prisma.order.findUnique({ where: { orderCode } });
+    if (!order) {
+      return {
+        success: true,
+        orderCode,
+        message: `Không tìm thấy đơn hàng ${orderCode} trong hệ thống.`,
+      };
+    }
+
+    if (order.paymentStatus === 'PAID') {
+      return {
+        success: true,
+        orderCode,
+        alreadyPaid: true,
+        message: 'Đơn hàng đã được ghi nhận thanh toán trước đó (Idempotent).',
+      };
+    }
+
+    const expectedAmount = Math.round(Number(order.totalAmount));
+    const receivedAmount = Math.round(Number(payload.transferAmount || 0));
+    if (receivedAmount < expectedAmount) {
+      return {
+        success: false,
+        orderCode,
+        message: `Số tiền chuyển khoản chưa đủ (nhận: ${receivedAmount}, cần: ${expectedAmount}).`,
+      };
+    }
+
+    await prisma.order.update({
+      where: { orderCode },
+      data: {
+        paymentStatus: 'PAID',
+        paidAt: new Date(),
+        orderStatus: order.orderStatus === 'PENDING' ? 'CONFIRMED' : order.orderStatus,
+      },
+    });
+
+    return {
+      success: true,
+      orderCode,
+      message: `Đã xác nhận thanh toán VietQR (SePay) cho đơn hàng ${orderCode}.`,
+    };
+  }
+
   private sortObject(obj: Record<string, string>): Record<string, string> {
     const sorted: Record<string, string> = {};
     const keys = Object.keys(obj).sort();
