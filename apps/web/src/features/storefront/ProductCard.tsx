@@ -154,7 +154,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     <div
       className={`product-card ${isOutOfStock ? 'product-card--out-of-stock' : ''}`}
       data-full-title={product.name}
-      title={product.name}
+      style={{ cursor: 'default' }}
     >
       {isOutOfStock ? (
         <span
