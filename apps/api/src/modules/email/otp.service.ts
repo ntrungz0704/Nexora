@@ -27,9 +27,29 @@ export class OtpService {
     return `${purpose}:${email.trim().toLowerCase()}`;
   }
 
+  private static getHmacSecret(): string {
+    const secret = process.env.OTP_HMAC_SECRET?.trim();
+    if (!secret) {
+      if (process.env.NODE_ENV === 'production') {
+        throw new AppError(
+          500,
+          'OTP_CONFIG_ERROR',
+          'OTP_HMAC_SECRET bắt buộc phải được cấu hình trong môi trường Production.',
+        );
+      }
+      throw new AppError(
+        500,
+        'OTP_CONFIG_ERROR',
+        'OTP_HMAC_SECRET chưa được cấu hình trong biến môi trường.',
+      );
+    }
+    return secret;
+  }
+
   private static hashCode(code: string, email: string, purpose: OtpPurpose): string {
+    const secret = OtpService.getHmacSecret();
     return crypto
-      .createHash('sha256')
+      .createHmac('sha256', secret)
       .update(`${purpose}:${email.trim().toLowerCase()}:${code}`)
       .digest('hex');
   }
