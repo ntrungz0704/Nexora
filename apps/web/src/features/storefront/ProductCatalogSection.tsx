@@ -333,7 +333,12 @@ export const ProductCatalogSection: React.FC<ProductCatalogSectionProps> = ({
     .filter((p) => p.category?.slug.includes('laptop') || p.name.toLowerCase().includes('laptop'))
     .slice(0, 15);
   const pcProducts = products
-    .filter((p) => p.category?.slug.includes('pc') || p.name.toLowerCase().includes('pc'))
+    .filter(
+      (p) =>
+        ['pc', 'pc-nexora', 'pc-gaming', 'pc-techpilot'].includes(
+          (p.category?.slug || '').toLowerCase(),
+        ) || /\bpc\b/i.test(p.name),
+    )
     .slice(0, 15);
   const componentProducts = products
     .filter(
