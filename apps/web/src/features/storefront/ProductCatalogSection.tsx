@@ -336,24 +336,22 @@ export const ProductCatalogSection: React.FC<ProductCatalogSectionProps> = ({
     .filter((p) => p.category?.slug.includes('pc') || p.name.toLowerCase().includes('pc'))
     .slice(0, 15);
   const componentProducts = products
-    .filter(
-      (p) =>
-        [
-          'main-cpu-vga',
-          'case-nguon-tan',
-          'o-cung',
-          'mainboard',
-          'cpu',
-          'vga',
-          'ram',
-          'storage',
-          'case',
-          'cooling',
-          'psu',
-        ].includes(p.category?.slug || '') ||
-        p.name.toLowerCase().includes('rtx') ||
-        p.name.toLowerCase().includes('intel') ||
-        p.name.toLowerCase().includes('ryzen'),
+    .filter((p) =>
+      [
+        'main-cpu-vga',
+        'case-nguon-tan',
+        'o-cung',
+        'tan-nhiet',
+        'nguon',
+        'mainboard',
+        'cpu',
+        'vga',
+        'ram',
+        'storage',
+        'case',
+        'cooling',
+        'psu',
+      ].includes((p.category?.slug || '').toLowerCase()),
     )
     .slice(0, 15);
   const monitorProducts = products

@@ -33,6 +33,7 @@ import { FoundationDashboard } from '../features/system/FoundationDashboard';
 import { NotFoundPage } from '../features/errors/NotFoundPage';
 import { MainLayout } from '../layouts/MainLayout';
 import { FloatingChatbot } from '../features/ai/FloatingChatbot';
+import { ScrollEnhancements } from '../components/ScrollEnhancements';
 
 function ArchitectureInfoPage() {
   return (
@@ -180,6 +181,7 @@ export function AppRoutes() {
         </Routes>
       </Suspense>
       {!isAdmin && <FloatingChatbot />}
+      <ScrollEnhancements />
     </>
   );
 }
