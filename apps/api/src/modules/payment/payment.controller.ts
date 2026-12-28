@@ -40,6 +40,16 @@ export class PaymentController {
     }
   };
 
+  handleSepayWebhook = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const authHeader = req.header('authorization') || req.header('Authorization');
+      const result = await this.service.verifySepayWebhook(req.body || {}, authHeader);
+      res.status(result.success ? 200 : 400).json(result);
+    } catch (error) {
+      next(error);
+    }
+  };
+
   simulatePayment = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const { orderCode } = req.body;

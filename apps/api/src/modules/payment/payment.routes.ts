@@ -14,6 +14,7 @@ export function createPaymentRouter(rateLimiters: AppRateLimiters = createRateLi
     controller.createVnpayUrl,
   );
   router.get('/vnpay/callback', controller.handleVnpayCallback);
+  router.post('/sepay/webhook', controller.handleSepayWebhook);
 
   // Endpoint giả lập thanh toán chỉ cho phép trong môi trường development hoặc test
   if (process.env.NODE_ENV !== 'production') {
