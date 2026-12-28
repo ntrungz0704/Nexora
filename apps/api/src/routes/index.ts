@@ -12,6 +12,7 @@ import { createAiRouter } from '../modules/ai/ai.routes.js';
 import { createAdminRouter } from '../modules/admin/admin.routes.js';
 import { createWishlistRouter } from '../modules/wishlist/wishlist.routes.js';
 import { createProfileRouter } from '../modules/profile/profile.routes.js';
+import { createChatRouter } from '../modules/chat/chat.routes.js';
 
 export function createV1Router(
   systemRepository?: SystemRepository,
@@ -41,6 +42,9 @@ export function createV1Router(
 
   // Admin & Store Operations (Single-Vendor Management)
   router.use('/admin', createAdminRouter());
+
+  // Internal Live Chat (WP-LC-03)
+  router.use('/chat', createChatRouter());
 
   return router;
 }
