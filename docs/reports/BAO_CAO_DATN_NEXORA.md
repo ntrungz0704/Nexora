@@ -57,14 +57,14 @@ _(Website the Nexora Technology E-Commerce Platform)_
 
 ### 2.2 Các tính năng chính của Nexora
 
-1. **Phân hệ Khách hàng (`CUSTOMER` / `GUEST`)**:
-   - Trang chủ (`storefront`), danh mục & tìm kiếm/lọc sản phẩm (`catalog`), chi tiết & đánh giá sản phẩm.
-   - Giỏ hàng (`cart` — hỗ trợ đồng bộ/merge giỏ hàng khi đăng nhập), đặt hàng & thanh toán trực tuyến VNPay (`checkout`, `payment`).
-   - Tra cứu đơn hàng (`orderTracking`), xây dựng cấu hình PC (`pcBuilder`), so sánh sản phẩm (`compare`).
-   - AI tư vấn & so sánh (`ai`), thu cũ đổi mới (`tradeIn`), danh sách yêu thích (`wishlist`), tin tức (`news`), hệ thống cửa hàng & chính sách (`stores`, `policy`), quản lý hồ sơ & yêu cầu đổi trả (`profile`).
-2. **Phân hệ Nhân viên & Quản trị (`STAFF` / `ADMIN`)**:
-   - Dashboard thống kê doanh thu & phân tích lợi nhuận **SellerMargin** (`admin`).
-   - Quản lý sản phẩm, danh mục, thương hiệu, đơn hàng, khách hàng, mã giảm giá, flash sale, bài viết tin tức, đánh giá, banner (`admin`, `marketing`, `system`).
+1. **Phân hệ Khách hàng (`CUSTOMER` — không tách Actor `Khách vãng lai`)**:
+   - **Không cần đăng nhập:** Trang chủ (`storefront`), danh mục & tìm kiếm/lọc sản phẩm (`catalog`), chi tiết sản phẩm, so sánh sản phẩm (`compare`), `PC Builder`, AI tư vấn (`ai`), giỏ hàng (`cart`), **đặt hàng trực tiếp bằng cách điền thông tin (không tích điểm, lưu thông tin trên đơn để theo dõi đơn & bảo hành sản phẩm/công ty)**, thanh toán `COD` / `SePay VietQR`, tra cứu đơn hàng (`orderTracking`), tin tức (`news`), cửa hàng & chính sách (`stores`, `policy`).
+   - **Khách hàng có tài khoản (thành viên):** Hưởng **ưu đãi riêng (giảm `%` và giảm tiền mặt)** cùng các chức năng chỉ thành viên mới có: gộp giỏ hàng khi đăng nhập, hồ sơ & sổ địa chỉ hành chính Việt Nam (`profile`), lịch sử & hủy đơn, danh sách yêu thích (`wishlist`), đánh giá xác thực (`Verified Purchase`), yêu cầu đổi trả `RMA 7 ngày` và thông báo.
+2. **Phân hệ Nhân viên vận hành (`STAFF` — tập trung 1 vai trò duy nhất)**:
+   - Thực hiện toàn bộ nghiệp vụ vận hành cửa hàng: quản lý sản phẩm, danh mục, thương hiệu, tồn kho/nhập xuất (`InventoryLog`), xử lý đơn hàng & vận đơn, xử lý đổi trả/bảo hành (`RMA`), kiểm duyệt đánh giá, quản lý khuyến mãi (`coupon`, `flash sale`), `banner`, bài viết tin tức và xem danh sách khách hàng hỗ trợ đơn _(lộ trình mở rộng: NCC, `PO`, `GRN`, `MWAC` và nhập liệu chi phí vận hành/Marketing)_.
+3. **Phân hệ Quản trị viên / Chủ cửa hàng (`ADMIN` — chỉ xem tổng quan, dòng tiền & lợi nhuận, bỏ duyệt)**:
+   - Tập trung **xem tổng quan, không trực tiếp thao tác vận hành và bỏ bước duyệt** (`WP-RBAC-01` Read-Only trên `/api/v1/admin/*`).
+   - Xem Dashboard tổng quan, giám sát **dòng tiền, chi phí Marketing và dòng lợi nhuận ròng (`SellerMargin` — lộ trình)**, xem nhật ký hoạt động (`audit_logs`), xem cấu hình cửa hàng (`store_settings`) và dữ liệu toàn hệ thống.
 
 ---
 
@@ -87,10 +87,14 @@ _(Website the Nexora Technology E-Commerce Platform)_
 ### 4.2 Sơ đồ Use Case
 
 - **Link file Draw.io chính thức:** `https://drive.google.com/file/d/1snWNiOPvgUQF6mEGF9iJCy0BOOjOB1ks/view`
-- Gồm 3 sơ đồ chi tiết theo đúng 3 vai trò:
-  1. **Use Case Khách Hàng (`CUSTOMER` / `GUEST`)**: Đăng ký/Đăng nhập, Xem & tìm kiếm sản phẩm, So sánh, Xây dựng cấu hình PC, AI tư vấn, Giỏ hàng, Thanh toán, Theo dõi đơn hàng, Đánh giá, Đổi trả.
-  2. **Use Case Nhân Viên (`STAFF`)**: Xử lý đơn hàng, Quản lý sản phẩm/danh mục/kho, Hỗ trợ khách hàng, Xử lý đổi trả, Theo dõi SellerMargin.
-  3. **Use Case Quản Trị Viên (`ADMIN`)**: Toàn quyền quản lý tài khoản, phân quyền RBAC, cấu hình hệ thống, báo cáo tài chính tổng thể & Audit Logs.
+- **Cập nhật theo góp ý GVHD ngày `28/12/2026`:** Bỏ Actor `Khách vãng lai`, chuẩn hóa thành đúng **3 Actor chính** và chi tiết hóa từng chức năng (oval):
+  1. **Use Case Khách hàng (`CUSTOMER` — gộp không đăng nhập + có tài khoản)**:
+     - _Không cần đăng nhập:_ Xem danh sách/chi tiết SP, Tìm kiếm, Lọc & sắp xếp, So sánh SP, Xây dựng cấu hình PC (`PC Builder`), Hỏi đáp AI Chatbot / Khảo sát 5 bước / Hỏi đáp SP, Xem tin tức & chính sách, Quản lý giỏ hàng, **Đặt hàng không cần đăng nhập (điền thông tin, không tích điểm)**, Thanh toán (`COD` / `SePay VietQR` / `VNPay`), **Tra cứu đơn hàng & bảo hành SP/công ty theo thông tin đã lưu**.
+     - _Chỉ khách có tài khoản:_ Đăng ký / Đăng nhập / Email OTP / Đăng xuất, Khôi phục mật khẩu, **Áp dụng ưu đãi riêng (giảm `%` / tiền mặt)**, Quản lý hồ sơ & sổ địa chỉ, Xem lịch sử & hủy đơn, Quản lý `Wishlist`, Đánh giá `Verified Purchase`, Gửi & theo dõi đổi trả (`RMA 7 ngày`), Xem thông báo.
+  2. **Use Case Nhân viên (`STAFF` — tập trung 1 vai trò vận hành)**:
+     - Quản lý sản phẩm, danh mục, thương hiệu (ưu tiên ẩn/hiện `soft delete`); Quản lý kho & nhật ký nhập xuất; Xử lý đơn hàng & vận đơn; Xử lý đổi trả & bảo hành (`RMA`); Kiểm duyệt đánh giá; Quản lý mã giảm giá (`%` / tiền mặt), Flash Sale, Banner, Bài viết tin tức; Xem khách hàng hỗ trợ đơn _(lộ trình: NCC, `PO`, `GRN`, `MWAC` và nhập liệu chi phí vận hành/Marketing)_.
+  3. **Use Case Quản trị viên / Chủ cửa hàng (`ADMIN` — chỉ xem tổng quan, dòng tiền & lợi nhuận, bỏ duyệt)**:
+     - Xem Dashboard tổng quan; **Theo dõi dòng tiền & lợi nhuận ròng (`SellerMargin`)**; **Theo dõi hiệu quả chi phí Marketing**; Xem nhật ký hoạt động (`audit_logs`); Xem cấu hình cửa hàng (`store_settings`); Xem dữ liệu toàn bộ phân hệ vận hành ở chế độ **chỉ xem (`Read-Only`)**; Xuất báo cáo tổng quan/tài chính _(lộ trình)_. **Không bao gồm các use case duyệt hoặc thao tác thêm/sửa/xóa nghiệp vụ.**
 
 ### 4.3 Sơ đồ ERD
 
