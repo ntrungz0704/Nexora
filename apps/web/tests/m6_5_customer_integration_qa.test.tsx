@@ -1550,9 +1550,13 @@ describe('M6.5 Cross-Module Customer Integration QA (DB-Free Frontend Layer)', (
 
     // 2. User completes Checkout -> POST /orders returns 201 with NX-2026-NEW99
     const checkoutView = renderAppAt(['/checkout'], queryClient);
-    const addressInput = await screen.findByPlaceholderText(
-      /Số 123 Đường Nguyễn Trãi, Phường Bến Thành/i,
-    );
+    fireEvent.change(await screen.findByPlaceholderText(/Nhập tỉnh \/ thành phố/i), {
+      target: { value: 'TP. Hồ Chí Minh' },
+    });
+    fireEvent.change(screen.getByPlaceholderText(/Nhập phường \/ xã \/ đặc khu/i), {
+      target: { value: 'Phường Bến Thành' },
+    });
+    const addressInput = screen.getByPlaceholderText(/Số 123 Đường Nguyễn Trãi, Phường Bến Thành/i);
     fireEvent.change(addressInput, { target: { value: '123 Lê Lợi' } });
     fireEvent.click(screen.getByRole('button', { name: /HOÀN TẤT ĐẶT HÀNG|ĐẶT HÀNG NGAY/i }));
 
@@ -1620,9 +1624,13 @@ describe('M6.5 Cross-Module Customer Integration QA (DB-Free Frontend Layer)', (
     });
 
     const checkoutView = renderAppAt(['/checkout'], queryClient);
-    const addressInput = await screen.findByPlaceholderText(
-      /Số 123 Đường Nguyễn Trãi, Phường Bến Thành/i,
-    );
+    fireEvent.change(await screen.findByPlaceholderText(/Nhập tỉnh \/ thành phố/i), {
+      target: { value: 'TP. Hồ Chí Minh' },
+    });
+    fireEvent.change(screen.getByPlaceholderText(/Nhập phường \/ xã \/ đặc khu/i), {
+      target: { value: 'Phường Bến Thành' },
+    });
+    const addressInput = screen.getByPlaceholderText(/Số 123 Đường Nguyễn Trãi, Phường Bến Thành/i);
     fireEvent.change(addressInput, { target: { value: '123 Lê Lợi' } });
     fireEvent.click(screen.getByRole('button', { name: /HOÀN TẤT ĐẶT HÀNG|ĐẶT HÀNG NGAY/i }));
 
