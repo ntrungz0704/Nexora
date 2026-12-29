@@ -476,7 +476,7 @@ describe('Admin settings & audit-logs HTTP RBAC and validation', () => {
       .expect(403);
   });
 
-  it('allows ADMIN to read/update settings, validates payload, and queries audit logs', async () => {
+  it('allows ADMIN to read settings and audit logs but forbids updating settings (READ-ONLY)', async () => {
     const token = signToken(1, 'ADMIN');
 
     await request(app)
@@ -484,30 +484,23 @@ describe('Admin settings & audit-logs HTTP RBAC and validation', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
 
-    const emptyRes = await request(app)
+    await request(app)
       .put('/api/v1/admin/settings')
       .set('Authorization', `Bearer ${token}`)
       .send({ settings: [] })
-      .expect(400);
-    expect(emptyRes.body.error.code).toBe('VALIDATION_ERROR');
+      .expect(403);
 
-    const badKeyRes = await request(app)
+    await request(app)
       .put('/api/v1/admin/settings')
       .set('Authorization', `Bearer ${token}`)
       .send({ settings: [{ settingKey: 'bad key!', settingValue: 'val' }] })
-      .expect(400);
-    expect(badKeyRes.body.error.code).toBe('VALIDATION_ERROR');
+      .expect(403);
 
-    const putRes = await request(app)
+    await request(app)
       .put('/api/v1/admin/settings')
       .set('Authorization', `Bearer ${token}`)
       .send({ settings: [{ settingKey: 'store.name', settingValue: 'Nexora Store' }] })
-      .expect(200);
-    expect(putRes.body.success).toBe(true);
-    expect(mockService.updateStoreSettings).toHaveBeenCalledWith(
-      { settings: [{ settingKey: 'store.name', settingValue: 'Nexora Store' }] },
-      1,
-    );
+      .expect(403);
 
     const auditRes = await request(app)
       .get('/api/v1/admin/audit-logs?action=STORE_SETTINGS_UPDATED&limit=5&offset=0')
