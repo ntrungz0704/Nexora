@@ -53,7 +53,7 @@ export const AdminChatPage: React.FC = () => {
         setError('Không thể kết nối máy chủ chat.');
       }
     })();
-  }, [apiUrl]);
+  }, [apiUrl, isAuthorized]);
 
   useEffect(() => {
     if (!selectedId) return;

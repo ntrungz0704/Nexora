@@ -23,7 +23,6 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
   let staffId: number;
 
   let adminToken: string;
-  let adminId: number;
 
   // Categories
   let emptyCatId: number;
@@ -134,7 +133,6 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
         status: 'ACTIVE',
       },
     });
-    adminId = adminUser.id;
     createdUserIds.push(adminUser.id);
     adminToken = jwt.sign(
       { sub: adminUser.id, email: adminUser.email, role: adminUser.role },

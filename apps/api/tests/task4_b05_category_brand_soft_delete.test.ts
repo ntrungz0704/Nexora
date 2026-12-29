@@ -11,7 +11,6 @@ const prisma = new PrismaClient();
 
 describe('TASK 4 (B-05): Category & Brand Soft Delete, Descendant Cascade & Historical Preservation', () => {
   let app: Express;
-  let adminToken: string;
   let staffToken: string;
   let customerToken: string;
   let customerId: number;
@@ -67,13 +66,6 @@ describe('TASK 4 (B-05): Category & Brand Soft Delete, Descendant Cascade & Hist
       },
     });
     createdUserIds.push(admin.id);
-    adminToken = jwt.sign(
-      { sub: admin.id, email: admin.email, role: admin.role },
-      env.AUTH_SECRET,
-      {
-        expiresIn: '1h',
-      },
-    );
 
     const staff = await prisma.user.create({
       data: {
