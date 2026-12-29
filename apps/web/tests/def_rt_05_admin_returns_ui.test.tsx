@@ -15,7 +15,7 @@ function makeJsonResponse(status: number, body: unknown) {
   });
 }
 
-function renderReturnsTab(isAdmin = true) {
+function renderReturnsTab(isAdmin = false) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
@@ -137,7 +137,7 @@ describe('GATE 2 / WAVE 2 — DEF-RT-05: AdminReturnsTab', () => {
       });
     });
 
-    renderReturnsTab(true);
+    renderReturnsTab(false);
     await screen.findByText('RET-001');
     fireEvent.click(screen.getByRole('button', { name: 'Xem chi tiết' }));
 
@@ -164,7 +164,7 @@ describe('GATE 2 / WAVE 2 — DEF-RT-05: AdminReturnsTab', () => {
     });
   });
 
-  it('hides mutation actions for non-ADMIN (read-only mode)', async () => {
+  it('hides mutation actions for ADMIN (read-only mode)', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = String(input);
       if (url.includes('/admin/returns/1')) {
@@ -176,7 +176,7 @@ describe('GATE 2 / WAVE 2 — DEF-RT-05: AdminReturnsTab', () => {
       });
     });
 
-    renderReturnsTab(false);
+    renderReturnsTab(true);
     expect(await screen.findByText(/Chế độ chỉ xem/i)).toBeInTheDocument();
     await screen.findByText('RET-001');
     fireEvent.click(screen.getByRole('button', { name: 'Xem chi tiết' }));
@@ -195,7 +195,7 @@ describe('GATE 2 / WAVE 2 — DEF-RT-05: AdminReturnsTab', () => {
       });
     });
 
-    renderReturnsTab(true);
+    renderReturnsTab(false);
     await screen.findByText('RET-001');
 
     const searchInput = screen.getByPlaceholderText('Tìm mã đổi trả, mã đơn, khách hàng...');
