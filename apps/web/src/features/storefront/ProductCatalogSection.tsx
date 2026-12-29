@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { BrandDto, CategoryDto, PostDto, ProductDto } from '@nexora/shared';
 import type { PublicReviewDto } from '../../services/storefrontService';
 import { ProductCard } from './ProductCard';
+import { isDesktopPcProduct } from './pcProductClassification';
 
 interface ProductCatalogSectionProps {
   products: ProductDto[];
@@ -253,12 +254,7 @@ export const ProductCatalogSection: React.FC<ProductCatalogSectionProps> = ({
       );
     }
     if (activeTab === 'pc') {
-      return products.filter(
-        (p) =>
-          ['pc', 'pc-nexora', 'pc-gaming', 'pc-techpilot'].includes(
-            (p.category?.slug || '').toLowerCase(),
-          ) || /\bpc\b/i.test(p.name),
-      );
+      return products.filter((p) => isDesktopPcProduct(p));
     }
     if (activeTab === 'components') {
       return products.filter(
@@ -332,14 +328,7 @@ export const ProductCatalogSection: React.FC<ProductCatalogSectionProps> = ({
   const laptopProducts = products
     .filter((p) => p.category?.slug.includes('laptop') || p.name.toLowerCase().includes('laptop'))
     .slice(0, 15);
-  const pcProducts = products
-    .filter(
-      (p) =>
-        ['pc', 'pc-nexora', 'pc-gaming', 'pc-techpilot'].includes(
-          (p.category?.slug || '').toLowerCase(),
-        ) || /\bpc\b/i.test(p.name),
-    )
-    .slice(0, 15);
+  const pcProducts = products.filter((p) => isDesktopPcProduct(p)).slice(0, 15);
   const componentProducts = products
     .filter((p) =>
       [
