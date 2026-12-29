@@ -12,6 +12,7 @@ const prisma = new PrismaClient();
 describe('TASK 4 (B-05): Category & Brand Soft Delete, Descendant Cascade & Historical Preservation', () => {
   let app: Express;
   let adminToken: string;
+  let staffToken: string;
   let customerToken: string;
   let customerId: number;
 
@@ -68,6 +69,24 @@ describe('TASK 4 (B-05): Category & Brand Soft Delete, Descendant Cascade & Hist
     createdUserIds.push(admin.id);
     adminToken = jwt.sign(
       { sub: admin.id, email: admin.email, role: admin.role },
+      env.AUTH_SECRET,
+      {
+        expiresIn: '1h',
+      },
+    );
+
+    const staff = await prisma.user.create({
+      data: {
+        email: `t4-staff-${ts}@nexora.io.vn`,
+        fullName: 'Task4 Staff',
+        passwordHash: pw,
+        role: 'STAFF',
+        status: 'ACTIVE',
+      },
+    });
+    createdUserIds.push(staff.id);
+    staffToken = jwt.sign(
+      { sub: staff.id, email: staff.email, role: staff.role },
       env.AUTH_SECRET,
       {
         expiresIn: '1h',
@@ -352,7 +371,7 @@ describe('TASK 4 (B-05): Category & Brand Soft Delete, Descendant Cascade & Hist
     // 1. Delete empty category -> row retained, isActive = false
     const delEmpty = await request(app)
       .delete(`/api/v1/admin/categories/${emptyCatId}`)
-      .set('Authorization', `Bearer ${adminToken}`);
+      .set('Authorization', `Bearer ${staffToken}`);
     expect(delEmpty.status).toBe(200);
     expect(delEmpty.body.success).toBe(true);
     const dbEmptyCat = await prisma.category.findUnique({ where: { id: emptyCatId } });
@@ -362,7 +381,7 @@ describe('TASK 4 (B-05): Category & Brand Soft Delete, Descendant Cascade & Hist
     // 2. Delete category with products (ACTIVE + INACTIVE) -> row & products preserved, Product.status untouched
     const delWithProds = await request(app)
       .delete(`/api/v1/admin/categories/${catWithProdsId}`)
-      .set('Authorization', `Bearer ${adminToken}`);
+      .set('Authorization', `Bearer ${staffToken}`);
     expect(delWithProds.status).toBe(200);
     const dbCatWithProds = await prisma.category.findUnique({ where: { id: catWithProdsId } });
     expect(dbCatWithProds).not.toBeNull();
@@ -379,7 +398,7 @@ describe('TASK 4 (B-05): Category & Brand Soft Delete, Descendant Cascade & Hist
     // 3. Delete parent category -> parent, child, and grandchild synced to isActive = false without physical deletion
     const delParent = await request(app)
       .delete(`/api/v1/admin/categories/${parentCatId}`)
-      .set('Authorization', `Bearer ${adminToken}`);
+      .set('Authorization', `Bearer ${staffToken}`);
     expect(delParent.status).toBe(200);
 
     const [pRow, cRow, gRow] = await Promise.all([
@@ -401,7 +420,7 @@ describe('TASK 4 (B-05): Category & Brand Soft Delete, Descendant Cascade & Hist
     // 5. Empty brand soft delete
     const delEmptyBrand = await request(app)
       .delete(`/api/v1/admin/brands/${emptyBrandId}`)
-      .set('Authorization', `Bearer ${adminToken}`);
+      .set('Authorization', `Bearer ${staffToken}`);
     expect(delEmptyBrand.status).toBe(200);
     const dbEmptyBrand = await prisma.brand.findUnique({ where: { id: emptyBrandId } });
     expect(dbEmptyBrand).not.toBeNull();
@@ -410,7 +429,7 @@ describe('TASK 4 (B-05): Category & Brand Soft Delete, Descendant Cascade & Hist
     // 6-7. Brand with products soft delete -> brand row kept, Product.brandId NOT nulled, Product.status untouched
     const delBrandProds = await request(app)
       .delete(`/api/v1/admin/brands/${brandWithProdsId}`)
-      .set('Authorization', `Bearer ${adminToken}`);
+      .set('Authorization', `Bearer ${staffToken}`);
     expect(delBrandProds.status).toBe(200);
     const dbBrandProds = await prisma.brand.findUnique({ where: { id: brandWithProdsId } });
     expect(dbBrandProds).not.toBeNull();
@@ -428,7 +447,7 @@ describe('TASK 4 (B-05): Category & Brand Soft Delete, Descendant Cascade & Hist
     // Non-existent brand -> 404 BRAND_NOT_FOUND
     const missingBrand = await request(app)
       .delete('/api/v1/admin/brands/999999999')
-      .set('Authorization', `Bearer ${adminToken}`);
+      .set('Authorization', `Bearer ${staffToken}`);
     expect(missingBrand.status).toBe(404);
     expect(missingBrand.body.error.code).toBe('BRAND_NOT_FOUND');
   });
@@ -513,7 +532,7 @@ describe('TASK 4 (B-05): Category & Brand Soft Delete, Descendant Cascade & Hist
     // Case 10: Restore Category (catWithProdsId) via PUT /admin/categories/:id
     const restoreCatRes = await request(app)
       .put(`/api/v1/admin/categories/${catWithProdsId}`)
-      .set('Authorization', `Bearer ${adminToken}`)
+      .set('Authorization', `Bearer ${staffToken}`)
       .send({ isActive: true });
     expect(restoreCatRes.status).toBe(200);
     expect(restoreCatRes.body.data.isActive).toBe(true);
@@ -541,7 +560,7 @@ describe('TASK 4 (B-05): Category & Brand Soft Delete, Descendant Cascade & Hist
     // Case 11: Restore Brand (brandWithProdsId) via PUT /admin/brands/:id
     const restoreBrandRes = await request(app)
       .put(`/api/v1/admin/brands/${brandWithProdsId}`)
-      .set('Authorization', `Bearer ${adminToken}`)
+      .set('Authorization', `Bearer ${staffToken}`)
       .send({ isActive: true });
     expect(restoreBrandRes.status).toBe(200);
     expect(restoreBrandRes.body.data.isActive).toBe(true);
