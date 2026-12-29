@@ -3884,7 +3884,9 @@ export const AdminDashboardPage: React.FC = () => {
                               ) : (
                                 <button
                                   type="button"
-                                  onClick={() => handleToggleBrandStatus(b.id, b.isActive !== false)}
+                                  onClick={() =>
+                                    handleToggleBrandStatus(b.id, b.isActive !== false)
+                                  }
                                   className="text-[11px] font-bold text-emerald-600 inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                                   title="Bấm để bật/tắt hoạt động"
                                 >
@@ -5740,7 +5742,9 @@ export const AdminDashboardPage: React.FC = () => {
                           <i
                             className={`fa-solid ${isUpdatingOrder ? 'fa-spinner fa-spin' : 'fa-floppy-disk'}`}
                           ></i>
-                          <span>{isUpdatingOrder ? 'Đang cập nhật...' : 'Cập nhật trạng thái'}</span>
+                          <span>
+                            {isUpdatingOrder ? 'Đang cập nhật...' : 'Cập nhật trạng thái'}
+                          </span>
                         </button>
                       )}
                       {isReadOnlyAdmin && (

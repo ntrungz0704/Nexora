@@ -147,7 +147,10 @@ export const LiveChatWidget: React.FC = () => {
           zIndex: 100005,
         }}
       >
-        <i className={`fa-solid ${open ? 'fa-xmark' : 'fa-headset'}`} style={{ fontSize: '18px' }}></i>
+        <i
+          className={`fa-solid ${open ? 'fa-xmark' : 'fa-headset'}`}
+          style={{ fontSize: '18px' }}
+        ></i>
       </button>
 
       {open && (
@@ -182,22 +185,48 @@ export const LiveChatWidget: React.FC = () => {
             <div>
               <div style={{ fontWeight: 800, fontSize: '13.5px' }}>Hỗ trợ trực tiếp Nexora</div>
               <div style={{ fontSize: '11px', color: '#94A3B8' }}>
-                Hotline: <a href="tel:18002097" style={{ color: '#38BDF8', fontWeight: 700 }}>1800 2097</a>
+                Hotline:{' '}
+                <a href="tel:18002097" style={{ color: '#38BDF8', fontWeight: 700 }}>
+                  1800 2097
+                </a>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              style={{ background: 'none', border: 'none', color: '#CBD5E1', cursor: 'pointer', fontSize: '16px' }}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#CBD5E1',
+                cursor: 'pointer',
+                fontSize: '16px',
+              }}
               aria-label="Đóng"
             >
               ×
             </button>
           </div>
 
-          <div style={{ flex: 1, overflowY: 'auto', padding: '12px', backgroundColor: '#F8FAFC', fontSize: '12.5px' }}>
+          <div
+            style={{
+              flex: 1,
+              overflowY: 'auto',
+              padding: '12px',
+              backgroundColor: '#F8FAFC',
+              fontSize: '12.5px',
+            }}
+          >
             {error && (
-              <div style={{ background: '#FEF2F2', color: '#B91C1C', border: '1px solid #FECACA', borderRadius: '8px', padding: '8px 10px', marginBottom: '8px' }}>
+              <div
+                style={{
+                  background: '#FEF2F2',
+                  color: '#B91C1C',
+                  border: '1px solid #FECACA',
+                  borderRadius: '8px',
+                  padding: '8px 10px',
+                  marginBottom: '8px',
+                }}
+              >
                 {error}
               </div>
             )}

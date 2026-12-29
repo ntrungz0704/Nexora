@@ -30,6 +30,7 @@ erDiagram
 ```
 
 ## Indexes
+
 - `ChatConversation`: `(customerId, lastMessageAt)`, `(guestSessionHash, lastMessageAt)`, `(status, lastMessageAt)`, `(assignedStaffId, status)`
 - `ChatMessage`: `(conversationId, createdAt)`
 - Deletion policy: `onDelete: Restrict` on `User` references to preserve support history.

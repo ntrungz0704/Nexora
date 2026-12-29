@@ -10,13 +10,13 @@
 
 ## 1. Existing Integrations (REUSE — DO NOT REBUILD)
 
-| Integration | Status | Evidence / Files | Notes |
-| --- | --- | --- | --- |
-| **Google OAuth (GIS)** | `VERIFIED IMPLEMENTED` | `apps/api/src/modules/auth/auth.routes.ts` (`POST /api/v1/auth/google`), `apps/web/src/features/auth/GoogleLoginButton.tsx` | Reused as-is. Client ID configured in `.env` & `apps/web/.env`. |
-| **SePay VietQR Payment** | `VERIFIED IMPLEMENTED` | `apps/api/src/modules/payment/payment.routes.ts` (`POST /api/v1/payment/sepay/webhook`), `payment.service.ts`, `apps/web/src/features/checkout/CheckoutSuccessPage.tsx` | Linked to VietinBank (`108875292318` — `NGUYEN TRUNG`). Uses `SEPAY_WEBHOOK_API_KEY` + `crypto.timingSafeEqual` + idempotent `PAID`/`CONFIRMED` transition. |
-| **VNPay Sandbox** | `VERIFIED IMPLEMENTED` | `apps/api/src/modules/payment/payment.routes.ts` (`POST /vnpay/create-url`, `GET /vnpay/callback`) | Preserved as-is. |
-| **Email Service (Nodemailer)** | `VERIFIED IMPLEMENTED` | `apps/api/src/modules/email/email.service.ts` | Supports Gmail SMTP (`SMTP_HOST`), `EMAIL_PROVIDER=test` stream transport, and checks `RESEND_API_KEY`. |
-| **Password Auth & Reset** | `VERIFIED IMPLEMENTED` | `apps/api/src/modules/auth/auth.routes.ts` (`/login`, `/register`, `/forgot-password`, `/reset-password`, `/me`) | Protected by `rateLimiters.authLoginRegister`, `passwordResetRequest`, `passwordResetConfirm`. |
+| Integration                    | Status                 | Evidence / Files                                                                                                                                                        | Notes                                                                                                                                                       |
+| ------------------------------ | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Google OAuth (GIS)**         | `VERIFIED IMPLEMENTED` | `apps/api/src/modules/auth/auth.routes.ts` (`POST /api/v1/auth/google`), `apps/web/src/features/auth/GoogleLoginButton.tsx`                                             | Reused as-is. Client ID configured in `.env` & `apps/web/.env`.                                                                                             |
+| **SePay VietQR Payment**       | `VERIFIED IMPLEMENTED` | `apps/api/src/modules/payment/payment.routes.ts` (`POST /api/v1/payment/sepay/webhook`), `payment.service.ts`, `apps/web/src/features/checkout/CheckoutSuccessPage.tsx` | Linked to VietinBank (`108875292318` — `NGUYEN TRUNG`). Uses `SEPAY_WEBHOOK_API_KEY` + `crypto.timingSafeEqual` + idempotent `PAID`/`CONFIRMED` transition. |
+| **VNPay Sandbox**              | `VERIFIED IMPLEMENTED` | `apps/api/src/modules/payment/payment.routes.ts` (`POST /vnpay/create-url`, `GET /vnpay/callback`)                                                                      | Preserved as-is.                                                                                                                                            |
+| **Email Service (Nodemailer)** | `VERIFIED IMPLEMENTED` | `apps/api/src/modules/email/email.service.ts`                                                                                                                           | Supports Gmail SMTP (`SMTP_HOST`), `EMAIL_PROVIDER=test` stream transport, and checks `RESEND_API_KEY`.                                                     |
+| **Password Auth & Reset**      | `VERIFIED IMPLEMENTED` | `apps/api/src/modules/auth/auth.routes.ts` (`/login`, `/register`, `/forgot-password`, `/reset-password`, `/me`)                                                        | Protected by `rateLimiters.authLoginRegister`, `passwordResetRequest`, `passwordResetConfirm`.                                                              |
 
 ---
 
@@ -32,17 +32,17 @@
 
 ## 3. Feature Gap Matrix
 
-| Capability | Status | Files / Notes |
-| --- | --- | --- |
-| Google OAuth Login | `VERIFIED IMPLEMENTED` | `POST /api/v1/auth/google` — sends welcome email on first signup. |
-| Email + Password Auth | `VERIFIED IMPLEMENTED` | `POST /login`, `/register`, `/forgot-password`, `/reset-password`. |
-| Logged-in `/auth/login` Redirect | `VERIFIED IMPLEMENTED` | `LoginPage.tsx` redirects `ADMIN`/`STAFF` → `/admin`, `CUSTOMER` → `/` (`b7a5df5`). |
-| Guest Checkout (no forced login) | `VERIFIED IMPLEMENTED` | `CheckoutPage.tsx` no longer redirects unauthenticated users to login (`fbed843`). |
-| SePay Real VietQR + Webhook | `VERIFIED IMPLEMENTED` | `POST /api/v1/payment/sepay/webhook` + `CheckoutSuccessPage.tsx` QR block (`d29e72a`, `587c6a9`). |
-| Passwordless Email OTP Login | `APPROVED BUT NOT IMPLEMENTED` | Planned for `WP-AUTH-02` & `WP-AUTH-03` using existing `EmailService`. |
-| Email Verification OTP on Register | `APPROVED BUT NOT IMPLEMENTED` | Planned for `WP-AUTH-02` & `WP-AUTH-03`. |
-| Verified Guest Order Claim | `APPROVED BUT NOT IMPLEMENTED` | Must NOT auto-link solely by phone number. Planned for `WP-AUTH-05` with explicit audit trail and isolated MySQL 8.4 migration testing. |
-| Loyalty Points & Membership Tiers | `PROPOSED — OWNER APPROVAL REQUIRED` | Pending threshold/conversion rate decisions. |
+| Capability                         | Status                               | Files / Notes                                                                                                                           |
+| ---------------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Google OAuth Login                 | `VERIFIED IMPLEMENTED`               | `POST /api/v1/auth/google` — sends welcome email on first signup.                                                                       |
+| Email + Password Auth              | `VERIFIED IMPLEMENTED`               | `POST /login`, `/register`, `/forgot-password`, `/reset-password`.                                                                      |
+| Logged-in `/auth/login` Redirect   | `VERIFIED IMPLEMENTED`               | `LoginPage.tsx` redirects `ADMIN`/`STAFF` → `/admin`, `CUSTOMER` → `/` (`b7a5df5`).                                                     |
+| Guest Checkout (no forced login)   | `VERIFIED IMPLEMENTED`               | `CheckoutPage.tsx` no longer redirects unauthenticated users to login (`fbed843`).                                                      |
+| SePay Real VietQR + Webhook        | `VERIFIED IMPLEMENTED`               | `POST /api/v1/payment/sepay/webhook` + `CheckoutSuccessPage.tsx` QR block (`d29e72a`, `587c6a9`).                                       |
+| Passwordless Email OTP Login       | `APPROVED BUT NOT IMPLEMENTED`       | Planned for `WP-AUTH-02` & `WP-AUTH-03` using existing `EmailService`.                                                                  |
+| Email Verification OTP on Register | `APPROVED BUT NOT IMPLEMENTED`       | Planned for `WP-AUTH-02` & `WP-AUTH-03`.                                                                                                |
+| Verified Guest Order Claim         | `APPROVED BUT NOT IMPLEMENTED`       | Must NOT auto-link solely by phone number. Planned for `WP-AUTH-05` with explicit audit trail and isolated MySQL 8.4 migration testing. |
+| Loyalty Points & Membership Tiers  | `PROPOSED — OWNER APPROVAL REQUIRED` | Pending threshold/conversion rate decisions.                                                                                            |
 
 ---
 

@@ -129,7 +129,11 @@ export const CheckoutSuccessPage: React.FC = () => {
               width: '72px',
               height: '72px',
               borderRadius: '50%',
-              backgroundColor: isVietQrExpired ? '#FEE2E2' : isVietQrPending ? '#FEF3C7' : '#DCFCE7',
+              backgroundColor: isVietQrExpired
+                ? '#FEE2E2'
+                : isVietQrPending
+                  ? '#FEF3C7'
+                  : '#DCFCE7',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -187,153 +191,153 @@ export const CheckoutSuccessPage: React.FC = () => {
               marginBottom: '24px',
             }}
           >
-          {/* Real VietQR Payment Block (SePay / VietinBank) */}
-          {orderInfo?.paymentMethod === 'VIETQR' && (
+            {/* Real VietQR Payment Block (SePay / VietinBank) */}
+            {orderInfo?.paymentMethod === 'VIETQR' && (
+              <div
+                style={{
+                  backgroundColor: '#EFF6FF',
+                  border: '1.5px solid #BFDBFE',
+                  borderRadius: '16px',
+                  padding: '20px',
+                  marginBottom: '0px',
+                  textAlign: 'center',
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: '14px',
+                    fontWeight: 800,
+                    color: '#1E3A8A',
+                    marginBottom: '6px',
+                  }}
+                >
+                  Quét mã VietQR để thanh toán tự động
+                </div>
+                <p style={{ fontSize: '12px', color: '#1E40AF', marginBottom: '14px' }}>
+                  Hệ thống SePay sẽ tự động xác nhận <strong>Đã thanh toán</strong> ngay sau khi
+                  tiền vào tài khoản.
+                </p>
+                <img
+                  src={`https://img.vietqr.io/image/ICB-108875292318-compact2.png?amount=${Math.round(
+                    orderInfo.totalAmount,
+                  )}&addInfo=${encodeURIComponent(
+                    orderInfo.orderCode || codeParam,
+                  )}&accountName=${encodeURIComponent('NGUYEN TRUNG')}`}
+                  alt="Mã VietQR thanh toán VietinBank"
+                  style={{
+                    width: '240px',
+                    maxWidth: '100%',
+                    borderRadius: '12px',
+                    border: '1px solid #DBEAFE',
+                    backgroundColor: '#FFFFFF',
+                    margin: '0 auto 12px auto',
+                    display: 'block',
+                  }}
+                />
+                <div style={{ fontSize: '12px', color: '#1E293B', lineHeight: 1.7 }}>
+                  <div>
+                    Ngân hàng: <strong>VietinBank (ICB)</strong>
+                  </div>
+                  <div>
+                    Số tài khoản: <strong>108875292318</strong> — Chủ TK:{' '}
+                    <strong>NGUYEN TRUNG</strong>
+                  </div>
+                  <div>
+                    Số tiền: <strong>{formatPrice(orderInfo.totalAmount)}</strong>
+                  </div>
+                  <div>
+                    Nội dung CK: <strong>{orderInfo.orderCode || codeParam}</strong>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Order Info Card */}
             <div
               style={{
-                backgroundColor: '#EFF6FF',
-                border: '1.5px solid #BFDBFE',
-                borderRadius: '16px',
+                backgroundColor: 'var(--surface-muted, #F8FAFC)',
+                borderRadius: '12px',
+                border: '1px solid var(--border, #E2E8F0)',
                 padding: '20px',
+                textAlign: 'left',
                 marginBottom: '0px',
-                textAlign: 'center',
               }}
             >
               <div
                 style={{
-                  fontSize: '14px',
-                  fontWeight: 800,
-                  color: '#1E3A8A',
-                  marginBottom: '6px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  marginBottom: '12px',
+                  fontSize: '13px',
                 }}
               >
-                Quét mã VietQR để thanh toán tự động
+                <span style={{ color: 'var(--text-secondary)' }}>Mã đơn hàng:</span>
+                <strong style={{ color: '#0A5BFF', fontSize: '14px' }}>
+                  {orderInfo?.orderCode || codeParam}
+                </strong>
               </div>
-              <p style={{ fontSize: '12px', color: '#1E40AF', marginBottom: '14px' }}>
-                Hệ thống SePay sẽ tự động xác nhận <strong>Đã thanh toán</strong> ngay sau khi
-                tiền vào tài khoản.
-              </p>
-              <img
-                src={`https://img.vietqr.io/image/ICB-108875292318-compact2.png?amount=${Math.round(
-                  orderInfo.totalAmount,
-                )}&addInfo=${encodeURIComponent(
-                  orderInfo.orderCode || codeParam,
-                )}&accountName=${encodeURIComponent('NGUYEN TRUNG')}`}
-                alt="Mã VietQR thanh toán VietinBank"
+
+              <div
                 style={{
-                  width: '240px',
-                  maxWidth: '100%',
-                  borderRadius: '12px',
-                  border: '1px solid #DBEAFE',
-                  backgroundColor: '#FFFFFF',
-                  margin: '0 auto 12px auto',
-                  display: 'block',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  marginBottom: '12px',
+                  fontSize: '13px',
                 }}
-              />
-              <div style={{ fontSize: '12px', color: '#1E293B', lineHeight: 1.7 }}>
-                <div>
-                  Ngân hàng: <strong>VietinBank (ICB)</strong>
-                </div>
-                <div>
-                  Số tài khoản: <strong>108875292318</strong> — Chủ TK:{' '}
-                  <strong>NGUYEN TRUNG</strong>
-                </div>
-                <div>
-                  Số tiền: <strong>{formatPrice(orderInfo.totalAmount)}</strong>
-                </div>
-                <div>
-                  Nội dung CK: <strong>{orderInfo.orderCode || codeParam}</strong>
-                </div>
+              >
+                <span style={{ color: 'var(--text-secondary)' }}>Người nhận hàng:</span>
+                <strong>
+                  {orderInfo?.fullName || 'Khách hàng'} - {orderInfo?.phone || '0901234567'}
+                </strong>
+              </div>
+
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  marginBottom: '12px',
+                  fontSize: '13px',
+                }}
+              >
+                <span style={{ color: 'var(--text-secondary)' }}>Địa chỉ nhận:</span>
+                <span style={{ textAlign: 'right', maxWidth: '300px', fontWeight: 600 }}>
+                  {orderInfo?.address || 'Quận 1, TP. Hồ Chí Minh'}
+                </span>
+              </div>
+
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  marginBottom: '12px',
+                  fontSize: '13px',
+                }}
+              >
+                <span style={{ color: 'var(--text-secondary)' }}>Phương thức:</span>
+                <strong>
+                  {orderInfo?.paymentMethod === 'VNPAY'
+                    ? 'Cổng VNPAY (Đã thanh toán)'
+                    : orderInfo?.paymentMethod === 'VIETQR'
+                      ? 'Chuyển khoản VietQR Napas 247'
+                      : 'Thanh toán tiền mặt khi nhận (COD)'}
+                </strong>
+              </div>
+
+              <div
+                style={{
+                  borderTop: '1px solid var(--border)',
+                  paddingTop: '12px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  fontSize: '14px',
+                }}
+              >
+                <span style={{ fontWeight: 700 }}>Tổng tiền thanh toán:</span>
+                <strong style={{ color: '#0A5BFF', fontSize: '16px' }}>
+                  {formatPrice(orderInfo?.totalAmount || 34500000)}
+                </strong>
               </div>
             </div>
-          )}
-
-          {/* Order Info Card */}
-          <div
-            style={{
-              backgroundColor: 'var(--surface-muted, #F8FAFC)',
-              borderRadius: '12px',
-              border: '1px solid var(--border, #E2E8F0)',
-              padding: '20px',
-              textAlign: 'left',
-              marginBottom: '0px',
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                marginBottom: '12px',
-                fontSize: '13px',
-              }}
-            >
-              <span style={{ color: 'var(--text-secondary)' }}>Mã đơn hàng:</span>
-              <strong style={{ color: '#0A5BFF', fontSize: '14px' }}>
-                {orderInfo?.orderCode || codeParam}
-              </strong>
-            </div>
-
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                marginBottom: '12px',
-                fontSize: '13px',
-              }}
-            >
-              <span style={{ color: 'var(--text-secondary)' }}>Người nhận hàng:</span>
-              <strong>
-                {orderInfo?.fullName || 'Khách hàng'} - {orderInfo?.phone || '0901234567'}
-              </strong>
-            </div>
-
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                marginBottom: '12px',
-                fontSize: '13px',
-              }}
-            >
-              <span style={{ color: 'var(--text-secondary)' }}>Địa chỉ nhận:</span>
-              <span style={{ textAlign: 'right', maxWidth: '300px', fontWeight: 600 }}>
-                {orderInfo?.address || 'Quận 1, TP. Hồ Chí Minh'}
-              </span>
-            </div>
-
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                marginBottom: '12px',
-                fontSize: '13px',
-              }}
-            >
-              <span style={{ color: 'var(--text-secondary)' }}>Phương thức:</span>
-              <strong>
-                {orderInfo?.paymentMethod === 'VNPAY'
-                  ? 'Cổng VNPAY (Đã thanh toán)'
-                  : orderInfo?.paymentMethod === 'VIETQR'
-                    ? 'Chuyển khoản VietQR Napas 247'
-                    : 'Thanh toán tiền mặt khi nhận (COD)'}
-              </strong>
-            </div>
-
-            <div
-              style={{
-                borderTop: '1px solid var(--border)',
-                paddingTop: '12px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                fontSize: '14px',
-              }}
-            >
-              <span style={{ fontWeight: 700 }}>Tổng tiền thanh toán:</span>
-              <strong style={{ color: '#0A5BFF', fontSize: '16px' }}>
-                {formatPrice(orderInfo?.totalAmount || 34500000)}
-              </strong>
-            </div>
-          </div>
           </div>
 
           {/* Timeline */}
