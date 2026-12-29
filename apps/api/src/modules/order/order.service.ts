@@ -1,8 +1,8 @@
-import { PrismaClient, type OrderStatus, type PaymentMethod, type Prisma } from '@prisma/client';
+import type { PrismaClient, OrderStatus, PaymentMethod, Prisma } from '@prisma/client';
 import { AppError } from '../../common/errors.js';
+import { getPrismaClient } from '../../common/prisma.js';
+import { maskEmail, maskPhone } from '../../common/pii.js';
 import type { CreateOrderInput, OrderDto } from '@nexora/shared';
-
-const prisma = new PrismaClient();
 
 type OrderWithItems = Prisma.OrderGetPayload<{
   include: { items: true };
@@ -19,6 +19,7 @@ type ProductEligibilitySnapshot = {
 };
 
 export class OrderService {
+  constructor(private readonly db: PrismaClient = getPrismaClient()) {}
   private assertProductEligibleForOrder(
     prod: ProductEligibilitySnapshot,
     requestedQuantity: number,
@@ -65,7 +66,7 @@ export class OrderService {
     if (input.items && input.items.length > 0) {
       rawItems = input.items;
     } else if (userId) {
-      const cart = await prisma.cart.findUnique({
+      const cart = await this.db.cart.findUnique({
         where: { userId },
         include: { items: true },
       });
@@ -94,7 +95,7 @@ export class OrderService {
 
     // 2. Fetch products & validate business eligibility + stock
     const productIds = aggregatedItems.map((i) => i.productId);
-    const products = await prisma.product.findMany({
+    const products = await this.db.product.findMany({
       where: { id: { in: productIds } },
       include: {
         category: { select: { id: true, name: true, isActive: true } },
@@ -104,6 +105,26 @@ export class OrderService {
 
     if (products.length !== aggregatedItems.length) {
       throw new AppError(400, 'PRODUCT_NOT_FOUND', 'Một số sản phẩm trong đơn hàng không tồn tại.');
+    }
+
+    const now = new Date();
+    const activeFlashSaleItems = await this.db.flashSaleItem.findMany({
+      where: {
+        productId: { in: productIds },
+        flashSale: {
+          isActive: true,
+          startTime: { lte: now },
+          endTime: { gte: now },
+        },
+      },
+      orderBy: [{ flashSalePrice: 'asc' }, { id: 'asc' }],
+    });
+
+    const activeFlashSaleMap = new Map<number, (typeof activeFlashSaleItems)[number]>();
+    for (const fsi of activeFlashSaleItems) {
+      if (!activeFlashSaleMap.has(fsi.productId)) {
+        activeFlashSaleMap.set(fsi.productId, fsi);
+      }
     }
 
     const productMap = new Map(products.map((p) => [p.id, p]));
@@ -119,6 +140,12 @@ export class OrderService {
       discountAmount: number;
       subtotal: number;
     }[] = [];
+    const flashSaleClaims: {
+      flashSaleItemId: number;
+      productId: number;
+      productName: string;
+      quantity: number;
+    }[] = [];
 
     for (const item of aggregatedItems) {
       const prod = productMap.get(item.productId);
@@ -126,7 +153,30 @@ export class OrderService {
 
       this.assertProductEligibleForOrder(prod, item.quantity);
 
-      const unitPrice = Number(prod.salePrice || prod.price);
+      const regularUnitPrice = Number(prod.salePrice || prod.price);
+      let unitPrice = regularUnitPrice;
+      const flashItem = activeFlashSaleMap.get(prod.id);
+
+      if (flashItem && Number(flashItem.flashSalePrice) < regularUnitPrice) {
+        const remainingQuota = flashItem.quantityLimit - flashItem.quantitySold;
+        if (remainingQuota > 0 && item.quantity > remainingQuota) {
+          throw new AppError(
+            400,
+            'FLASH_SALE_LIMIT_EXCEEDED',
+            `Sản phẩm "${prod.name}" chỉ còn ${remainingQuota} suất Flash Sale.`,
+          );
+        }
+        if (remainingQuota >= item.quantity) {
+          unitPrice = Number(flashItem.flashSalePrice);
+          flashSaleClaims.push({
+            flashSaleItemId: flashItem.id,
+            productId: prod.id,
+            productName: prod.name,
+            quantity: item.quantity,
+          });
+        }
+      }
+
       const itemSubtotal = unitPrice * item.quantity;
       subtotalNumber += itemSubtotal;
 
@@ -147,7 +197,7 @@ export class OrderService {
     let appliedCouponCode: string | null = null;
 
     if (input.couponCode) {
-      const coupon = await prisma.coupon.findUnique({
+      const coupon = await this.db.coupon.findUnique({
         where: { code: input.couponCode.toUpperCase().trim() },
       });
 
@@ -189,7 +239,7 @@ export class OrderService {
       const orderCode = `NX-${timestampSegment}-${randomSegment}`;
 
       try {
-        createdOrder = await prisma.$transaction(
+        createdOrder = await this.db.$transaction(
           async (tx) => {
             // Atomically enforce business eligibility and decrement stock in sorted order before creating the order
             const sortedItems = [...aggregatedItems].sort((a, b) => a.productId - b.productId);
@@ -246,6 +296,31 @@ export class OrderService {
                 balanceBefore: refreshed.stockQuantity + item.quantity,
                 balanceAfter: refreshed.stockQuantity,
               });
+            }
+
+            // Atomically claim Flash Sale quota in deterministic ID order to prevent deadlocks & overselling
+            const sortedFlashSaleClaims = [...flashSaleClaims].sort(
+              (a, b) => a.flashSaleItemId - b.flashSaleItemId,
+            );
+            for (const claim of sortedFlashSaleClaims) {
+              const txNow = new Date();
+              const affected = await tx.$executeRaw`
+                UPDATE flash_sale_items fsi
+                INNER JOIN flash_sales fs ON fs.id = fsi.flash_sale_id
+                SET fsi.quantity_sold = fsi.quantity_sold + ${claim.quantity}
+                WHERE fsi.id = ${claim.flashSaleItemId}
+                  AND fs.is_active = 1
+                  AND fs.start_time <= ${txNow}
+                  AND fs.end_time >= ${txNow}
+                  AND (fsi.quantity_sold + ${claim.quantity}) <= fsi.quantity_limit
+              `;
+              if (Number(affected) === 0) {
+                throw new AppError(
+                  409,
+                  'FLASH_SALE_EXHAUSTED',
+                  `Suất Flash Sale của sản phẩm "${claim.productName}" vừa hết hoặc chương trình đã kết thúc. Vui lòng thử đặt lại.`,
+                );
+              }
             }
 
             const order = await tx.order.create({
@@ -345,7 +420,7 @@ export class OrderService {
         ) {
           // Check if any product became ineligible or ran out of stock in the competing concurrent transaction
           for (const item of aggregatedItems) {
-            const currentProd = await prisma.product.findUnique({
+            const currentProd = await this.db.product.findUnique({
               where: { id: item.productId },
               include: {
                 category: { select: { id: true, name: true, isActive: true } },
@@ -394,7 +469,7 @@ export class OrderService {
     const uniformNotFound = () =>
       new AppError(404, 'ORDER_NOT_FOUND', 'Không tìm thấy thông tin đơn hàng phù hợp.');
 
-    const order = await prisma.order.findUnique({
+    const order = await this.db.order.findUnique({
       where: { orderCode: normalizedCode },
       include: { items: true },
     });
@@ -439,7 +514,7 @@ export class OrderService {
     phone: string,
     requester?: { sub: number; role: string; email?: string },
   ): Promise<OrderDto> {
-    const order = await prisma.order.findFirst({
+    const order = await this.db.order.findFirst({
       where: {
         orderCode: orderCode.trim().toUpperCase(),
         customerPhone: phone.trim(),
@@ -462,7 +537,7 @@ export class OrderService {
   }
 
   async getUserOrders(userId: number): Promise<OrderDto[]> {
-    const orders = await prisma.order.findMany({
+    const orders = await this.db.order.findMany({
       where: { userId },
       include: { items: true },
       orderBy: { createdAt: 'desc' },
@@ -471,7 +546,7 @@ export class OrderService {
   }
 
   async cancelOrder(orderCode: string, userId: number, reason: string): Promise<OrderDto> {
-    const order = await prisma.order.findUnique({
+    const order = await this.db.order.findUnique({
       where: { orderCode },
       include: { items: true },
     });
@@ -492,7 +567,7 @@ export class OrderService {
       );
     }
 
-    const updated = await prisma.$transaction(async (tx) => {
+    const updated = await this.db.$transaction(async (tx) => {
       const cancelled = await tx.order.update({
         where: { id: order.id },
         data: {
@@ -558,8 +633,8 @@ export class OrderService {
     }
 
     const [total, orders] = await Promise.all([
-      prisma.order.count({ where: whereClause }),
-      prisma.order.findMany({
+      this.db.order.count({ where: whereClause }),
+      this.db.order.findMany({
         where: whereClause,
         include: { items: true },
         orderBy: { createdAt: 'desc' },
@@ -582,7 +657,7 @@ export class OrderService {
     paymentStatus?: string,
     actorId?: number,
   ): Promise<OrderDto> {
-    const order = await prisma.order.findUnique({
+    const order = await this.db.order.findUnique({
       where: { id: orderId },
       include: { items: true },
     });
@@ -631,7 +706,7 @@ export class OrderService {
 
     const isNewlyCancelled = status === 'CANCELLED' && order.orderStatus !== 'CANCELLED';
 
-    const updated = await prisma.$transaction(async (tx) => {
+    const updated = await this.db.$transaction(async (tx) => {
       const saved = await tx.order.update({
         where: { id: orderId },
         data: updateData,
@@ -675,20 +750,6 @@ export class OrderService {
     return this.mapOrderToDto(updated);
   }
 
-  private maskPhone(phone: string): string {
-    const clean = phone.trim();
-    if (clean.length <= 6) return '***';
-    return `${clean.slice(0, 3)}****${clean.slice(-3)}`;
-  }
-
-  private maskEmail(email: string): string {
-    const clean = email.trim();
-    const [local, domain] = clean.split('@');
-    if (!local || !domain) return '***';
-    const prefix = local.slice(0, Math.min(2, local.length));
-    return `${prefix}***@${domain}`;
-  }
-
   private maskAddress(address: string): string {
     const parts = address
       .split(',')
@@ -702,8 +763,8 @@ export class OrderService {
     const dto = this.mapOrderToDto(order);
     return {
       ...dto,
-      customerEmail: this.maskEmail(dto.customerEmail),
-      customerPhone: this.maskPhone(dto.customerPhone),
+      customerEmail: maskEmail(dto.customerEmail),
+      customerPhone: maskPhone(dto.customerPhone),
       shippingAddress: this.maskAddress(dto.shippingAddress),
       customerNotes: null,
     };
