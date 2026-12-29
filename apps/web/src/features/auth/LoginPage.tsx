@@ -17,6 +17,11 @@ export const LoginPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
+  const { data: categories = [] } = useQuery({
+    queryKey: ['categories'],
+    queryFn: () => storefrontService.getCategories(),
+  });
+
   const existingUser = authService.getCurrentUser();
   if (existingUser) {
     const redirect = searchParams.get('redirect');
@@ -30,11 +35,6 @@ export const LoginPage: React.FC = () => {
     }
     return <Navigate to="/" replace />;
   }
-
-  const { data: categories = [] } = useQuery({
-    queryKey: ['categories'],
-    queryFn: () => storefrontService.getCategories(),
-  });
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
