@@ -101,10 +101,10 @@ describe('RBAC & Concurrency Security Test Suite', () => {
   });
 
   it('CONCURRENCY-1: Order creation rejects request when quantity exceeds current stock', async () => {
-    // 1. Create a product with stock = 1 via Admin API
+    // 1. Create a product with stock = 1 via Staff API
     const prodRes = await request(app)
       .post('/api/v1/admin/products')
-      .set('Authorization', `Bearer ${adminToken}`)
+      .set('Authorization', `Bearer ${staffToken}`)
       .send({
         name: 'Sản Phẩm Giới Hạn Kho 1',
         slug: `san-pham-kho-1-${Date.now()}`,
@@ -156,7 +156,7 @@ describe('RBAC & Concurrency Security Test Suite', () => {
     // 1. Create product with stockQuantity = 1
     const prodRes = await request(app)
       .post('/api/v1/admin/products')
-      .set('Authorization', `Bearer ${adminToken}`)
+      .set('Authorization', `Bearer ${staffToken}`)
       .send({
         name: 'Sản Phẩm Đua Đặt Hàng Đồng Thời',
         slug: `san-pham-dua-kho-${Date.now()}`,

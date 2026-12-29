@@ -34,6 +34,8 @@ import { NotFoundPage } from '../features/errors/NotFoundPage';
 import { MainLayout } from '../layouts/MainLayout';
 import { FloatingChatbot } from '../features/ai/FloatingChatbot';
 import { ScrollEnhancements } from '../components/ScrollEnhancements';
+import { LiveChatWidget } from '../components/LiveChatWidget';
+import { AdminChatPage } from '../features/admin/AdminChatPage';
 
 function ArchitectureInfoPage() {
   return (
@@ -151,6 +153,7 @@ export function AppRoutes() {
           <Route path="/admin/settings" element={<AdminDashboardPage />} />
           <Route path="/admin/banners" element={<AdminDashboardPage />} />
           <Route path="/admin/stores" element={<AdminDashboardPage />} />
+          <Route path="/admin/chat" element={<AdminChatPage />} />
 
           {/* 9. Policy Pages (Dedicated Policy Views) */}
           <Route path="/about" element={<AboutPage />} />
@@ -181,6 +184,7 @@ export function AppRoutes() {
         </Routes>
       </Suspense>
       {!isAdmin && <FloatingChatbot />}
+      {!isAdmin && <LiveChatWidget />}
       {!isAdmin && <ScrollEnhancements />}
     </>
   );

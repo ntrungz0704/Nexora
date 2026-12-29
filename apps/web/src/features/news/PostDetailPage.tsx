@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { StorefrontHeader } from '../storefront/StorefrontHeader';
@@ -27,6 +27,7 @@ export const PostDetailPage: React.FC = () => {
     authService.getCurrentUser(),
   );
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [activeTocId, setActiveTocId] = useState<string>('');
 
   const { data: dbPost } = useQuery({
     queryKey: ['post-detail', slug],
@@ -118,6 +119,76 @@ export const PostDetailPage: React.FC = () => {
     queryFn: () => wishlistService.getWishlistCount(),
     enabled: !!currentUser,
   });
+
+  // Extract real headings from article HTML content & inject anchor IDs
+  const { processedContent, tocItems } = useMemo(() => {
+    const raw = article.content
+      ? article.content.includes('<p>') || article.content.includes('<h')
+        ? article.content
+        : article.content
+            .split(/\n{2,}/)
+            .map((p) => `<p style="margin-bottom: 14px;">${p.trim()}</p>`)
+            .join('')
+      : '';
+
+    const items: Array<{ id: string; text: string; level: number }> = [];
+    if (!raw) {
+      return { processedContent: '', tocItems: items };
+    }
+
+    let idx = 0;
+    const htmlWithIds = raw.replace(
+      /<(h[23])([^>]*)>([\s\S]*?)<\/\1>/gi,
+      (_match, tag: string, attrs: string, inner: string) => {
+        idx += 1;
+        const id = `section-${idx}`;
+        const text = inner
+          .replace(/<[^>]+>/g, '')
+          .replace(/&amp;/g, '&')
+          .replace(/&lt;/g, '<')
+          .replace(/&gt;/g, '>')
+          .replace(/&quot;/g, '"')
+          .trim();
+        if (text) {
+          items.push({ id, text, level: Number(tag.charAt(1)) });
+        }
+        const cleanedAttrs = attrs.replace(/\s*id=["'][^"']*["']/gi, '');
+        return `<${tag}${cleanedAttrs} id="${id}" style="scroll-margin-top: 150px;">${inner}</${tag}>`;
+      },
+    );
+
+    return { processedContent: htmlWithIds, tocItems: items };
+  }, [article.content]);
+
+  useEffect(() => {
+    if (tocItems.length === 0) return;
+
+    const handleScroll = () => {
+      let current = tocItems[0]?.id || '';
+      for (const item of tocItems) {
+        const el = document.getElementById(item.id);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= 180) {
+            current = item.id;
+          }
+        }
+      }
+      setActiveTocId(current);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [tocItems]);
+
+  const handleTocClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    e.preventDefault();
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setActiveTocId(id);
+    }
+  };
 
   return (
     <div className="home-page-wrapper">
@@ -316,17 +387,11 @@ export const PostDetailPage: React.FC = () => {
                 className="news-detail-content"
                 style={{ fontSize: '15px', lineHeight: '1.8', color: 'var(--text-primary)' }}
               >
-                {article.content ? (
+                {processedContent ? (
                   <div
                     className="news-article-html-body"
                     dangerouslySetInnerHTML={{
-                      __html:
-                        article.content.includes('<p>') || article.content.includes('<h')
-                          ? article.content
-                          : article.content
-                              .split(/\n{2,}/)
-                              .map((p) => `<p style="margin-bottom: 14px;">${p.trim()}</p>`)
-                              .join(''),
+                      __html: processedContent,
                     }}
                     style={{
                       fontSize: '15px',
@@ -488,55 +553,70 @@ export const PostDetailPage: React.FC = () => {
               </div>
             </article>
 
-            {/* Right: Sidebar (TOC & Related) */}
-            <aside className="news-sidebar">
+            {/* Right: Sidebar (Sticky TOC & Related) */}
+            <aside
+              className="news-sidebar"
+              style={{
+                position: 'sticky',
+                top: '150px',
+                alignSelf: 'flex-start',
+              }}
+            >
               {/* Box 1: Table of Contents */}
-              <div className="news-sidebar-widget" style={{ position: 'sticky', top: '20px' }}>
-                <h3
-                  className="widget-title"
-                  style={{
-                    fontSize: '15px',
-                    fontWeight: 800,
-                    color: '#0F172A',
-                    marginBottom: '14px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                  }}
-                >
-                  <i className="fa-solid fa-list-ul" style={{ color: '#0A5BFF' }}></i> Mục lục bài
-                  viết
-                </h3>
-                <nav
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '8px',
-                    fontSize: '13px',
-                    color: '#475569',
-                  }}
-                >
-                  <a
-                    href="#section-1"
-                    style={{ textDecoration: 'none', color: '#0A5BFF', fontWeight: 600 }}
-                  >
-                    1. Mở đầu: Cuộc đối đầu đỉnh cao
-                  </a>
-                  <a href="#section-2" style={{ textDecoration: 'none', color: 'inherit' }}>
-                    2. Thông số kỹ thuật chi tiết
-                  </a>
-                  <a href="#section-3" style={{ textDecoration: 'none', color: 'inherit' }}>
-                    3. Hiệu năng chơi game thực tế
-                  </a>
-                  <a href="#section-4" style={{ textDecoration: 'none', color: 'inherit' }}>
-                    4. Hiệu năng làm việc đa nhiệm
-                  </a>
-                  <a href="#section-5" style={{ textDecoration: 'none', color: 'inherit' }}>
-                    5. Nhiệt độ và điện năng tiêu thụ
-                  </a>
-                </nav>
+              <div className="news-sidebar-widget">
+                {tocItems.length > 0 && (
+                  <>
+                    <h3
+                      className="widget-title"
+                      style={{
+                        fontSize: '15px',
+                        fontWeight: 800,
+                        color: '#0F172A',
+                        marginBottom: '14px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                      }}
+                    >
+                      <i className="fa-solid fa-list-ul" style={{ color: '#0A5BFF' }}></i> Mục lục
+                      bài viết
+                    </h3>
+                    <nav
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '8px',
+                        fontSize: '13px',
+                        color: '#475569',
+                      }}
+                    >
+                      {tocItems.map((item) => {
+                        const isActive = (activeTocId || tocItems[0]?.id) === item.id;
+                        return (
+                          <a
+                            key={item.id}
+                            href={`#${item.id}`}
+                            onClick={(e) => handleTocClick(e, item.id)}
+                            style={{
+                              textDecoration: 'none',
+                              color: isActive ? '#0A5BFF' : '#475569',
+                              fontWeight: isActive ? 700 : 400,
+                              paddingLeft: item.level === 3 ? '12px' : '0',
+                              lineHeight: '1.45',
+                              transition: 'color 0.15s ease',
+                            }}
+                          >
+                            {item.text}
+                          </a>
+                        );
+                      })}
+                    </nav>
 
-                <hr style={{ border: 'none', borderTop: '1px solid #E2E8F0', margin: '20px 0' }} />
+                    <hr
+                      style={{ border: 'none', borderTop: '1px solid #E2E8F0', margin: '20px 0' }}
+                    />
+                  </>
+                )}
 
                 {/* Box 2: Quick links */}
                 <h4 style={{ fontSize: '14px', fontWeight: 700, margin: '0 0 10px 0' }}>

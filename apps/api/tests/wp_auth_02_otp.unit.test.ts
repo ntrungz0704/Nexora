@@ -7,6 +7,7 @@ describe('WP-AUTH-02 — OtpService security & lifecycle', () => {
 
   beforeEach(() => {
     process.env.EMAIL_PROVIDER = 'test';
+    process.env.OTP_HMAC_SECRET = 'isolated-test-otp-hmac-secret-2026';
     process.env.OTP_EXPIRES_IN_SECONDS = '300';
     process.env.OTP_RESEND_COOLDOWN_SECONDS = '60';
     process.env.OTP_MAX_ATTEMPTS = '3';

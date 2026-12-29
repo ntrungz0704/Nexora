@@ -343,7 +343,11 @@ async function main() {
       excerpt:
         'Phân tích kiến trúc Arrow Lake, hiệu năng đa nhân, NPU tích hợp và điện năng tiêu thụ mát hơn 40% của Intel Core Ultra 9 285K.',
       content:
-        '<p>Dòng vi xử lý Intel Core Ultra 200S Series mang đến sự thay đổi toàn diện về socket LGA1851 và tiến trình sản xuất tiên tiến, loại bỏ Hyper-Threading để tối ưu IPC thuần túy.</p><p>Nhiệt độ hoạt động giảm ngoạn mục so với i9-14900K, giúp hệ thống hoạt động êm ái và mát mẻ bền bỉ.</p>',
+        '<h2>1. Tổng quan về kiến trúc Arrow Lake LGA1851</h2><p>Dòng vi xử lý Intel Core Ultra 200S Series mang đến sự thay đổi toàn diện về socket LGA1851 và tiến trình sản xuất tiên tiến, loại bỏ Hyper-Threading để tối ưu IPC thuần túy.</p>' +
+        '<h2>2. Hiệu năng đơn nhân và đa nhân</h2><p>Nhờ kiến trúc nhân P-Core Lion Cove và E-Core Skymont mới, xung nhịp hiệu quả tăng đáng kể trong các tác vụ văn phòng, biên tập video và dựng hình 3D.</p>' +
+        '<h2>3. Nhiệt độ và điện năng tiêu thụ</h2><p>Nhiệt độ hoạt động giảm ngoạn mục so với i9-14900K, giúp hệ thống hoạt động êm ái, mát mẻ và bền bỉ ngay cả với tản nhiệt khí tầm trung.</p>' +
+        '<h2>4. Nền tảng bo mạch chủ Z890 và kết nối</h2><p>Hỗ trợ PCIe 5.0 cho GPU và SSD NVMe tốc độ cao, RAM DDR5 xung nhịp lớn cùng Thunderbolt 4 tiêu chuẩn.</p>' +
+        '<h2>5. Kết luận: Ai nên nâng cấp?</h2><p>Intel Core Ultra 200S phù hợp cho người dùng ưu tiên sự mát mẻ, tiết kiệm điện và nền tảng mới lâu dài.</p>',
       thumbnailUrl: '/assets/images/news/news-intel-ultra.jpg',
       category: 'Phần cứng',
       views: 5120,
@@ -354,7 +358,11 @@ async function main() {
       excerpt:
         'Kiểm nghiệm hiệu năng chơi game thực tế, công suất tiêu thụ và tỷ lệ P/P giữa hai con chip hàng đầu thị trường công nghệ.',
       content:
-        '<p>Ryzen 7 7800X3D với công nghệ 3D V-Cache 96MB tiếp tục chứng minh sức mạnh áp đảo trong các tựa game eSports như CS2, Valorant và Shadow of the Tomb Raider.</p><p>Trong khi đó Core i9-14900K giữ vững vị thế trong các tác vụ dựng hình 3D, Premiere Pro và đa nhiệm nặng.</p>',
+        '<h2>1. Mở đầu: Cuộc đối đầu đỉnh cao</h2><p>Ryzen 7 7800X3D với công nghệ 3D V-Cache 96MB tiếp tục chứng minh sức mạnh áp đảo trong các tựa game eSports như CS2, Valorant và Shadow of the Tomb Raider. Trong khi đó Core i9-14900K giữ vững vị thế trong các tác vụ dựng hình 3D, Premiere Pro và đa nhiệm nặng.</p>' +
+        '<h2>2. Thông số kỹ thuật chi tiết</h2><p>AMD Ryzen 7 7800X3D sở hữu 8 nhân 16 luồng, bộ nhớ đệm L3 lên tới 96MB và TDP 120W trên socket AM5. Intel Core i9-14900K trang bị 24 nhân (8 P-Core + 16 E-Core) 32 luồng, xung nhịp boost tới 6.0GHz trên socket LGA1700.</p>' +
+        '<h2>3. Hiệu năng chơi game thực tế</h2><p>Ở độ phân giải 1080p và 1440p ghép cùng RTX 4090, Ryzen 7 7800X3D thường cho mức FPS trung bình và 1% Low ổn định hơn khoảng 5-12% trong phần lớn tựa game AAA và eSports nhờ độ trễ bộ nhớ đệm thấp.</p>' +
+        '<h2>4. Hiệu năng làm việc đa nhiệm</h2><p>Với số lượng nhân luồng vượt trội, Intel Core i9-14900K nhanh hơn rõ rệt khi render Blender, export video 4K/8K trên Premiere Pro, nén file dung lượng lớn hoặc chạy nhiều máy ảo đồng thời.</p>' +
+        '<h2>5. Nhiệt độ, điện năng và khuyến nghị</h2><p>Ryzen 7 7800X3D tiêu thụ điện khi chơi game chỉ khoảng 65-85W, rất dễ tản nhiệt và tiết kiệm chi phí PSU/tản. Nếu bạn thuần Gaming, chọn 7800X3D; nếu cần Workstation lai Gaming, chọn i9-14900K.</p>',
       thumbnailUrl: '/assets/images/posts/cpu_i9_vs_ryzen7.jpg',
       category: 'So sánh',
       views: 7420,
@@ -365,7 +373,10 @@ async function main() {
       excerpt:
         'Tư vấn các mẫu laptop từ 12 đến 20 triệu trang bị vi xử lý thế hệ mới, RAM 16GB sẵn sàng cho mọi ngành học.',
       content:
-        '<p>Đối với sinh viên khối kinh tế và công nghệ thông tin, màn hình IPS sắc nét và thời lượng pin trên 8 tiếng là hai tiêu chí quan trọng nhất khi chọn laptop.</p>',
+        '<h2>1. Tiêu chí quan trọng nhất cho sinh viên</h2><p>Đối với sinh viên khối kinh tế và công nghệ thông tin, màn hình IPS sắc nét, bàn phím gõ êm và thời lượng pin trên 8 tiếng là những tiêu chí quan trọng nhất khi mang máy đi học cả ngày.</p>' +
+        '<h2>2. Cấu hình khuyến nghị theo ngành học</h2><p>Ngành kinh tế/văn phòng nên chọn tối thiểu CPU Core i5/Ryzen 5, RAM 16GB, SSD 512GB. Ngành CNTT/thiết kế đồ họa nên ưu tiên CPU dòng H, màn hình 100% sRGB và khả năng nâng cấp RAM.</p>' +
+        '<h2>3. Trọng lượng, độ bền và cổng kết nối</h2><p>Mức trọng lượng lý tưởng là 1.2 - 1.5kg, vỏ kim loại hoặc hợp kim chắc chắn, có đủ USB-C hỗ trợ sạc PD và HDMI để thuyết trình.</p>' +
+        '<h2>4. Mẹo tối ưu ngân sách khi mua laptop</h2><p>Tận dụng các chương trình ưu đãi sinh viên tại Nexora, ưu tiên máy có sẵn RAM 16GB để tránh chi phí nâng cấp sớm trong 4 năm học.</p>',
       thumbnailUrl: '/assets/images/posts/laptop_sinh_vien_2026.jpg',
       category: 'Tư vấn',
       views: 8900,
@@ -376,7 +387,10 @@ async function main() {
       excerpt:
         'Lựa chọn dung lượng VRAM GPU, băng thông RAM DDR5 và cấu hình tản nhiệt duy trì hiệu suất train và inference AI 24/7.',
       content:
-        '<p>Mô hình ngôn ngữ lớn nguồn mở như DeepSeek R1 và LLaMA 3 đòi hỏi bộ nhớ VRAM tối thiểu 16GB - 24GB để chạy quantization 4-bit mượt mà.</p>',
+        '<h2>1. Tại sao VRAM quan trọng nhất khi chạy LLM?</h2><p>Mô hình ngôn ngữ lớn nguồn mở như DeepSeek R1 và LLaMA 3 đòi hỏi bộ nhớ VRAM tối thiểu 16GB - 24GB để chạy quantization 4-bit mượt mà và tốc độ sinh token ổn định.</p>' +
+        '<h2>2. Lựa chọn GPU và RAM hệ thống</h2><p>RTX 3090/4090 (24GB VRAM) hoặc cấu hình đa GPU là lựa chọn hàng đầu. RAM hệ thống nên từ 64GB DDR5 để load dataset và xử lý pipeline RAG trơn tru.</p>' +
+        '<h2>3. Nguồn điện (PSU) và tản nhiệt 24/7</h2><p>Khi chạy inference liên tục, hãy chọn nguồn chuẩn 80+ Gold/Platinum công suất dư 25-30% và case airflow thông thoáng để giữ nhiệt độ GPU dưới 75°C.</p>' +
+        '<h2>4. Ổ cứng NVMe tốc độ cao</h2><p>SSD NVMe PCIe Gen 4 dung lượng từ 2TB giúp nạp các file checkpoint model hàng chục GB nhanh chóng chỉ trong vài giây.</p>',
       thumbnailUrl: '/assets/images/posts/pc_workstation_ai_deepseek.jpg',
       category: 'AI & Copilot+',
       views: 9350,
@@ -387,7 +401,10 @@ async function main() {
       excerpt:
         'Bí quyết tinh chỉnh Game Mode, giải phóng RAM, tắt telemetry ngầm và tối ưu driver GPU để đạt FPS tối đa.',
       content:
-        '<p>Bật Game Mode, cấu hình Hardware-Accelerated GPU Scheduling (HAGS) và tắt các ứng dụng khởi động cùng Windows sẽ giúp cải thiện 15-20% FPS tối thiểu.</p>',
+        '<h2>1. Bật Game Mode và HAGS</h2><p>Bật Game Mode và cấu hình Hardware-Accelerated GPU Scheduling (HAGS) giúp Windows ưu tiên tài nguyên GPU cho trò chơi và cải thiện 15-20% FPS tối thiểu.</p>' +
+        '<h2>2. Tắt ứng dụng khởi động cùng Windows</h2><p>Mở Task Manager → Startup Apps và vô hiệu hóa các phần mềm không cần thiết để giải phóng RAM ngay khi vừa bật máy.</p>' +
+        '<h2>3. Cập nhật driver GPU và chipset</h2><p>Luôn cài đặt driver mới nhất từ NVIDIA, AMD hoặc Intel để nhận tối ưu hiệu năng cho các tựa game mới phát hành.</p>' +
+        '<h2>4. Chuyển Power Plan sang High Performance</h2><p>Đảm bảo CPU và GPU duy trì xung nhịp ổn định, hạn chế hiện tượng tụt FPS đột ngột (stuttering) khi combat.</p>',
       thumbnailUrl: '/assets/images/posts/windows11_gaming_opt.jpg',
       category: 'Thủ thuật',
       views: 6180,

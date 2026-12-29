@@ -7,9 +7,13 @@ import type { AdminController } from '../src/modules/admin/admin.controller.js';
 import { getEnv } from '../src/config/env.js';
 
 function makeToken(role: 'ADMIN' | 'STAFF' | 'CUSTOMER', sub = 1) {
-  return jwt.sign({ sub, email: `${role.toLowerCase()}@nexora.io.vn`, role }, getEnv().AUTH_SECRET, {
-    expiresIn: '1h',
-  });
+  return jwt.sign(
+    { sub, email: `${role.toLowerCase()}@nexora.io.vn`, role },
+    getEnv().AUTH_SECRET,
+    {
+      expiresIn: '1h',
+    },
+  );
 }
 
 function buildTestApp() {
@@ -105,10 +109,7 @@ describe('WP-RBAC-01: ADMIN read-only & STAFF operational enforcement', () => {
       ['patch', '/users/3/toggle'],
     ];
     for (const [method, path] of mutations) {
-      const req = request(app) as unknown as Record<
-        string,
-        (url: string) => request.Test
-      >;
+      const req = request(app) as unknown as Record<string, (url: string) => request.Test>;
       const res = await req[method](`/api/v1/admin${path}`)
         .set('Authorization', `Bearer ${adminToken}`)
         .send({});

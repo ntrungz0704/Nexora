@@ -40,8 +40,37 @@ export const CheckoutPage: React.FC = () => {
   );
   const [isCheckingCoupon, setIsCheckingCoupon] = useState(false);
   const [isCouponPickerOpen, setIsCouponPickerOpen] = useState(false);
+  const [selectedAddressId, setSelectedAddressId] = useState<string>('new');
+  const [saveToAddressBook, setSaveToAddressBook] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+
+  const { data: savedAddresses = [] } = useQuery<
+    Array<{
+      id: number;
+      recipientName: string;
+      phone: string;
+      streetAddress: string;
+      ward?: string | null;
+      district?: string | null;
+      province?: string | null;
+      isDefault?: boolean;
+    }>
+  >({
+    queryKey: ['profile-addresses'],
+    enabled: currentUser?.role === 'CUSTOMER',
+    queryFn: async () => {
+      const apiUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api/v1';
+      const token = authService.getToken();
+      if (!token) return [];
+      const res = await fetch(`${apiUrl}/profile/addresses`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return [];
+      const json = await res.json();
+      return json?.data?.addresses || json?.data || [];
+    },
+  });
 
   const { data: categories = [] } = useQuery({
     queryKey: ['categories'],
@@ -300,6 +329,63 @@ export const CheckoutPage: React.FC = () => {
                     1. Địa chỉ nhận hàng
                   </h3>
 
+                  {currentUser?.role === 'CUSTOMER' && (
+                    <div className="auth-field" style={{ marginBottom: '14px' }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          marginBottom: '6px',
+                        }}
+                      >
+                        <label className="auth-label" style={{ margin: 0 }}>
+                          Chọn từ sổ địa chỉ
+                        </label>
+                        <Link
+                          to="/profile/addresses"
+                          style={{ fontSize: '12px', fontWeight: 700, color: '#0A5BFF' }}
+                        >
+                          Quản lý sổ địa chỉ
+                        </Link>
+                      </div>
+                      <select
+                        className="auth-input"
+                        value={selectedAddressId}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setSelectedAddressId(val);
+                          if (val === 'new') {
+                            setCity('');
+                            setDistrict('');
+                            setAddress('');
+                            return;
+                          }
+                          const picked = savedAddresses.find((a) => String(a.id) === val);
+                          if (picked) {
+                            setFullName(picked.recipientName || fullName);
+                            setPhone((picked.phone || '').replace(/\D/g, '').slice(0, 11));
+                            setCity(picked.province || '');
+                            setDistrict(picked.ward || picked.district || '');
+                            setAddress(picked.streetAddress || '');
+                          }
+                        }}
+                      >
+                        <option value="new">
+                          {savedAddresses.length === 0
+                            ? 'Chưa có địa chỉ đã lưu — Nhập địa chỉ mới'
+                            : 'Nhập địa chỉ khác'}
+                        </option>
+                        {savedAddresses.map((a) => (
+                          <option key={a.id} value={String(a.id)}>
+                            {a.recipientName} — {a.streetAddress}
+                            {a.isDefault ? ' (Mặc định)' : ''}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                     <div className="auth-field">
                       <label className="auth-label">Họ và tên người nhận *</label>
@@ -397,6 +483,37 @@ export const CheckoutPage: React.FC = () => {
                       onChange={(e) => setNotes(e.target.value)}
                     />
                   </div>
+
+                  {currentUser?.role === 'CUSTOMER' && selectedAddressId === 'new' && (
+                    <label
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '10px',
+                        marginTop: '14px',
+                        padding: '12px 14px',
+                        backgroundColor: '#F8FAFC',
+                        border: '1px solid #E2E8F0',
+                        borderRadius: '12px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={saveToAddressBook}
+                        onChange={(e) => setSaveToAddressBook(e.target.checked)}
+                        style={{ width: '16px', height: '16px', accentColor: '#0A5BFF' }}
+                      />
+                      <div>
+                        <div style={{ fontSize: '13px', fontWeight: 700, color: '#0F172A' }}>
+                          Lưu thông tin giao hàng vào sổ địa chỉ
+                        </div>
+                        <div style={{ fontSize: '11.5px', color: '#64748B' }}>
+                          Dùng lại nhanh chóng cho lần mua hàng tiếp theo.
+                        </div>
+                      </div>
+                    </label>
+                  )}
                 </div>
 
                 {/* 2. Payment Method */}
@@ -737,128 +854,130 @@ export const CheckoutPage: React.FC = () => {
                         ></i>
                       </button>
                       {isCouponPickerOpen && (
-                      <div
-                        style={{
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: '8px',
-                          maxHeight: '260px',
-                          overflowY: 'auto',
-                          paddingRight: '4px',
-                        }}
-                      >
-                        {availableCoupons.map((cp) => {
-                          const isCurrentActive = appliedCoupon?.code === cp.code;
-                          const isEligible = rawTotal >= Number(cp.minOrderValue);
-                          return (
-                            <div
-                              key={cp.id}
-                              onClick={() => {
-                                if (isCurrentActive) {
-                                  setAppliedCoupon(null);
-                                  setCouponInput('');
-                                  setCouponMessage(null);
-                                } else {
-                                  applySpecificCoupon(cp.code);
-                                }
-                              }}
-                              style={{
-                                border: isCurrentActive
-                                  ? '1.5px solid #0A5BFF'
-                                  : '1px dashed var(--border, #D1D5DB)',
-                                backgroundColor: isCurrentActive
-                                  ? 'rgba(10, 91, 255, 0.06)'
-                                  : 'var(--bg-subtle, #F9FAFB)',
-                                borderRadius: '10px',
-                                padding: '10px 12px',
-                                cursor: 'pointer',
-                                transition: 'all 0.2s ease',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                              }}
-                            >
-                              <div>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                  <span
+                        <div
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '8px',
+                            maxHeight: '260px',
+                            overflowY: 'auto',
+                            paddingRight: '4px',
+                          }}
+                        >
+                          {availableCoupons.map((cp) => {
+                            const isCurrentActive = appliedCoupon?.code === cp.code;
+                            const isEligible = rawTotal >= Number(cp.minOrderValue);
+                            return (
+                              <div
+                                key={cp.id}
+                                onClick={() => {
+                                  if (isCurrentActive) {
+                                    setAppliedCoupon(null);
+                                    setCouponInput('');
+                                    setCouponMessage(null);
+                                  } else {
+                                    applySpecificCoupon(cp.code);
+                                  }
+                                }}
+                                style={{
+                                  border: isCurrentActive
+                                    ? '1.5px solid #0A5BFF'
+                                    : '1px dashed var(--border, #D1D5DB)',
+                                  backgroundColor: isCurrentActive
+                                    ? 'rgba(10, 91, 255, 0.06)'
+                                    : 'var(--bg-subtle, #F9FAFB)',
+                                  borderRadius: '10px',
+                                  padding: '10px 12px',
+                                  cursor: 'pointer',
+                                  transition: 'all 0.2s ease',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'space-between',
+                                }}
+                              >
+                                <div>
+                                  <div
+                                    style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+                                  >
+                                    <span
+                                      style={{
+                                        fontFamily: 'monospace',
+                                        fontWeight: 800,
+                                        fontSize: '12.5px',
+                                        color: '#0A5BFF',
+                                      }}
+                                    >
+                                      {cp.code}
+                                    </span>
+                                    <span
+                                      style={{
+                                        fontSize: '12px',
+                                        fontWeight: 700,
+                                        color: 'var(--text-primary, #1F2937)',
+                                      }}
+                                    >
+                                      {cp.discountType === 'PERCENTAGE'
+                                        ? `Giảm ${cp.discountValue}%`
+                                        : `Giảm ${Number(cp.discountValue).toLocaleString('vi-VN')}đ`}
+                                    </span>
+                                  </div>
+                                  <div
                                     style={{
-                                      fontFamily: 'monospace',
-                                      fontWeight: 800,
-                                      fontSize: '12.5px',
-                                      color: '#0A5BFF',
+                                      fontSize: '10.5px',
+                                      color: isEligible
+                                        ? 'var(--text-secondary, #6B7280)'
+                                        : '#EF4444',
+                                      marginTop: '2px',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      gap: '4px',
                                     }}
                                   >
-                                    {cp.code}
-                                  </span>
-                                  <span
-                                    style={{
-                                      fontSize: '12px',
-                                      fontWeight: 700,
-                                      color: 'var(--text-primary, #1F2937)',
-                                    }}
-                                  >
-                                    {cp.discountType === 'PERCENTAGE'
-                                      ? `Giảm ${cp.discountValue}%`
-                                      : `Giảm ${Number(cp.discountValue).toLocaleString('vi-VN')}đ`}
-                                  </span>
+                                    <span>
+                                      {Number(cp.minOrderValue) > 0
+                                        ? `Đơn tối thiểu ${Number(cp.minOrderValue).toLocaleString('vi-VN')}đ`
+                                        : 'Áp dụng cho mọi giá trị đơn'}
+                                    </span>
+                                    {!isEligible && (
+                                      <span style={{ fontWeight: 600 }}>· Chưa đủ điều kiện</span>
+                                    )}
+                                  </div>
                                 </div>
-                                <div
-                                  style={{
-                                    fontSize: '10.5px',
-                                    color: isEligible
-                                      ? 'var(--text-secondary, #6B7280)'
-                                      : '#EF4444',
-                                    marginTop: '2px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '4px',
-                                  }}
-                                >
-                                  <span>
-                                    {Number(cp.minOrderValue) > 0
-                                      ? `Đơn tối thiểu ${Number(cp.minOrderValue).toLocaleString('vi-VN')}đ`
-                                      : 'Áp dụng cho mọi giá trị đơn'}
-                                  </span>
-                                  {!isEligible && (
-                                    <span style={{ fontWeight: 600 }}>· Chưa đủ điều kiện</span>
+                                <div>
+                                  {isCurrentActive ? (
+                                    <span
+                                      style={{
+                                        fontSize: '10.5px',
+                                        fontWeight: 800,
+                                        color: '#16A34A',
+                                        backgroundColor: '#DCFCE7',
+                                        padding: '3px 8px',
+                                        borderRadius: '6px',
+                                      }}
+                                    >
+                                      ✓ Đang dùng
+                                    </span>
+                                  ) : (
+                                    <span
+                                      style={{
+                                        fontSize: '10.5px',
+                                        fontWeight: 700,
+                                        color: isEligible ? '#0A5BFF' : '#9CA3AF',
+                                        backgroundColor: isEligible
+                                          ? 'rgba(10, 91, 255, 0.08)'
+                                          : '#F3F4F6',
+                                        padding: '3px 8px',
+                                        borderRadius: '6px',
+                                      }}
+                                    >
+                                      Áp dụng
+                                    </span>
                                   )}
                                 </div>
                               </div>
-                              <div>
-                                {isCurrentActive ? (
-                                  <span
-                                    style={{
-                                      fontSize: '10.5px',
-                                      fontWeight: 800,
-                                      color: '#16A34A',
-                                      backgroundColor: '#DCFCE7',
-                                      padding: '3px 8px',
-                                      borderRadius: '6px',
-                                    }}
-                                  >
-                                    ✓ Đang dùng
-                                  </span>
-                                ) : (
-                                  <span
-                                    style={{
-                                      fontSize: '10.5px',
-                                      fontWeight: 700,
-                                      color: isEligible ? '#0A5BFF' : '#9CA3AF',
-                                      backgroundColor: isEligible
-                                        ? 'rgba(10, 91, 255, 0.08)'
-                                        : '#F3F4F6',
-                                      padding: '3px 8px',
-                                      borderRadius: '6px',
-                                    }}
-                                  >
-                                    Áp dụng
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
+                            );
+                          })}
+                        </div>
                       )}
                     </div>
                   )}

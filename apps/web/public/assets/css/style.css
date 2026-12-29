@@ -1805,14 +1805,13 @@ html.dark-mode .search-highlight {
   justify-content: space-between;
   height: 100%;
   position: relative;
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: var(--transition);
   overflow: hidden;
-  cursor: default;
 }
 
 .product-card:hover {
-  transform: none;
-  box-shadow: var(--shadow-card);
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-hover);
 }
 
 /* Quick Specs Badge Box inside Product Card (GearVN Style) */
