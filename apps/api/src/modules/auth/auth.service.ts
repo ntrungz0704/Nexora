@@ -102,7 +102,11 @@ export class AuthService {
       `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`,
     );
     if (!verifyRes.ok) {
-      throw new AppError(401, 'INVALID_GOOGLE_TOKEN', 'Mã xác thực Google không hợp lệ hoặc đã hết hạn.');
+      throw new AppError(
+        401,
+        'INVALID_GOOGLE_TOKEN',
+        'Mã xác thực Google không hợp lệ hoặc đã hết hạn.',
+      );
     }
 
     const payload = (await verifyRes.json()) as {
@@ -114,7 +118,11 @@ export class AuthService {
     };
 
     if (googleClientId && payload.aud !== googleClientId) {
-      throw new AppError(401, 'GOOGLE_AUDIENCE_MISMATCH', 'Token Google không khớp với ứng dụng Nexora.');
+      throw new AppError(
+        401,
+        'GOOGLE_AUDIENCE_MISMATCH',
+        'Token Google không khớp với ứng dụng Nexora.',
+      );
     }
 
     if (!payload.email || payload.email_verified !== 'true') {

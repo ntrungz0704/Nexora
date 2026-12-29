@@ -315,7 +315,10 @@ export class PaymentService {
     const text = `${payload.content || ''} ${payload.description || ''}`.toUpperCase();
     const match = text.match(/NX-?\d{4}-?\d+/);
     if (!match) {
-      return { success: true, message: 'Không tìm thấy mã đơn hàng Nexora trong nội dung chuyển khoản.' };
+      return {
+        success: true,
+        message: 'Không tìm thấy mã đơn hàng Nexora trong nội dung chuyển khoản.',
+      };
     }
 
     let orderCode = match[0];

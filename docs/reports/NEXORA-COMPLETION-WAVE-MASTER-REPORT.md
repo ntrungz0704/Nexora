@@ -10,14 +10,14 @@
 
 ## 1. Workstream Summary
 
-| Workstream | Status | Evidence / Notes |
-| --- | --- | --- |
-| **WP-AUTH-03** (HMAC-SHA-256 Email OTP) | `PASS_WITH_LIMITATIONS` | `otp.service.ts` upgraded to HMAC-SHA-256 with `OTP_HMAC_SECRET`; no hardcoded fallback. Unit test `wp_auth_02_otp.unit.test.ts` **`3/3 PASS`**; `typecheck -w @nexora/api` **`PASS`**. Public `CUSTOMER`-only passwordless login endpoints pending next step. |
-| **WP-LC-01** (Live Chat & Address Audit) | `PASS` | `docs/audit/WP-LIVECHAT-ADDRESS-AUDIT.md`. Verified root cause of default address (`TP. Hồ Chí Minh` / `Quận 1` hardcoded in `CheckoutPage.tsx`). |
-| **WP-LC-02..06** (Internal Live Chat DB / Realtime / UI) | `PENDING` | No `ChatConversation`/`ChatMessage` Prisma models or Socket.IO server yet. Requires isolated MySQL 8.4 test environment for migration verification. |
-| **WP-ADDR-01** (Remove Default Address) | `PASS` | Hardcoded `TP. Hồ Chí Minh` / `Quận 1` removed in `CheckoutPage.tsx`. |
-| **WP-ADDR-02** (2-Tier Address Standardization) | `PASS_WITH_LIMITATIONS` | Replaced 5-city `<select>` and `Quận / Huyện` label with empty manual inputs `Tỉnh / Thành phố *` → `Phường / Xã / Đặc khu *`. |
-| **WP-ADDR-03 / 03R1** (34 Provinces / 3,321 Communes Dataset) | `BLOCKED` | Official signed PDF `19ttg.signed.pdf` not extracted locally. Zero fabricated records created. |
+| Workstream                                                    | Status                  | Evidence / Notes                                                                                                                                                                                                                                               |
+| ------------------------------------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **WP-AUTH-03** (HMAC-SHA-256 Email OTP)                       | `PASS_WITH_LIMITATIONS` | `otp.service.ts` upgraded to HMAC-SHA-256 with `OTP_HMAC_SECRET`; no hardcoded fallback. Unit test `wp_auth_02_otp.unit.test.ts` **`3/3 PASS`**; `typecheck -w @nexora/api` **`PASS`**. Public `CUSTOMER`-only passwordless login endpoints pending next step. |
+| **WP-LC-01** (Live Chat & Address Audit)                      | `PASS`                  | `docs/audit/WP-LIVECHAT-ADDRESS-AUDIT.md`. Verified root cause of default address (`TP. Hồ Chí Minh` / `Quận 1` hardcoded in `CheckoutPage.tsx`).                                                                                                              |
+| **WP-LC-02..06** (Internal Live Chat DB / Realtime / UI)      | `PENDING`               | No `ChatConversation`/`ChatMessage` Prisma models or Socket.IO server yet. Requires isolated MySQL 8.4 test environment for migration verification.                                                                                                            |
+| **WP-ADDR-01** (Remove Default Address)                       | `PASS`                  | Hardcoded `TP. Hồ Chí Minh` / `Quận 1` removed in `CheckoutPage.tsx`.                                                                                                                                                                                          |
+| **WP-ADDR-02** (2-Tier Address Standardization)               | `PASS_WITH_LIMITATIONS` | Replaced 5-city `<select>` and `Quận / Huyện` label with empty manual inputs `Tỉnh / Thành phố *` → `Phường / Xã / Đặc khu *`.                                                                                                                                 |
+| **WP-ADDR-03 / 03R1** (34 Provinces / 3,321 Communes Dataset) | `BLOCKED`               | Official signed PDF `19ttg.signed.pdf` not extracted locally. Zero fabricated records created.                                                                                                                                                                 |
 
 ---
 

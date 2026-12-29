@@ -3,12 +3,7 @@ import { isDesktopPcProduct } from '../src/features/storefront/pcProductClassifi
 
 function makeProduct(slug: string | null | undefined) {
   return {
-    category:
-      slug === undefined
-        ? undefined
-        : slug === null
-          ? null
-          : { id: 1, name: slug, slug },
+    category: slug === undefined ? undefined : slug === null ? null : { id: 1, name: slug, slug },
   } as Parameters<typeof isDesktopPcProduct>[0];
 }
 

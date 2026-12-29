@@ -6,6 +6,7 @@
 - **Verdict:** `PASS_WITH_LIMITATIONS`
 
 ## A. Implemented Components
+
 - **Prisma Schema (`prisma/schema.prisma`):**
   - Added enums `ChatConversationStatus` (`OPEN`, `ASSIGNED`, `PENDING`, `RESOLVED`, `CLOSED`) and `ChatSenderType` (`CUSTOMER`, `GUEST`, `STAFF`, `SYSTEM`).
   - Added models `ChatConversation` and `ChatMessage` with `onDelete: Restrict`, composite indexes, and `User` back-relations (`customerChats`, `assignedChats`).
@@ -22,12 +23,14 @@
   - `PATCH /admin/conversations/:id/status` (`STAFF` only; `ADMIN` blocked with `403`).
 
 ## B. Verification Results
+
 - `npx prisma validate`: **`PASS`** (`The schema at prisma\schema.prisma is valid`).
 - `npx vitest run apps/api/tests/wp_lc_03_chat.unit.test.ts`: **`5/5 PASS`** (`25ms`).
 - `npx prisma generate`: **`BLOCKED` (Windows file lock)** — running dev server holds `query_engine-windows.dll.node`; restart dev server and run `npx prisma generate` to regenerate Prisma Client types.
 - Isolated MySQL 8.4 migration deploy: **`BLOCKED`** (not executed against shared/production DB per safety rules).
 
 ## C. Git & Database Safety
+
 - No shared or production database modified.
 - No unreviewed migrations imported from `origin/kim`.
 - `origin/main` remains untouched at `b96598b`.

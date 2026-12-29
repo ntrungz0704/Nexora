@@ -854,128 +854,130 @@ export const CheckoutPage: React.FC = () => {
                         ></i>
                       </button>
                       {isCouponPickerOpen && (
-                      <div
-                        style={{
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: '8px',
-                          maxHeight: '260px',
-                          overflowY: 'auto',
-                          paddingRight: '4px',
-                        }}
-                      >
-                        {availableCoupons.map((cp) => {
-                          const isCurrentActive = appliedCoupon?.code === cp.code;
-                          const isEligible = rawTotal >= Number(cp.minOrderValue);
-                          return (
-                            <div
-                              key={cp.id}
-                              onClick={() => {
-                                if (isCurrentActive) {
-                                  setAppliedCoupon(null);
-                                  setCouponInput('');
-                                  setCouponMessage(null);
-                                } else {
-                                  applySpecificCoupon(cp.code);
-                                }
-                              }}
-                              style={{
-                                border: isCurrentActive
-                                  ? '1.5px solid #0A5BFF'
-                                  : '1px dashed var(--border, #D1D5DB)',
-                                backgroundColor: isCurrentActive
-                                  ? 'rgba(10, 91, 255, 0.06)'
-                                  : 'var(--bg-subtle, #F9FAFB)',
-                                borderRadius: '10px',
-                                padding: '10px 12px',
-                                cursor: 'pointer',
-                                transition: 'all 0.2s ease',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                              }}
-                            >
-                              <div>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                  <span
+                        <div
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '8px',
+                            maxHeight: '260px',
+                            overflowY: 'auto',
+                            paddingRight: '4px',
+                          }}
+                        >
+                          {availableCoupons.map((cp) => {
+                            const isCurrentActive = appliedCoupon?.code === cp.code;
+                            const isEligible = rawTotal >= Number(cp.minOrderValue);
+                            return (
+                              <div
+                                key={cp.id}
+                                onClick={() => {
+                                  if (isCurrentActive) {
+                                    setAppliedCoupon(null);
+                                    setCouponInput('');
+                                    setCouponMessage(null);
+                                  } else {
+                                    applySpecificCoupon(cp.code);
+                                  }
+                                }}
+                                style={{
+                                  border: isCurrentActive
+                                    ? '1.5px solid #0A5BFF'
+                                    : '1px dashed var(--border, #D1D5DB)',
+                                  backgroundColor: isCurrentActive
+                                    ? 'rgba(10, 91, 255, 0.06)'
+                                    : 'var(--bg-subtle, #F9FAFB)',
+                                  borderRadius: '10px',
+                                  padding: '10px 12px',
+                                  cursor: 'pointer',
+                                  transition: 'all 0.2s ease',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'space-between',
+                                }}
+                              >
+                                <div>
+                                  <div
+                                    style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+                                  >
+                                    <span
+                                      style={{
+                                        fontFamily: 'monospace',
+                                        fontWeight: 800,
+                                        fontSize: '12.5px',
+                                        color: '#0A5BFF',
+                                      }}
+                                    >
+                                      {cp.code}
+                                    </span>
+                                    <span
+                                      style={{
+                                        fontSize: '12px',
+                                        fontWeight: 700,
+                                        color: 'var(--text-primary, #1F2937)',
+                                      }}
+                                    >
+                                      {cp.discountType === 'PERCENTAGE'
+                                        ? `Giảm ${cp.discountValue}%`
+                                        : `Giảm ${Number(cp.discountValue).toLocaleString('vi-VN')}đ`}
+                                    </span>
+                                  </div>
+                                  <div
                                     style={{
-                                      fontFamily: 'monospace',
-                                      fontWeight: 800,
-                                      fontSize: '12.5px',
-                                      color: '#0A5BFF',
+                                      fontSize: '10.5px',
+                                      color: isEligible
+                                        ? 'var(--text-secondary, #6B7280)'
+                                        : '#EF4444',
+                                      marginTop: '2px',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      gap: '4px',
                                     }}
                                   >
-                                    {cp.code}
-                                  </span>
-                                  <span
-                                    style={{
-                                      fontSize: '12px',
-                                      fontWeight: 700,
-                                      color: 'var(--text-primary, #1F2937)',
-                                    }}
-                                  >
-                                    {cp.discountType === 'PERCENTAGE'
-                                      ? `Giảm ${cp.discountValue}%`
-                                      : `Giảm ${Number(cp.discountValue).toLocaleString('vi-VN')}đ`}
-                                  </span>
+                                    <span>
+                                      {Number(cp.minOrderValue) > 0
+                                        ? `Đơn tối thiểu ${Number(cp.minOrderValue).toLocaleString('vi-VN')}đ`
+                                        : 'Áp dụng cho mọi giá trị đơn'}
+                                    </span>
+                                    {!isEligible && (
+                                      <span style={{ fontWeight: 600 }}>· Chưa đủ điều kiện</span>
+                                    )}
+                                  </div>
                                 </div>
-                                <div
-                                  style={{
-                                    fontSize: '10.5px',
-                                    color: isEligible
-                                      ? 'var(--text-secondary, #6B7280)'
-                                      : '#EF4444',
-                                    marginTop: '2px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '4px',
-                                  }}
-                                >
-                                  <span>
-                                    {Number(cp.minOrderValue) > 0
-                                      ? `Đơn tối thiểu ${Number(cp.minOrderValue).toLocaleString('vi-VN')}đ`
-                                      : 'Áp dụng cho mọi giá trị đơn'}
-                                  </span>
-                                  {!isEligible && (
-                                    <span style={{ fontWeight: 600 }}>· Chưa đủ điều kiện</span>
+                                <div>
+                                  {isCurrentActive ? (
+                                    <span
+                                      style={{
+                                        fontSize: '10.5px',
+                                        fontWeight: 800,
+                                        color: '#16A34A',
+                                        backgroundColor: '#DCFCE7',
+                                        padding: '3px 8px',
+                                        borderRadius: '6px',
+                                      }}
+                                    >
+                                      ✓ Đang dùng
+                                    </span>
+                                  ) : (
+                                    <span
+                                      style={{
+                                        fontSize: '10.5px',
+                                        fontWeight: 700,
+                                        color: isEligible ? '#0A5BFF' : '#9CA3AF',
+                                        backgroundColor: isEligible
+                                          ? 'rgba(10, 91, 255, 0.08)'
+                                          : '#F3F4F6',
+                                        padding: '3px 8px',
+                                        borderRadius: '6px',
+                                      }}
+                                    >
+                                      Áp dụng
+                                    </span>
                                   )}
                                 </div>
                               </div>
-                              <div>
-                                {isCurrentActive ? (
-                                  <span
-                                    style={{
-                                      fontSize: '10.5px',
-                                      fontWeight: 800,
-                                      color: '#16A34A',
-                                      backgroundColor: '#DCFCE7',
-                                      padding: '3px 8px',
-                                      borderRadius: '6px',
-                                    }}
-                                  >
-                                    ✓ Đang dùng
-                                  </span>
-                                ) : (
-                                  <span
-                                    style={{
-                                      fontSize: '10.5px',
-                                      fontWeight: 700,
-                                      color: isEligible ? '#0A5BFF' : '#9CA3AF',
-                                      backgroundColor: isEligible
-                                        ? 'rgba(10, 91, 255, 0.08)'
-                                        : '#F3F4F6',
-                                      padding: '3px 8px',
-                                      borderRadius: '6px',
-                                    }}
-                                  >
-                                    Áp dụng
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
+                            );
+                          })}
+                        </div>
                       )}
                     </div>
                   )}

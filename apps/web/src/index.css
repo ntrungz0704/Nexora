@@ -11,7 +11,9 @@ button:not(:disabled),
 a.nx-btn,
 .product-card__actions a,
 .product-card__actions button {
-  transition: opacity 0.15s ease, filter 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    filter 0.15s ease;
 }
 
 button:not(:disabled):hover,
