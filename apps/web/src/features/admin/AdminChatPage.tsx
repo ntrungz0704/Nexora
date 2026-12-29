@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { authService } from '../../services/authService';
 
 interface ChatConversation {
@@ -20,6 +20,7 @@ interface ChatMessage {
 
 export const AdminChatPage: React.FC = () => {
   const user = authService.getCurrentUser();
+  const isAuthorized = user?.role === 'STAFF' || user?.role === 'ADMIN';
   const isReadOnlyAdmin = user?.role === 'ADMIN';
   const apiUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api/v1';
 
@@ -36,6 +37,7 @@ export const AdminChatPage: React.FC = () => {
   });
 
   useEffect(() => {
+    if (!isAuthorized) return;
     (async () => {
       try {
         const res = await fetch(`${apiUrl}/chat/admin/conversations`, { headers: authHeaders() });
@@ -90,6 +92,13 @@ export const AdminChatPage: React.FC = () => {
       setSending(false);
     }
   };
+
+  if (!user) {
+    return <Navigate to="/auth/login?redirect=/admin/chat" replace />;
+  }
+  if (!isAuthorized) {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <div className="min-h-screen bg-[#F9FAFB] flex flex-col">
