@@ -153,7 +153,7 @@ export const PostDetailPage: React.FC = () => {
           items.push({ id, text, level: Number(tag.charAt(1)) });
         }
         const cleanedAttrs = attrs.replace(/\s*id=["'][^"']*["']/gi, '');
-        return `<${tag}${cleanedAttrs} id="${id}" style="scroll-margin-top: 100px;">${inner}</${tag}>`;
+        return `<${tag}${cleanedAttrs} id="${id}" style="scroll-margin-top: 150px;">${inner}</${tag}>`;
       },
     );
 
@@ -169,7 +169,7 @@ export const PostDetailPage: React.FC = () => {
         const el = document.getElementById(item.id);
         if (el) {
           const rect = el.getBoundingClientRect();
-          if (rect.top <= 140) {
+          if (rect.top <= 180) {
             current = item.id;
           }
         }
@@ -558,7 +558,7 @@ export const PostDetailPage: React.FC = () => {
               className="news-sidebar"
               style={{
                 position: 'sticky',
-                top: '96px',
+                top: '150px',
                 alignSelf: 'flex-start',
               }}
             >
