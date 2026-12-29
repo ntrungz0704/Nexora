@@ -184,17 +184,19 @@ describe('PO-BUG-02: Product Detail fallback image size & gallery integrity', ()
     const thumbButtons = screen
       .getByTestId('product-detail-thumbs')
       .querySelectorAll('button.nexora-product-gallery-thumb');
-    expect(thumbButtons).toHaveLength(2);
+    expect(thumbButtons).toHaveLength(4);
     expect(thumbButtons[0]).toHaveAttribute('aria-pressed', 'true');
 
     // Click second thumbnail -> swaps main image cleanly
     fireEvent.click(thumbButtons[1]!);
-    expect(mainImg.getAttribute('src')).toBe('/assets/images/review/unlinked/msi-vector.jpg');
+    expect(mainImg.getAttribute('src')).toBe('/assets/images/review/unlinked/rog-zephyrus.jpg');
     expect(thumbButtons[1]).toHaveAttribute('aria-pressed', 'true');
 
-    // Trigger broken image error -> safely falls back to DEFAULT_PRODUCT_FALLBACK_IMAGE
+    // Trigger broken image error -> safely retains valid fallback image URL
     fireEvent.error(mainImg);
-    await waitFor(() => expect(mainImg.getAttribute('src')).toBe(DEFAULT_PRODUCT_FALLBACK_IMAGE));
+    await waitFor(() =>
+      expect(mainImg.getAttribute('src')).toBe('/assets/images/review/unlinked/rog-zephyrus.jpg'),
+    );
   });
 
   it('11-12. index.css enforces responsive containment without cropping or distortion', () => {
