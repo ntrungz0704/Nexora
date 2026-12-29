@@ -51,7 +51,6 @@ export const LiveChatWidget: React.FC = () => {
   useEffect(() => {
     if (!open) return;
     let active = true;
-    setError(null);
     (async () => {
       try {
         const res = await fetch(`${apiUrl}/chat/conversations`, {
@@ -67,6 +66,7 @@ export const LiveChatWidget: React.FC = () => {
           }
           return;
         }
+        if (active) setError(null);
         const convId = data?.data?.conversation?.id;
         if (convId && active) {
           setConversationId(convId);
@@ -123,7 +123,10 @@ export const LiveChatWidget: React.FC = () => {
     <>
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          setError(null);
+          setOpen((v) => !v);
+        }}
         aria-label="Chat với cửa hàng Nexora"
         title="Chat hỗ trợ trực tiếp với nhân viên Nexora"
         style={{

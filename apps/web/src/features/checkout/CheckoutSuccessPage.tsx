@@ -38,9 +38,28 @@ export const CheckoutSuccessPage: React.FC = () => {
   });
 
   const [isPaid, setIsPaid] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(15 * 60);
+  const [secondsLeft, setSecondsLeft] = useState(() => {
+    const createdMs = orderInfo?.createdAt ? new Date(orderInfo.createdAt).getTime() : NaN;
+    const deadlineKey = `nexora_vietqr_deadline_${orderInfo?.orderCode || codeParam}`;
+    let deadline = Number.isFinite(createdMs) ? createdMs + 15 * 60 * 1000 : 0;
+    if (!deadline) {
+      try {
+        const stored = Number(localStorage.getItem(deadlineKey));
+        if (Number.isFinite(stored) && stored > 0) {
+          deadline = stored;
+        } else {
+          deadline = Date.now() + 15 * 60 * 1000;
+          localStorage.setItem(deadlineKey, String(deadline));
+        }
+      } catch {
+        deadline = Date.now() + 15 * 60 * 1000;
+      }
+    }
+    return Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+  });
 
-  const isVietQrPending = orderInfo?.paymentMethod === 'VIETQR' && !isPaid;
+  const isVietQrExpired = orderInfo?.paymentMethod === 'VIETQR' && !isPaid && secondsLeft === 0;
+  const isVietQrPending = orderInfo?.paymentMethod === 'VIETQR' && !isPaid && secondsLeft > 0;
 
   useEffect(() => {
     if (!isVietQrPending) return;
@@ -110,7 +129,7 @@ export const CheckoutSuccessPage: React.FC = () => {
               width: '72px',
               height: '72px',
               borderRadius: '50%',
-              backgroundColor: isVietQrPending ? '#FEF3C7' : '#DCFCE7',
+              backgroundColor: isVietQrExpired ? '#FEE2E2' : isVietQrPending ? '#FEF3C7' : '#DCFCE7',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -118,8 +137,11 @@ export const CheckoutSuccessPage: React.FC = () => {
             }}
           >
             <i
-              className={`fa-solid ${isVietQrPending ? 'fa-clock' : 'fa-check'}`}
-              style={{ color: isVietQrPending ? '#D97706' : '#16A34A', fontSize: '32px' }}
+              className={`fa-solid ${isVietQrExpired ? 'fa-xmark' : isVietQrPending ? 'fa-clock' : 'fa-check'}`}
+              style={{
+                color: isVietQrExpired ? '#DC2626' : isVietQrPending ? '#D97706' : '#16A34A',
+                fontSize: '32px',
+              }}
             ></i>
           </div>
 
@@ -131,10 +153,16 @@ export const CheckoutSuccessPage: React.FC = () => {
               marginBottom: '8px',
             }}
           >
-            {isVietQrPending ? 'Chờ thanh toán VietQR' : 'Đặt hàng thành công!'}
+            {isVietQrExpired
+              ? 'Đơn hàng quá hạn thanh toán'
+              : isVietQrPending
+                ? 'Chờ thanh toán VietQR'
+                : 'Đặt hàng thành công!'}
           </h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginBottom: '20px' }}>
-            {isVietQrPending ? (
+            {isVietQrExpired ? (
+              <>Đã hết thời gian chờ thanh toán VietQR (15 phút). Vui lòng đặt lại đơn hàng mới.</>
+            ) : isVietQrPending ? (
               <>
                 Vui lòng quét mã QR bên dưới trong{' '}
                 <strong style={{ color: '#DC2626' }}>
