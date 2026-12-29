@@ -796,7 +796,7 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
     it('RET-15: Invalid skip transition APPROVED -> COMPLETED should be rejected (400)', async () => {
       const res = await request(app)
         .patch(`/api/v1/admin/returns/${testReturnId}/status`)
-        .set('Authorization', `Bearer ${adminToken}`)
+        .set('Authorization', `Bearer ${staffToken}`)
         .send({
           status: 'COMPLETED',
         });
@@ -806,10 +806,10 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
       expect(res.body.error.code).toBe('INVALID_STATUS_TRANSITION');
     });
 
-    it('RET-16: Transition APPROVED -> PROCESSING should succeed (Admin)', async () => {
+    it('RET-16: Transition APPROVED -> PROCESSING should succeed (Staff)', async () => {
       const res = await request(app)
         .patch(`/api/v1/admin/returns/${testReturnId}/status`)
-        .set('Authorization', `Bearer ${adminToken}`)
+        .set('Authorization', `Bearer ${staffToken}`)
         .send({
           status: 'PROCESSING',
           notes: 'Đã nhận được hàng tại trung tâm bảo hành, đang kiểm tra kỹ thuật',
@@ -854,7 +854,7 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
 
       const res = await request(app)
         .patch(`/api/v1/admin/returns/${rejectReturnId}/status`)
-        .set('Authorization', `Bearer ${adminToken}`)
+        .set('Authorization', `Bearer ${staffToken}`)
         .send({
           status: 'REJECTED',
           rejectionReason:
@@ -869,7 +869,7 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
       // Ensure no further transition allowed from REJECTED
       const tryTransition = await request(app)
         .patch(`/api/v1/admin/returns/${rejectReturnId}/status`)
-        .set('Authorization', `Bearer ${adminToken}`)
+        .set('Authorization', `Bearer ${staffToken}`)
         .send({ status: 'APPROVED' });
       expect(tryTransition.status).toBe(400);
       expect(tryTransition.body.error.code).toBe('INVALID_STATUS_TRANSITION');
@@ -902,11 +902,11 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
       // Advance to PROCESSING
       await request(app)
         .patch(`/api/v1/admin/returns/${resellableReturnId}/status`)
-        .set('Authorization', `Bearer ${adminToken}`)
+        .set('Authorization', `Bearer ${staffToken}`)
         .send({ status: 'APPROVED' });
       await request(app)
         .patch(`/api/v1/admin/returns/${resellableReturnId}/status`)
-        .set('Authorization', `Bearer ${adminToken}`)
+        .set('Authorization', `Bearer ${staffToken}`)
         .send({ status: 'PROCESSING' });
 
       // 2. Create return request for damaged/non-resellable testing
@@ -925,11 +925,11 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
       // Advance to PROCESSING
       await request(app)
         .patch(`/api/v1/admin/returns/${nonResellableReturnId}/status`)
-        .set('Authorization', `Bearer ${adminToken}`)
+        .set('Authorization', `Bearer ${staffToken}`)
         .send({ status: 'APPROVED' });
       await request(app)
         .patch(`/api/v1/admin/returns/${nonResellableReturnId}/status`)
-        .set('Authorization', `Bearer ${adminToken}`)
+        .set('Authorization', `Bearer ${staffToken}`)
         .send({ status: 'PROCESSING' });
     });
 
@@ -939,7 +939,7 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
 
       const res = await request(app)
         .patch(`/api/v1/admin/returns/${resellableReturnId}/status`)
-        .set('Authorization', `Bearer ${adminToken}`)
+        .set('Authorization', `Bearer ${staffToken}`)
         .send({
           status: 'COMPLETED',
           items: [{ returnItemId: returnItemResellableId, isResellable: true }],
@@ -968,7 +968,7 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
       expect(invLog?.quantity).toBe(2);
       expect(invLog?.balanceBefore).toBe(initialStock);
       expect(invLog?.balanceAfter).toBe(initialStock + 2);
-      expect(invLog?.actorId).toBe(adminId);
+      expect(invLog?.actorId).toBe(staffId);
     });
 
     it('INV-02: COMPLETED return with isResellable=false does NOT restore stock and creates NO log', async () => {
@@ -977,7 +977,7 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
 
       const res = await request(app)
         .patch(`/api/v1/admin/returns/${nonResellableReturnId}/status`)
-        .set('Authorization', `Bearer ${adminToken}`)
+        .set('Authorization', `Bearer ${staffToken}`)
         .send({
           status: 'COMPLETED',
           items: [{ returnItemId: returnItemNonResellableId, isResellable: false }],
@@ -1008,7 +1008,7 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
       // Retry request on the already COMPLETED return
       const res = await request(app)
         .patch(`/api/v1/admin/returns/${resellableReturnId}/status`)
-        .set('Authorization', `Bearer ${adminToken}`)
+        .set('Authorization', `Bearer ${staffToken}`)
         .send({
           status: 'COMPLETED',
           items: [{ returnItemId: returnItemResellableId, isResellable: true }],
@@ -1040,11 +1040,11 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
       // Advance to PROCESSING
       await request(app)
         .patch(`/api/v1/admin/returns/${concReturnId}/status`)
-        .set('Authorization', `Bearer ${adminToken}`)
+        .set('Authorization', `Bearer ${staffToken}`)
         .send({ status: 'APPROVED' });
       await request(app)
         .patch(`/api/v1/admin/returns/${concReturnId}/status`)
-        .set('Authorization', `Bearer ${adminToken}`)
+        .set('Authorization', `Bearer ${staffToken}`)
         .send({ status: 'PROCESSING' });
 
       const prodBefore = await prisma.product.findUniqueOrThrow({ where: { id: prodCId } });
@@ -1054,14 +1054,14 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
       const [resA, resB] = await Promise.all([
         request(app)
           .patch(`/api/v1/admin/returns/${concReturnId}/status`)
-          .set('Authorization', `Bearer ${adminToken}`)
+          .set('Authorization', `Bearer ${staffToken}`)
           .send({
             status: 'COMPLETED',
             items: [{ returnItemId: concReturnItemId, isResellable: true }],
           }),
         request(app)
           .patch(`/api/v1/admin/returns/${concReturnId}/status`)
-          .set('Authorization', `Bearer ${adminToken}`)
+          .set('Authorization', `Bearer ${staffToken}`)
           .send({
             status: 'COMPLETED',
             items: [{ returnItemId: concReturnItemId, isResellable: true }],
@@ -1105,7 +1105,7 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
       // Attempt invalid transition directly from PENDING to COMPLETED
       const res = await request(app)
         .patch(`/api/v1/admin/returns/${rollbackReturnId}/status`)
-        .set('Authorization', `Bearer ${adminToken}`)
+        .set('Authorization', `Bearer ${staffToken}`)
         .send({
           status: 'COMPLETED',
         });
@@ -1132,7 +1132,7 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
     it('CAT-01: Reject deleting non-existent category with 404', async () => {
       const res = await request(app)
         .delete('/api/v1/admin/categories/999999999')
-        .set('Authorization', `Bearer ${adminToken}`);
+        .set('Authorization', `Bearer ${staffToken}`);
 
       expect(res.status).toBe(404);
       expect(res.body.success).toBe(false);
@@ -1142,7 +1142,7 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
     it('CAT-02: Soft-delete category with associated products (200) sets isActive=false without deleting products', async () => {
       const res = await request(app)
         .delete(`/api/v1/admin/categories/${catWithProdId}`)
-        .set('Authorization', `Bearer ${adminToken}`);
+        .set('Authorization', `Bearer ${staffToken}`);
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
@@ -1161,7 +1161,7 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
     it('CAT-03: Soft-delete parent category (200) syncs child categories to isActive=false without deleting hierarchy', async () => {
       const res = await request(app)
         .delete(`/api/v1/admin/categories/${parentCatId}`)
-        .set('Authorization', `Bearer ${adminToken}`);
+        .set('Authorization', `Bearer ${staffToken}`);
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
@@ -1178,7 +1178,7 @@ describe('Phase B Milestone M5: Returns Workflow & Admin CRUD Backend Integratio
     it('CAT-04: Soft-delete empty category (200) retains database row with isActive=false (no physical delete)', async () => {
       const res = await request(app)
         .delete(`/api/v1/admin/categories/${emptyCatId}`)
-        .set('Authorization', `Bearer ${adminToken}`);
+        .set('Authorization', `Bearer ${staffToken}`);
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);

@@ -285,33 +285,23 @@ describe('Phase A Security Remediation Suite (RBAC, Order IDOR & Rate Limiting)'
       expect(superToggle.status).toBe(403);
     });
 
-    it('RBAC-A7: ADMIN can perform authorized role change & status toggle on non-privileged user', async () => {
+    it('RBAC-A7: ADMIN is blocked (403 ADMIN_READ_ONLY) from role change & status toggle', async () => {
       const promoteRes = await request(app)
         .patch(`/api/v1/admin/users/${disposableUserId}/role`)
         .set('Authorization', `Bearer ${adminToken}`)
         .send({ role: 'STAFF' });
-      expect(promoteRes.status).toBe(200);
-      expect(promoteRes.body.data.role).toBe('STAFF');
+      expect(promoteRes.status).toBe(403);
+      expect(promoteRes.body.error.code).toBe('ADMIN_READ_ONLY');
 
       const toggleOff = await request(app)
         .patch(`/api/v1/admin/users/${disposableUserId}/toggle`)
         .set('Authorization', `Bearer ${adminToken}`);
-      expect(toggleOff.status).toBe(200);
-      expect(toggleOff.body.data.status).toBe('INACTIVE');
+      expect(toggleOff.status).toBe(403);
+      expect(toggleOff.body.error.code).toBe('ADMIN_READ_ONLY');
 
-      // Restore role and status
-      const restoreRole = await request(app)
-        .patch(`/api/v1/admin/users/${disposableUserId}/role`)
-        .set('Authorization', `Bearer ${adminToken}`)
-        .send({ role: 'CUSTOMER' });
-      expect(restoreRole.status).toBe(200);
-      expect(restoreRole.body.data.role).toBe('CUSTOMER');
-
-      const toggleOn = await request(app)
-        .patch(`/api/v1/admin/users/${disposableUserId}/toggle`)
-        .set('Authorization', `Bearer ${adminToken}`);
-      expect(toggleOn.status).toBe(200);
-      expect(toggleOn.body.data.status).toBe('ACTIVE');
+      const dbUser = await prisma.user.findUniqueOrThrow({ where: { id: disposableUserId } });
+      expect(dbUser.role).toBe('CUSTOMER');
+      expect(dbUser.status).toBe('ACTIVE');
     });
 
     it('RBAC-A8: Second ADMIN account with non-system email cannot have its role modified or be toggled/locked by another ADMIN', async () => {
@@ -321,7 +311,7 @@ describe('Phase A Security Remediation Suite (RBAC, Order IDOR & Rate Limiting)'
         .set('Authorization', `Bearer ${adminToken}`)
         .send({ role: 'CUSTOMER' });
       expect(demoteRes.status).toBe(403);
-      expect(demoteRes.body.error.code).toBe('PROTECTED_ADMIN');
+      expect(['ADMIN_READ_ONLY', 'PROTECTED_ADMIN']).toContain(demoteRes.body.error.code);
 
       // Admin cannot change second admin to STAFF
       const staffRes = await request(app)
@@ -329,14 +319,14 @@ describe('Phase A Security Remediation Suite (RBAC, Order IDOR & Rate Limiting)'
         .set('Authorization', `Bearer ${adminToken}`)
         .send({ role: 'STAFF' });
       expect(staffRes.status).toBe(403);
-      expect(staffRes.body.error.code).toBe('PROTECTED_ADMIN');
+      expect(['ADMIN_READ_ONLY', 'PROTECTED_ADMIN']).toContain(staffRes.body.error.code);
 
       // Admin cannot toggle/lock second admin
       const toggleRes = await request(app)
         .patch(`/api/v1/admin/users/${secondAdminId}/toggle`)
         .set('Authorization', `Bearer ${adminToken}`);
       expect(toggleRes.status).toBe(403);
-      expect(toggleRes.body.error.code).toBe('PROTECTED_ADMIN');
+      expect(['ADMIN_READ_ONLY', 'PROTECTED_ADMIN']).toContain(toggleRes.body.error.code);
 
       // Verify in DB that second admin remains strictly ADMIN and ACTIVE
       const dbAdmin2 = await prisma.user.findUniqueOrThrow({ where: { id: secondAdminId } });
