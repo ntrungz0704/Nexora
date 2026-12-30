@@ -2,6 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client';
 import { AppError } from '../../common/errors.js';
 import { recordAuditLog } from '../../common/audit.js';
 import { getPrismaClient } from '../../common/prisma.js';
+import { maskEmail, maskPhone } from '../../common/pii.js';
 import type {
   AdminDashboardSummaryDto,
   AuditLogDto,
@@ -1178,8 +1179,8 @@ export class AdminService {
   }
 
   // --- Users / Customers Management ---
-  async getUsers() {
-    return this.db.user.findMany({
+  async getUsers(actorRole?: string) {
+    const users = await this.db.user.findMany({
       select: {
         id: true,
         email: true,
@@ -1193,6 +1194,16 @@ export class AdminService {
       },
       orderBy: { createdAt: 'desc' },
     });
+
+    if (actorRole === 'ADMIN') {
+      return users;
+    }
+
+    return users.map((u) => ({
+      ...u,
+      email: maskEmail(u.email),
+      phone: u.phone ? maskPhone(u.phone) : null,
+    }));
   }
 
   async toggleUserStatus(id: number, actorId?: number, actorRole?: string) {

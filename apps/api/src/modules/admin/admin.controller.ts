@@ -488,9 +488,9 @@ export class AdminController {
   };
 
   // Users
-  getUsers = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
+  getUsers = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const users = await this.service.getUsers();
+      const users = await this.service.getUsers(req.user?.role);
       sendSuccess(res, users);
     } catch (error) {
       next(error);
